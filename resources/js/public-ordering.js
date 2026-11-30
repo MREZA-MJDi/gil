@@ -63,12 +63,23 @@ if (root) {
         const key = target.dataset.cartKey;
         const item = cart.get(key);
         if (!item) return;
-        if (target.hasAttribute('data-cart-remove')) cart.delete(key);
-        else if (target.hasAttribute('data-cart-qty')) {
+
+        if (target.hasAttribute('data-cart-remove')) {
+            cart.delete(key);
+            message.textContent = item.name + ' از سبد حذف شد.';
+        } else if (target.hasAttribute('data-cart-qty')) {
             item.quantity += Number(target.dataset.cartQty);
-            if (item.quantity <= 0) cart.delete(key);
-            else item.quantity = Math.min(100, item.quantity);
+            if (item.quantity <= 0) {
+                cart.delete(key);
+                message.textContent = item.name + ' از سبد حذف شد.';
+            } else {
+                item.quantity = Math.min(100, item.quantity);
+                message.textContent = 'تعداد ' + item.name + ' به ' + item.quantity + ' تغییر کرد.';
+            }
+        } else {
+            return;
         }
+
         render();
     });
 

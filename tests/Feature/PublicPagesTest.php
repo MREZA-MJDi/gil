@@ -63,4 +63,15 @@ class PublicPagesTest extends TestCase
             ->assertSee('id="visit"', false)
             ->assertSee(route('home').'#visit', false);
     }
+    public function test_online_cart_uses_a_narrow_live_region_for_dynamic_updates(): void
+    {
+        $response = $this->get('/menu')->assertOk();
+
+        $response
+            ->assertSee('<section class="online-order-panel section-wrap" id="online-cart">', false)
+            ->assertDontSee('<section class="online-order-panel section-wrap" id="online-cart" aria-live=', false)
+            ->assertSee('<b id="online-cart-total" aria-live="polite" aria-atomic="true">', false)
+            ->assertSee('<p id="online-checkout-message" role="status"></p>', false);
+    }
+
 }
