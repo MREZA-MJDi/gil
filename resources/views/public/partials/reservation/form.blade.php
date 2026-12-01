@@ -2,7 +2,13 @@
             <div class="reserve-form-heading"><span class="gil-eyebrow">درخواست رزرو</span><h2>جزئیات درخواست</h2><p>موارد ستاره‌دار برای پیگیری درخواست ضروری‌اند. از رقم فارسی یا انگلیسی می‌توانی استفاده کنی.</p></div>
             <form method="POST" action="{{ route('public.reservations.store') }}" class="reserve-form" data-jalali-booking>
                 @csrf
-                <input type="hidden" name="idempotency_key" value="{{ Illuminate\Support\Str::random(40) }}">
+                @php
+                    $reservationIdempotencyKey = old('idempotency_key');
+                    if (!is_string($reservationIdempotencyKey) || !preg_match('/^[A-Za-z0-9._:-]{16,64}$/', $reservationIdempotencyKey)) {
+                        $reservationIdempotencyKey = Illuminate\\Support\\Str::random(40);
+                    }
+                @endphp
+                <input type="hidden" name="idempotency_key" value="{{ $reservationIdempotencyKey }}">
                 <input type="hidden" name="starts_at" value="{{ old('starts_at') }}">
                 <div class="reserve-honeypot" aria-hidden="true"><label>وب‌سایت <input name="website" tabindex="-1" autocomplete="off"></label></div>
                 @if ($errors->any())
