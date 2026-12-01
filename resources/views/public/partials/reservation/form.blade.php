@@ -5,7 +5,7 @@
                 @php
                     $reservationIdempotencyKey = old('idempotency_key');
                     if (!is_string($reservationIdempotencyKey) || !preg_match('/^[A-Za-z0-9._:-]{16,64}$/', $reservationIdempotencyKey)) {
-                        $reservationIdempotencyKey = Illuminate\\Support\\Str::random(40);
+                        $reservationIdempotencyKey = Illuminate\Support\Str::random(40);
                     }
                 @endphp
                 <input type="hidden" name="idempotency_key" value="{{ $reservationIdempotencyKey }}">
