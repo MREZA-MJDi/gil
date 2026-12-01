@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use App\Models\Reservation;
-use App\Models\SiteMediaAsset;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
-use Tests\TestCase;
+use App\\Models\\Reservation;
+use App\\Models\\SiteMediaAsset;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Carbon;
+use Tests\\TestCase;
 
 class PublicReservationTest extends TestCase
 {
@@ -14,7 +14,7 @@ class PublicReservationTest extends TestCase
 
     public function test_customer_can_submit_a_future_reservation_from_the_public_page(): void
     {
-        $startsAt = Carbon::now(config('app.timezone'))->addDays(3)->setTime(18, 30)->format('Y-m-d\TH:i');
+        $startsAt = Carbon::now(config('app.timezone'))->addDays(3)->setTime(18, 30)->format('Y-m-d\\TH:i');
 
         $response = $this->withHeaders([
             'Accept' => 'application/json',
@@ -59,7 +59,8 @@ class PublicReservationTest extends TestCase
         $this->get(route('public.reservations.create'))
             ->assertOk()
             ->assertSee('<option value="180" selected>۱۸۰ دقیقه</option>', false)
-            ->assertDontSee('<option value="90" selected>۹۰ دقیقه</option>', false);
+            ->assertDontSee('<option value="90" selected>۹۰ دقیقه</option>', false)
+            ->assertSee('name="idempotency_key" value="public-reserve-old-input-0001"', false);
     }
 
     public function test_retried_public_reservation_does_not_create_a_duplicate(): void
@@ -68,7 +69,7 @@ class PublicReservationTest extends TestCase
             'customer_name' => 'مشتری تکراری شبکه',
             'phone' => '09121234568',
             'party_size' => 2,
-            'starts_at' => Carbon::now(config('app.timezone'))->addDays(4)->setTime(19, 0)->format('Y-m-d\TH:i'),
+            'starts_at' => Carbon::now(config('app.timezone'))->addDays(4)->setTime(19, 0)->format('Y-m-d\\TH:i'),
             'duration_minutes' => 90,
             'notes' => null,
             'idempotency_key' => 'public-reserve-test-0002',
@@ -97,7 +98,7 @@ class PublicReservationTest extends TestCase
         $response = $this->get(route('public.reservations.create'))->assertOk();
 
         $matched = preg_match(
-            '/<div class="reserve-side-photo">\\s*<img src="([^"]+)" alt="([^"]+)"/',
+            '/<div class="reserve-side-photo">\\\\s*<img src="([^"]+)" alt="([^"]+)"/',
             $response->getContent(),
             $reservationImage,
         );
