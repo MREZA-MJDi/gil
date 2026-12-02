@@ -143,19 +143,43 @@
   }
 }
 
-/* Keep the dark homepage mobile navigation readable against its dark header. */
+/* Keep mobile navigation readable on every public page with a dark header. */
 @media (max-width:820px){
-  .public-home-v2 .site-nav{
+  .public-home-v2 .site-nav,
+  .public-menu-page .site-nav,
+  .public-booking-v2 .site-nav{
     background:rgba(20,19,16,.98);
     border-bottom-color:rgba(255,255,255,.14);
   }
-  .public-home-v2 .site-nav a{
+  .public-home-v2 .site-nav a,
+  .public-menu-page .site-nav a,
+  .public-booking-v2 .site-nav a{
     color:#f5eee2;
     border-bottom-color:rgba(255,255,255,.1);
   }
   .public-home-v2 .site-nav a:hover,
-  .public-home-v2 .site-nav a:focus-visible{
+  .public-home-v2 .site-nav a:focus-visible,
+  .public-menu-page .site-nav a:hover,
+  .public-menu-page .site-nav a:focus-visible,
+  .public-booking-v2 .site-nav a:hover,
+  .public-booking-v2 .site-nav a:focus-visible{
     color:#efbd66;
+  }
+  .public-menu-page .site-nav .site-nav-auth,
+  .public-booking-v2 .site-nav .site-nav-auth{
+    background:#30271b!important;
+    color:#efd19b!important;
+    border:1px solid #796242!important;
+    border-radius:7px;
+    padding-inline:12px;
+  }
+  .public-menu-page .site-nav .site-nav-auth:hover,
+  .public-menu-page .site-nav .site-nav-auth:focus-visible,
+  .public-booking-v2 .site-nav .site-nav-auth:hover,
+  .public-booking-v2 .site-nav .site-nav-auth:focus-visible{
+    background:#dcb36e!important;
+    color:#21180f!important;
+    border-color:#dcb36e!important;
   }
 }
 
