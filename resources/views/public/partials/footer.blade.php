@@ -6,7 +6,7 @@
                     @if(!empty($media['brand_logo']['url']))
                         <img class="kg-brand-logo" src="{{ $media['brand_logo']['url'] }}" alt="">
                     @else
-                        🍒
+                        {{ \Illuminate\Support\Str::substr($settings->name, 0, 1) }}
                     @endif
                 </span>
                 <span class="kg-brand-copy"><strong>{{ $settings->name }}</strong><small>کافه و رستوران</small></span>
@@ -26,9 +26,7 @@
             @endif
             @if($settings->address)
                 <p>{{ $settings->address }}</p>
-            @endif
-            @if(!$settings->phone && !$settings->address)
-                <p>اطلاعات تماس از بخش تنظیمات مجموعه نمایش داده می‌شود.</p>
+                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($settings->address) }}" target="_blank" rel="noopener noreferrer">مشاهده روی نقشه ↗</a>
             @endif
         </div>
     </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import MediaManager from './MediaManager.jsx';
 import BrandLogoSettings from './BrandLogoSettings.jsx';
 import PosPage from './PosPage.jsx';
+import OverviewWorkspace from './OverviewWorkspace.jsx';
 import { MoneyInput } from '../shared/iranian-ui.jsx';
 import { api, idempotencyKey, unwrapData, unwrapList, unwrapPagination } from './api.js';
 import QRCode from 'qrcode';
@@ -22,6 +23,12 @@ const navItems = [
     ['reports', 'گزارش‌ها', '▥'],
     ['settings', 'تنظیمات', '⚙'],
     ['media', 'رسانه و تصاویر سایت', '▧'],
+];
+
+const navGroups = [
+    ['کارهای روزانه', ['overview', 'pos', 'orders', 'reservations', 'tables']],
+    ['منو و موجودی', ['menu', 'inventory', 'recipes']],
+    ['مدیریت مجموعه', ['expenses', 'reports', 'customers', 'settings', 'media']],
 ];
 
 const orderStatusLabel = {
@@ -355,7 +362,7 @@ function MenuPage({ products, categories, filters, onFiltersChange, pagination, 
     return <div className="page-content">
         <PageHeader title="منو و محصولات" subtitle="از این بخش نام، قیمت، تصویر، دسته‌بندی، افزودنی‌ها و وضعیت فروش را مدیریت کن. محصولات غیرفعال یا ناموجود در سفارش جدید قابل انتخاب نیستند." action="＋ محصول جدید" onAction={() => onProduct(null)} />
         <div className="op-toolbar"><input value={queryDraft} onChange={e => setQueryDraft(e.target.value)} placeholder="جست‌وجوی نام محصول…" aria-label="جست‌وجوی محصول" /><select value={category} onChange={e => onFiltersChange({ category: e.target.value })}><option value="all">همه دسته‌ها</option>{(categories || []).map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}</select><Button onClick={() => onCategory(null)}>＋ دسته‌بندی</Button><Button onClick={onRefresh}>↻ تازه‌سازی</Button></div>
-        {(categories || []).length > 0 && <section className="panel op-card"><div className="panel-heading"><div><h2>مدیریت دسته‌بندی‌ها</h2><p>نام و ترتیب دسته‌ها را تغییر بده؛ دسته‌ای که محصول دارد تا زمان انتقال محصولات حذف نمی‌شود.</p></div></div><div className="op-actions">{categories.map(c => <span className="op-category-manager-item" key={c.id}><b>{c.name}</b><Button onClick={() => onCategory(c)}>ویرایش</Button><Button kind="danger" onClick={() => onCategoryDelete(c)}>حذف</Button></span>)}</div></section>}
+        {(categories || []).length > 0 && <details className="panel op-card menu-categories"><summary>مدیریت دسته‌بندی‌ها <span>({numberFa(categories.length)})</span></summary><p>نام و ترتیب دسته‌ها را تغییر بده؛ دسته دارای محصول قابل حذف نیست.</p><div className="op-actions">{categories.map(c => <span className="op-category-manager-item" key={c.id}><b>{c.name}</b><Button onClick={() => onCategory(c)}>ویرایش</Button><Button kind="danger" onClick={() => onCategoryDelete(c)}>حذف</Button></span>)}</div></details>}
         {items.length ? <div className="op-product-grid">{items.map(product => <article className="op-product-card" key={product.id}>
             {product.image_url ? <img src={product.image_url} alt={product.name || ''} loading="lazy" /> : <div className="op-product-placeholder">☕</div>}
             <div className="op-product-body"><div className="op-product-top"><span>{product.category?.name || 'بدون دسته'}</span><Pill value={product.status} dictionary={productStatusLabel} /></div>
@@ -1187,7 +1194,7 @@ export default function DashboardApp() {
     };
 
     const renderPage=()=>{
-        if(page==='overview') return data.dashboard ? <OverviewPage dashboard={data.dashboard} onNavigate={navigate} onNewOrder={newOrder} onOrderOpen={orderDetails} /> : (loading ? <OverviewSkeleton /> : <OverviewPage dashboard={{}} onNavigate={navigate} onNewOrder={newOrder} onOrderOpen={orderDetails} />);
+        if(page==='overview') return data.dashboard ? <OverviewWorkspace dashboard={data.dashboard} onNavigate={navigate} onNewOrder={newOrder} onOrderOpen={orderDetails} /> : (loading ? <OverviewSkeleton /> : <div className="page-content"><p>اطلاعات نمای کلی دریافت نشد.</p><Button onClick={refresh}>تلاش دوباره</Button></div>);
         if(page==='pos') return <PosPage products={data.posProducts||[]} categories={data.posCategories||[]} tables={data.posTables||[]} cashShift={data.posCashShift} settings={data.settings||settings} submitting={busy} onSubmit={submitPosOrder} onOpenShift={openShift} onCloseShift={closeShift} onMovement={cashMovement} onPrint={printDocument} onViewOrders={()=>navigate('orders')} />;
         if(page==='orders') return <OrdersPage orders={data.orders} filters={listFilters.orders} onFiltersChange={patch=>updateListFilters('orders',patch)} pagination={data.ordersPagination} onPageChange={setListPage} onRefresh={refresh} onDetails={orderDetails} onPrint={printDocument} onNewOrder={newOrder} onTransition={transition} onCancel={cancelOrder} />;
         if(page==='menu') return <MenuPage products={data.products} categories={data.categories} filters={listFilters.products} onFiltersChange={patch=>updateListFilters('products',patch)} pagination={data.productsPagination} onPageChange={setListPage} onRefresh={refresh} onProduct={product=>setModal({type:'product',product})} onProductStatus={changeProductStatus} onProductDelete={deleteProduct} onCategory={category=>setModal({type:'category',category})} onCategoryDelete={deleteCategory} />;
@@ -1211,18 +1218,16 @@ export default function DashboardApp() {
     return <div className="dashboard-app" dir="rtl">
         <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
             <button type="button" className="brand-lockup" onClick={()=>navigate('overview')}>{brandLogoUrl ? <img className="brand-symbol brand-symbol-image" src={brandLogoUrl} alt="" /> : <span className="brand-symbol">{brandInitial}</span>}<span><strong>{brandName}</strong><small>پنل مدیریت و صندوق</small></span><span className="brand-status" title="اتصال به سرور" /></button>
-            <div className="sidebar-caption">فضای کاری</div><div className="workspace"><span className="workspace-avatar">{brandMonogram}</span><span><b>شعبه مرکزی</b><small>پنل عملیات و صندوق</small></span></div>
-            <div className="sidebar-caption">مدیریت روزانه</div>
-            <nav className="side-nav" aria-label="منوی داشبورد">{navItems.map(([key,label,icon])=><button type="button" key={key} className={(page===key?'active ':'')+'nav-item'} onClick={()=>navigate(key)}><Icon>{icon}</Icon><span>{label}</span>{key==='orders'&&data.orders&&<b className="nav-count">{numberFa(data.orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length)}</b>}</button>)}</nav>
-            <div className="sidebar-bottom"><div className="help-card"><span>✦</span><b>وضعیت سامانه</b><p>هر صفحه با API محافظت‌شده‌ی سرور کار می‌کند. خطاها در رابط نشان داده می‌شوند.</p><button type="button" onClick={refresh}>تازه‌سازی داده‌ها ←</button></div><form method="POST" action="/admin/logout" className="op-logout"><input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')?.content || ''} /><button className="user-card" type="submit"><span className="user-avatar">م</span><span><b>خروج از پنل</b><small>پایان نشست امن</small></span><span className="user-menu">↪</span></button></form></div>
+            <nav className="side-nav" aria-label="منوی داشبورد">{navGroups.map(([title, keys]) => <div key={title} className="nav-group"><div className="sidebar-caption">{title}</div>{navItems.filter(([key]) => keys.includes(key)).map(([key,label,icon])=><button type="button" key={key} aria-current={page===key?'page':undefined} className={(page===key?'active ':'')+'nav-item'} onClick={()=>navigate(key)}><Icon>{icon}</Icon><span>{label}</span>{key==='orders'&&data.orders&&<b className="nav-count">{numberFa(data.orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length)}</b>}</button>)}</div>)}</nav>
+            <div className="sidebar-bottom"><form method="POST" action="/admin/logout" className="op-logout"><input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')?.content || ''} /><button className="user-card" type="submit"><span className="user-avatar">م</span><span><b>خروج از پنل</b><small>پایان نشست</small></span><span className="user-menu">↪</span></button></form></div>
         </aside>
         {mobileNav&&<button type="button" aria-label="بستن منو" className="mobile-overlay" onClick={()=>setMobileNav(false)}/>}
-        <main className="main-shell">
+        <main className="main-shell" data-module={page}>
             <div className="topbar"><button type="button" className="mobile-menu-button" onClick={()=>setMobileNav(true)} aria-label="بازکردن منو">☰</button><div className="breadcrumb">{brandName} <span>/</span> {navItems.find(n=>n[0]===page)?.[1]||'مدیریت'}</div><div className="topbar-right"><span className={'connection-state '+(error?'op-connection-error':'')}><i/>{error?'خطا در ارتباط':'اتصال به سامانه'}</span><span className="topbar-date">{new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Tehran'}).format(new Date())}</span><button type="button" className="icon-button" aria-label="تازه‌سازی صفحه" onClick={refresh}>↻</button><span className="topbar-avatar">{brandMonogram}</span></div></div>
             {error&&<div className="op-global-error" role="alert"><span>{error}</span><Button onClick={refresh}>تلاش دوباره</Button></div>}
             {loading&&<div className="op-loading op-loading-line"><span className="op-spinner"/>در حال دریافت اطلاعات از سرور…</div>}
             {renderPage()}
-            <footer className="app-footer"><span>{brandName} <span className="footer-dot">·</span> پنل عملیات رستوران</span><span>نسخه متصل به API · مالی و موجودی با تاریخچه رویداد</span></footer>
+            <footer className="app-footer"><span>{brandName} <span className="footer-dot">·</span> پنل مدیریت</span></footer>
         </main>
         {modal?.type==='product'&&<ProductModal key={modal.product?.id||'new'} product={modal.product} categories={data.categories||[]} onClose={()=>setModal(null)} onSave={createProduct}/>}
         {modal?.type==='category'&&<CategoryModal key={modal.category?.id || 'new'} category={modal.category} onClose={()=>setModal(null)} onSave={(payload,category)=>category?updateCategory(category,payload):createCategory(payload)}/>}

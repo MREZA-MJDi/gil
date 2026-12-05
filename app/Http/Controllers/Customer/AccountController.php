@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomerFeedback;
 use App\Models\Order;
 use App\Models\Reservation;
+use App\Models\RestaurantSetting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -44,6 +45,7 @@ class AccountController extends Controller
 
         return view('customer.account', [
             'customer' => $customer,
+            'settings' => RestaurantSetting::current(),
             'reservations' => $reservations,
             'orders' => $orders,
             'feedback' => $feedback,

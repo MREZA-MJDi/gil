@@ -29,6 +29,8 @@ use App\Http\Controllers\Customer\FeedbackController as CustomerFeedbackControll
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicHomeController::class, 'home'])->name('home');
+Route::get('/reserve', [PublicReservationController::class, 'create'])->name('public.reservations.create');
+Route::post('/reserve/draft', [PublicReservationController::class, 'draft'])->middleware(['guest', 'throttle:5,1'])->name('public.reservations.draft');
 
 Route::prefix('customer')->name('customer.')->middleware('guest')->group(function (): void {
     Route::get('/login', [CustomerAuthController::class, 'login'])->name('login');
@@ -41,7 +43,6 @@ Route::middleware(['auth', 'can:access-customer'])->group(function (): void {
     Route::get('/account', [CustomerAccountController::class, 'show'])->name('customer.dashboard');
     Route::post('/account/feedback', [CustomerFeedbackController::class, 'store'])->middleware('throttle:5,1')->name('customer.feedback.store');
     Route::post('/customer/logout', [CustomerAuthController::class, 'destroy'])->name('customer.logout');
-    Route::get('/reserve', [PublicReservationController::class, 'create'])->name('public.reservations.create');
     Route::post('/reserve', [PublicReservationController::class, 'store'])->middleware('throttle:5,1')->name('public.reservations.store');
     Route::get('/reserve/received', [PublicReservationController::class, 'received'])->name('public.reservations.received');
 });

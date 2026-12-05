@@ -48,8 +48,8 @@ if (qrRoot) {
             '</div><aside class="kg-qr-cart"><h2>سفارش میز ' + escapeHtml(tableName) + '</h2>' +
             '<div class="kg-qr-cart-lines" id="kg-qr-cart-lines"><p class="kg-cart-empty">هنوز محصولی انتخاب نشده است.</p></div>' +
             '<div class="kg-qr-cart-total"><span>جمع تخمینی</span><b id="kg-qr-total">۰ ' + escapeHtml(currency) + '</b></div>' +
-            '<form id="kg-qr-order-form"><input name="customer_name" maxlength="150" placeholder="نام شما (اختیاری)">' +
-            '<input name="customer_phone" maxlength="30" inputmode="tel" placeholder="شماره تماس (اختیاری)">' +
+            '<form id="kg-qr-order-form"><label>نام (اختیاری)<input name="customer_name" maxlength="150" autocomplete="name"></label>' +
+            '<label>شماره تماس (اختیاری)<input name="customer_phone" maxlength="30" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></label>' +
             '<button type="submit" id="kg-qr-submit" disabled>ثبت سفارش برای این میز</button>' +
             '<p class="kg-qr-status" id="kg-qr-status" role="status"></p></form></aside></div>';
     }
@@ -82,7 +82,7 @@ if (qrRoot) {
             lines.innerHTML = cart.size ? [...cart.values()].map(item =>
                 '<div class="kg-qr-cart-line"><div><b>' + escapeHtml(item.name) + '</b><small>' +
                 escapeHtml(item.options.map(option => option.name).join('، ')) + '</small><small>' + item.quantity + ' × ' + money(item.price + item.options.reduce((x, option) => x + option.price, 0)) + '</small></div>' +
-                '<div><button type="button" data-qr-qty="-1" data-qr-key="' + escapeHtml(item.key) + '">−</button> ' + item.quantity + ' <button type="button" data-qr-qty="1" data-qr-key="' + escapeHtml(item.key) + '">＋</button></div></div>'
+                '<div><button type="button" aria-label="کم کردن تعداد ' + escapeHtml(item.name) + '" data-qr-qty="-1" data-qr-key="' + escapeHtml(item.key) + '">−</button> ' + item.quantity + ' <button type="button" aria-label="زیاد کردن تعداد ' + escapeHtml(item.name) + '" data-qr-qty="1" data-qr-key="' + escapeHtml(item.key) + '">＋</button></div></div>'
             ).join('') : '<p class="kg-cart-empty">هنوز محصولی انتخاب نشده است.</p>';
         }
         if (totalEl) totalEl.textContent = money(sum);

@@ -103,6 +103,8 @@ class MenuController extends Controller
         $data['restaurant_table_id'] = $table->id;
         $data['channel'] = 'dine_in';
         $data['source'] = 'qr';
+        $data['discount'] = 0;
+        unset($data['internal_note']);
         $data['customer_id'] = $request->user() && ! $request->user()->is_admin
             ? (int) $request->user()->id
             : null;

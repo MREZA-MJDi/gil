@@ -21,9 +21,31 @@ use Illuminate\View\View;
 
 class PublicReservationController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
+        if ($request->session()->has('reservation_draft') && ! $request->session()->hasOldInput()) {
+            $request->session()->flashInput($request->session()->get('reservation_draft'));
+        }
         return view('public.reserve', ['settings' => RestaurantSetting::current(), 'media' => $this->media()]);
+    }
+
+    public function draft(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'party_size' => ['required', 'integer', 'min:1', 'max:50'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'duration_minutes' => ['required', 'integer', 'min:30', 'max:360'],
+            'purpose' => ['required', Rule::in(['table', 'birthday', 'consultation', 'private_event', 'catering'])],
+            'email' => ['nullable', 'email', 'max:150'],
+            'occasion_name' => ['nullable', 'string', 'max:150'],
+            'estimated_budget' => ['nullable', 'integer', 'min:0', 'max:1000000000000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'idempotency_key' => ['required', 'string', 'min:16', 'max:64', 'regex:/^[A-Za-z0-9._:-]+$/'],
+        ]);
+        $request->session()->put('reservation_draft', $data);
+        $request->session()->put('url.intended', route('public.reservations.create'));
+
+        return redirect()->route('customer.login')->with('reservation_login', true);
     }
 
     public function received(): View
@@ -130,6 +152,7 @@ class PublicReservationController extends Controller
             return ['reservation' => $reservation, 'created' => true];
         }, attempts: 3);
 
+        $request->session()->forget('reservation_draft');
         if ($request->expectsJson()) {
             $reservation = $result['reservation'];
             $status = $reservation->status instanceof ReservationStatus

@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#ffffff">
-    <title>حساب مشتری | {{ config('app.name') }}</title>
+    <title>حساب مشتری | {{ $settings->name }}</title>
     @vite(['resources/css/public-reference.css', 'resources/js/public-site.js'])
 </head>
 <body class="page-menu account-page" id="top">
 <div class="m">
     <header class="top menu-top" data-kg-header>
         <button type="button" class="burger2" data-kg-menu-toggle aria-expanded="false" aria-controls="kg-account-nav" aria-label="باز کردن منو"><i></i><i></i></button>
-        <a class="brand" href="{{ route('home') }}"><span>{{ config('app.name') }}</span></a>
+        <a class="brand" href="{{ route('home') }}"><span>{{ $settings->name }}</span></a>
         <nav class="menu-nav" id="kg-account-nav" data-kg-nav aria-label="ناوبری اصلی">
             <a href="{{ route('home') }}">خانه</a><a href="{{ route('public.menu') }}">منو</a>
             <a href="{{ route('public.reservations.create') }}">رزرو میز</a>
@@ -25,6 +25,7 @@
             <div><span class="account-eyebrow">حساب مشتری</span><h1>سلام، {{ $customer->name }}</h1><p>درخواست‌های رزرو و آخرین وضعیت بررسی مجموعه را از اینجا دنبال کن.</p></div>
             <a href="{{ route('public.reservations.create') }}" class="account-primary-link">درخواست رزرو جدید +</a>
         </section>
+        <nav class="customer-shortcuts" aria-label="بخش‌های حساب"><a href="#customer-reservations">رزروهای من</a><a href="#customer-feedback">ثبت بازخورد</a><a href="#customer-feedback-history">پاسخ‌های مجموعه</a></nav>
         <section class="customer-account-meta">
             <div><small>شماره موبایل حساب</small><b dir="ltr">{{ $customer->phone }}</b></div>
             @if($customer->email)<div><small>ایمیل</small><b>{{ $customer->email }}</b></div>@endif
@@ -151,7 +152,7 @@
             @endif
         </section>
 
-        <section class="customer-reservations">
+        <section class="customer-reservations" id="customer-reservations">
             <div class="customer-section-heading"><div><span>پیگیری درخواست‌ها</span><h2>رزروهای من</h2></div><button type="button" data-account-refresh>تازه‌سازی وضعیت ↻</button></div>
             @if($reservations->count())
                 <div class="customer-reservation-list">

@@ -179,6 +179,7 @@ if (reservationForm) {
     };
 
     reservationForm.addEventListener('submit', async event => {
+        if (reservationForm.dataset.guest === '1') return;
         event.preventDefault();
         if (submitButton?.disabled) return;
         const fields = new FormData(reservationForm);

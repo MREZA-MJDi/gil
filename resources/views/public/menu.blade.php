@@ -36,7 +36,7 @@
         </section>
     @endif
 
-    <header class="menu-intro"><span>منوی روز</span><h1>طعم دلخواهت را انتخاب کن</h1><p>محصولات و تصویرها مستقیماً از منوی فعال مدیریت دریافت می‌شوند.</p></header>
+    <header class="menu-intro"><span>منوی {{ $settings->name }}</span><h1>طعم دلخواهت را انتخاب کن</h1><p>منو را ببین، انتخاب کن و سفارشت را برای دریافت حضوری ثبت کن.</p></header>
 
     @forelse($categories as $category)
         @if($loop->first)
@@ -78,7 +78,7 @@
                                 </div>
                                 <div class="info">
                                     <h2>{{ $product->name }}</h2>
-                                    <p>{{ $product->description ?: 'این محصول از منوی فعال مجموعه قابل سفارش است.' }}</p>
+                                    @if($product->description)<p>{{ $product->description }}</p>@endif
                                     @if($product->ingredients)<div class="product-detail"><b>ترکیبات</b><span>{{ $product->ingredients }}</span></div>@endif
                                     @if(is_array($product->allergens) && count($product->allergens))<div class="product-detail"><b>آلرژن‌ها</b><span>{{ implode('، ', $product->allergens) }}</span></div>@endif
                                     @if(is_array($product->dietary_tags) && count($product->dietary_tags))<div class="product-tags">@foreach($product->dietary_tags as $tag)<span>{{ $tag }}</span>@endforeach</div>@endif
@@ -106,11 +106,11 @@
             </div>
         @endif
     @empty
-        <div class="menu-empty"><b>منو در حال تکمیل است.</b><p>پس از فعال‌کردن دسته‌بندی و محصول در مدیریت، این صفحه به‌صورت خودکار به‌روز می‌شود.</p></div>
+        <div class="menu-empty"><b>منوی ما به‌زودی تکمیل می‌شود.</b><p>برای اطلاعات بیشتر با مجموعه تماس بگیر.</p></div>
     @endforelse
 
     <section class="order-cart" id="online-cart">
-        <div class="cart-heading"><span>سفارش بیرون‌بر</span><h2>سبد انتخاب تو</h2><p>مبلغ نهایی در سرور محاسبه می‌شود.</p></div>
+        <div class="cart-heading"><span>سفارش بیرون‌بر</span><h2>سبد انتخاب تو</h2><p>سفارشت را برای دریافت حضوری ثبت کن؛ پرداخت هنگام دریافت انجام می‌شود.</p></div>
         <div id="online-cart-empty" class="cart-empty">هنوز محصولی به سبد اضافه نکرده‌ای.</div>
         <div id="online-cart-items" class="cart-items" aria-live="polite"></div>
         <div class="cart-total"><span>جمع تقریبی</span><strong id="online-cart-total">۰ {{ $settings->currency_label }}</strong></div>
@@ -152,6 +152,7 @@
             <p id="online-checkout-message" role="status" aria-live="polite"></p>
         </form>
     </section>
+    @include('public.partials.footer')
 </div>
 </body>
 </html>

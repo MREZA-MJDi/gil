@@ -1161,6 +1161,48 @@ img:not([src]),img[src=""]{display:none}
 .customer-feedback-reply small{font-size:9px;color:#76907e}
 .customer-feedback-awaiting{margin-top:11px;border-radius:8px;background:#faf7f1;padding:9px 11px;font-size:10px;line-height:1.8;color:#92754b}
 .customer-feedback-empty{border:1px dashed #e3ded7;border-radius:10px;padding:22px;text-align:center;color:#999;font-size:11px}
+
+/* Public identity: a consistent cherry and warm-neutral palette. */
+.page-home .home-hero-signature{bottom:95px;max-width:min(550px,72%);gap:10px}
+.page-home .home-hero-signature h1{font-size:clamp(25px,3.8vw,48px);line-height:1.55;font-weight:800}
+.page-home .home-hero-signature p{font-size:13px;line-height:2;color:#f1e8d4;max-width:48ch}
+.page-home .best-food{--orange:#d66b75}
+.home-about{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,5vw,70px);margin-top:32px;padding:clamp(26px,5vw,64px);border:1px solid rgba(241,232,212,.12);border-radius:24px;background:#181719}
+.home-about:not(:has(img)){grid-template-columns:1fr}
+.home-about .home-section-label{color:#e2a2a4;font-size:12px;font-weight:700}
+.home-about h2{margin:12px 0;font-size:clamp(24px,3vw,38px);line-height:1.5}
+.home-about p{max-width:55ch;color:#d4c9bb;font-size:14px;line-height:2.1}
+.home-about a{display:inline-flex;margin-top:22px;padding:11px 18px;border:1px solid #ad6b70;border-radius:10px;color:#fff;font-size:13px;gap:20px}
+.home-about img{width:100%;height:300px;object-fit:cover;border-radius:16px}
+.page-reserve .form h1{font:700 clamp(26px,3vw,38px)/1.5 Estedad,Tahoma,sans-serif;color:var(--cream)}
+.reservation-extra{margin:8px 0 16px;padding:14px;border:1px solid rgba(241,232,212,.2);border-radius:12px}
+.reservation-extra summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--cream)}
+.reservation-extra summary small{color:#c3b8a8;font-weight:400}
+.reservation-extra[open] summary{margin-bottom:16px}
+.page-menu .menu-intro p{font-size:13px;line-height:1.9;color:#625b55}
+.kg-footer{margin-top:36px;padding:32px;border-radius:18px;background:#242022;color:#f5eee4}
+.kg-footer-main{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px}
+.kg-footer-brand .kg-brand{display:flex;align-items:center;gap:12px}
+.kg-brand-mark{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#f5eee4;color:#8e2a3a;font-size:22px;font-weight:800}
+.kg-brand-mark img{object-fit:contain}
+.kg-brand-copy strong,.kg-brand-copy small{display:block}
+.kg-brand-copy small{margin-top:5px;color:#cfc1b6;font-size:11px}
+.kg-footer p{margin-top:12px;color:#d6c9bf;font-size:12px;line-height:2}
+.kg-footer-links,.kg-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:12px}
+.kg-footer-links strong,.kg-footer-contact strong{font-size:14px}
+.kg-footer a:hover{text-decoration:underline}
+.kg-footer-bottom{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #51474a;margin-top:26px;padding-top:18px;color:#cbbcb3;font-size:11px}
+@media(max-width:700px){
+ .page-home .home-hero-signature{right:18px;bottom:85px;max-width:calc(100% - 36px)}
+ .page-home .home-hero-signature h1{font-size:23px}
+ .page-home .home-hero-signature p{font-size:11px;line-height:1.8}
+ .page-home .kg-reference-hero .home-hero-actions{right:18px;left:auto;bottom:18px}
+ .home-about{grid-template-columns:1fr;padding:25px;gap:22px}
+ .home-about img{height:220px}
+ .kg-footer{padding:24px 20px}
+ .kg-footer-main{grid-template-columns:1fr;gap:24px}
+ .kg-footer-bottom{flex-wrap:wrap;line-height:1.8}
+}
 @media(max-width:700px){
  .customer-feedback-panel,.customer-feedback-history{padding:15px 13px;margin-top:16px}
  .customer-feedback-form-grid{grid-template-columns:1fr}
@@ -1171,3 +1213,82 @@ img:not([src]),img[src=""]{display:none}
  .customer-feedback-form-footer button{width:100%}
  .customer-feedback-card-head{align-items:flex-start;flex-direction:column}
 }
+
+/* Consistent customer-facing controls and reading sizes. */
+body:is(.page-home,.page-menu,.page-reserve) :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #d7808b;outline-offset:3px}
+body:is(.page-home,.page-menu,.page-reserve) button{cursor:pointer}
+.page-reserve .form{padding:clamp(24px,4vw,48px);gap:16px}
+.page-reserve .form .sub{font-size:13px;line-height:2;color:#d4c9bb}
+.page-reserve .form label{font-size:13px;color:#e0d4c6;margin-bottom:10px}
+.page-reserve .form :is(input:not([type=hidden]):not([type=checkbox]),select,textarea){min-height:46px;font-size:14px}
+.page-reserve .form .submit{min-height:48px;font-size:14px}
+.page-reserve .account-auth-form h1,.page-reserve .form h1{font-size:clamp(27px,3vw,40px);line-height:1.55}
+.account-auth-page .account-auth-form form{gap:14px}
+.account-auth-page .account-switch,.account-auth-page .account-back{font-size:13px;line-height:1.9}
+.account-auth-page .account-art-copy p{font-size:13px;line-height:2}
+.reservation-account-strip{line-height:1.8}
+.page-menu .menu-intro{padding:22px 10px 12px}
+.page-menu .menu-intro h1{line-height:1.5}
+.page-menu .info p{font-size:13px;line-height:2;color:#5c554e}
+.page-menu .product-detail,.page-menu .product-options label{font-size:12px;line-height:1.8}
+.page-menu .order-cart{border-radius:20px}
+.page-menu .cart-heading p,.page-menu .checkout-heading p{font-size:13px;line-height:1.9;color:#625b55}
+.page-menu .cart-fields label{font-size:12px}
+.page-menu .cart-fields :is(input,select,textarea){min-height:46px;font-size:13px}
+.page-menu #online-checkout-submit{min-height:48px;font-size:13px}
+.page-qr .kg-qr-intro{padding:16px 0 28px}
+.page-qr .kg-qr-intro p{font-size:13px;line-height:1.9;color:#625b55}
+.page-qr .kg-qr-category>h2{font-size:22px;margin-bottom:16px}
+.page-qr .kg-qr-product{box-shadow:0 6px 22px #32251b0b}
+.page-qr .kg-qr-product-body{padding:17px;gap:10px}
+.page-qr .kg-qr-product-body h3{font-size:17px;line-height:1.6}
+.page-qr .kg-qr-product-body p,.page-qr .kg-qr-options label{font-size:12px;line-height:1.9}
+.page-qr .kg-qr-add,.page-qr #kg-qr-submit{min-height:44px;background:#8e2a3a;font-size:12px}
+.page-qr .kg-qr-cart h2{font-size:19px;line-height:1.6}
+.page-qr .kg-qr-cart-line,.page-qr .kg-qr-cart-line small{font-size:12px;line-height:1.8}
+.page-qr .kg-qr-cart-line button{min-width:40px;min-height:40px}
+.page-qr #kg-qr-order-form label{display:grid;gap:6px;color:#514b45;font-size:12px}
+.page-qr #kg-qr-order-form input{min-height:44px;font-size:13px}
+.page-qr .kg-qr-footer{font-size:12px;color:#625b55;line-height:2}
+.account-page .customer-dashboard{max-width:1000px;width:100%;margin-inline:auto}
+.account-page .customer-welcome{padding:28px;border:1px solid #e8dfd8;border-radius:20px;background:#fff}
+.account-page .customer-welcome p{font-size:13px;line-height:2;color:#625b55}
+.customer-shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.customer-shortcuts a{display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;border:1px solid #e6ddd6;border-radius:10px;background:#fff;color:#6b343b;font-size:12px;font-weight:700}
+.customer-shortcuts a:hover{background:#fbf1f1}
+.account-page :is(.customer-feedback-panel,.customer-feedback-history,.customer-reservations){scroll-margin-top:20px}
+.account-page .customer-feedback-field :is(input,select,textarea){font-size:13px;min-height:44px}
+.account-page .customer-feedback-card-message,.account-page .customer-status-note{font-size:13px;line-height:2}
+.account-page .customer-section-heading h2{line-height:1.6}
+@media(max-width:700px){
+ .page-reserve .form{padding:24px 20px}
+ .page-reserve .account-auth-art,.page-reserve .reserve-art{min-height:220px}
+ .page-menu .menu-intro{padding:16px 4px 8px}
+ .page-menu .info p{font-size:12px}
+ .page-qr .kg-qr-products{gap:10px}
+ .page-qr .kg-qr-product-body{padding:13px}
+ .page-qr .kg-qr-product-body h3{font-size:15px}
+ .account-page .customer-welcome{padding:20px}
+}
+@media(max-width:420px){
+ .page-qr .kg-qr-products{grid-template-columns:1fr}
+ .page-qr .kg-qr-product-photo{height:180px}
+ .page-home .home-hero-signature{bottom:100px}
+ .page-home .home-hero-signature p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* A focused card for sign-in and reservation. */
+.account-auth-page .wrap,.page-reserve:not(.page-reservation-received):not(.account-auth-page) .wrap{max-width:760px;min-height:100vh;justify-content:center;padding:32px 18px}
+.account-auth-page .logo,.page-reserve:not(.page-reservation-received) .logo{margin-bottom:20px}
+.account-auth-page .frame,.page-reserve:not(.page-reservation-received) .frame{display:block;flex:0 0 auto;min-height:0;width:100%;padding:0;background:transparent;box-shadow:none}
+.account-auth-page .account-auth-art,.page-reserve:not(.page-reservation-received) .reserve-art{display:none}
+.account-auth-page .form,.page-reserve:not(.page-reservation-received) .form{background:#171619;border:1px solid #494043;border-radius:20px;padding:clamp(24px,5vw,44px);box-shadow:0 20px 60px #0005}
+.page-reserve:not(.account-auth-page) .kg-footer{margin-top:24px}
+.reservation-back{font-size:12px;color:#edb3b8;align-self:flex-start}
+.reservation-login-note{padding:12px 14px;border:1px solid #67464b;border-radius:10px;background:#302125;color:#f0d7d4;font-size:12px;line-height:1.9}
+.account-auth-page .account-auth-frame{max-width:540px;margin:auto}
+.page-menu:not(.page-qr):not(.account-page) .stage{border:1px solid #e8dfd9;border-radius:22px;background:#fff;box-shadow:0 12px 35px #493b310d}
+.page-menu:not(.page-qr):not(.account-page) .menu-intro span{color:#8e2a3a}
+.page-menu:not(.page-qr):not(.account-page) .card{border-radius:14px}
+.page-menu:not(.page-qr):not(.account-page) .buy .order{min-height:46px;border-radius:10px;background:#8e2a3a;color:#fff}
+.page-menu:not(.page-qr):not(.account-page) .order-cart{background:#fff;border:1px solid #e8dfd9;box-shadow:0 12px 35px #493b310d}

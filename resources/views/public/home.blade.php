@@ -22,12 +22,13 @@
             @include('public.partials.reference-nav')
 
             <div class="home-hero-signature" aria-label="کافه و رستوران {{ $settings->name }}">
-                <span>کافه و رستوران</span>
-                <strong>یک مکث خوش‌طعم.</strong>
+                <span>کافه و رستوران {{ $settings->name }}</span>
+                <h1>{{ $homepageContent['hero_title_line1'] }} {{ $homepageContent['hero_title_line2'] }}</h1>
+                <p>{{ $homepageContent['hero_description'] }}</p>
             </div>
             <div class="home-hero-actions">
-                <a href="{{ route('public.menu') }}">دیدن منو </a>
-                <a href="{{ route('public.reservations.create') }}">رزرو میز </a>
+                <a href="{{ route('public.menu') }}">{{ $homepageContent['hero_primary_cta'] }}</a>
+                <a href="{{ route('public.reservations.create') }}">{{ $homepageContent['hero_secondary_cta'] }}</a>
             </div>
         </div>
         <div class="side" data-home-carousel-stage>
@@ -118,7 +119,7 @@
                 <a data-best-food-link href="{{ route('public.menu') }}#category-{{ $featuredProducts->first()->category_id }}">مشاهده در منوی کامل</a>
             </div>
         @else
-            <div class="best-food__empty">هنوز محصول فعالی در منو ثبت نشده است. پس از افزودن محصول از مدیریت، این بخش خودکار به‌روز می‌شود.</div>
+            <div class="best-food__empty">منوی ما به‌زودی تکمیل می‌شود.</div>
         @endif
 
         @if($categories->isNotEmpty())
@@ -130,6 +131,11 @@
                 @endforeach
             </div>
         @endif
+    </section>
+
+    <section class="home-about" id="about" aria-labelledby="home-about-title">
+        <div><span class="home-section-label">{{ $settings->name }}</span><h2 id="home-about-title">جایی برای باهم بودن</h2><p>برای یک وعده غذا، یک نوشیدنی یا دورهمی، منتظر دیدارت هستیم.</p><a href="{{ route('public.reservations.create') }}">درخواست رزرو <span aria-hidden="true">←</span></a></div>
+        @if(!empty($media['story_main']['url']))<img src="{{ $media['story_main']['url'] }}" alt="{{ $media['story_main']['alt_text'] ?: 'فضای '.$settings->name }}" loading="lazy">@elseif(!empty($media['gallery_1']['url']))<img src="{{ $media['gallery_1']['url'] }}" alt="{{ $media['gallery_1']['alt_text'] ?: 'فضای '.$settings->name }}" loading="lazy">@endif
     </section>
 
     @if(!empty($media['home_reservation_banner']['url']))
@@ -152,13 +158,7 @@
         </section>
     @endif
 
-    <footer class="home-access">
-        <span>{{ $settings->name }}</span>
-        <div>
-            <a href="{{ route('public.menu') }}">منو</a>
-            <a href="{{ route('public.reservations.create') }}">رزرو میز</a>
-        </div>
-    </footer>
+    @include('public.partials.footer')
 </div>
 </body>
 </html>

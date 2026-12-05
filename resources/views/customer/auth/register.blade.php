@@ -13,8 +13,9 @@
     <section class="frame account-auth-frame">
         <div class="form account-auth-form">
             <span class="account-eyebrow">یک حساب برای پیگیری رزروها</span>
-            <h2>ثبت‌نام</h2>
+            <h1>ساخت حساب</h1>
             <p class="sub">اطلاعاتت را ثبت کن تا رزروها و وضعیت تأییدشان همیشه در دسترست باشند.</p>
+            @if(session()->has('reservation_draft'))<p class="reservation-login-note">اطلاعات رزروت حفظ شده؛ بعد از ساخت حساب به فرم برمی‌گردی.</p>@endif
             @if($errors->any())<div class="form-errors" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
             <form method="POST" action="{{ route('customer.register.store') }}">
                 @csrf

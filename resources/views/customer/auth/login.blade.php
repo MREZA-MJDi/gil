@@ -13,8 +13,9 @@
     <section class="frame account-auth-frame">
         <div class="form account-auth-form">
             <span class="account-eyebrow">حساب کاربری</span>
-            <h2>خوش برگشتی</h2>
+            <h1>خوش برگشتی</h1>
             <p class="sub">برای ادامه، شماره موبایل و رمز عبورت را وارد کن.</p>
+            @if(session()->has('reservation_draft'))<p class="reservation-login-note">اطلاعات رزروت حفظ شده؛ بعد از ورود به فرم برمی‌گردی.</p>@endif
             @if($errors->any())<div class="form-errors" role="alert">{{ $errors->first() }}</div>@endif
             <form method="POST" action="{{ route('customer.login.store') }}">
                 @csrf

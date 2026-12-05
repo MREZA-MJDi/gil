@@ -11,13 +11,14 @@
     @include('public.partials.site-logo')
     <div class="frame">
         <div class="form">
-            <h2>رزرو میز</h2>
+            <a class="reservation-back" href="{{ route('home') }}">بازگشت به خانه</a>
+            <h1>درخواست رزرو میز</h1>
             <p class="sub">میزتان را از قبل رزرو کنید تا فقط به لذت طعم‌ها فکر کنید. درخواست پس از بررسی ظرفیت مجموعه تأیید می‌شود و نتیجه در حساب مشتری نمایش داده می‌شود.</p>
-            <div class="reservation-account-strip">
+            @auth<div class="reservation-account-strip">
                 <span>درخواست برای</span><b>{{ auth()->user()->name }}</b><small dir="ltr">{{ auth()->user()->phone }}</small>
                 <a href="{{ route('customer.dashboard') }}">پیگیری رزروها</a>
-            </div>
-            <form method="POST" action="{{ route('public.reservations.store') }}" data-public-reservation>
+            </div>@else<p class="reservation-login-note">پس از تکمیل فرم، برای ادامه وارد حساب شو؛ اطلاعاتت حفظ می‌شود.</p>@endauth
+            <form method="POST" action="{{ auth()->check() ? route('public.reservations.store') : route('public.reservations.draft') }}" data-public-reservation data-guest="{{ auth()->guest() ? '1' : '0' }}">
                 @csrf
                 <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', \Illuminate\Support\Str::random(40)) }}">
                 <div class="honeypot" aria-hidden="true"><label>وب‌سایت <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -65,13 +66,15 @@
                         <option value="240" @selected(old('duration_minutes')==240)>۴ ساعت</option><option value="360" @selected(old('duration_minutes')==360)>۶ ساعت</option>
                     </select></label>
                 </div>
+                <details class="reservation-extra" @if($errors->any()) open @endif><summary>جزئیات بیشتر <small>اختیاری</small></summary>
                 <div class="row">
-                    <label><span>ایمیل (اختیاری)</span><input type="email" name="email" value="{{ old('email',auth()->user()->email) }}" maxlength="150" autocomplete="email"></label>
+                    <label><span>ایمیل (اختیاری)</span><input type="email" name="email" value="{{ old('email',auth()->user()?->email) }}" maxlength="150" autocomplete="email"></label>
                     <label><span>نام مناسبت (اختیاری)</span><input name="occasion_name" value="{{ old('occasion_name') }}" maxlength="150" placeholder="مثلاً تولد یا دورهمی"></label>
                 </div>
                 <label><span>بودجه حدودی (اختیاری، {{ $settings->currency_label }})</span><input type="number" name="estimated_budget" value="{{ old('estimated_budget') }}" min="0" max="1000000000000" step="10000"></label>
                 <label><span>توضیحات (اختیاری)</span><textarea name="notes" rows="3" maxlength="1000" placeholder="مناسبت، حساسیت غذایی و توضیحات تکمیلی">{{ old('notes') }}</textarea></label>
-                <button class="submit" type="submit" data-reserve-submit>ثبت رزرو</button>
+                </details>
+                <button class="submit" type="submit" data-reserve-submit>{{ auth()->guest() ? 'ادامه و ورود به حساب' : 'ثبت درخواست رزرو' }}</button>
                 <p class="reserve-message" data-reserve-message role="status" aria-live="polite"></p>
                 <div class="reserve-success" data-reserve-success hidden role="status"><b>درخواستت ثبت شد.</b><p>کد پیگیری: <strong data-reserve-reference></strong></p><small>وضعیت فعلی: در انتظار تأیید مجموعه.</small><a href="{{ route('customer.dashboard') }}">مشاهده رزروها در حساب من</a><button type="button" data-reserve-new>ثبت درخواست دیگر</button></div>
             </form>
@@ -88,6 +91,7 @@
             <div class="reserve-art-copy"><span>تولد · دورهمی · قرار دوستانه</span><h2>یک میز خوب،<br>کنار بگذار.</h2><p>زمان و تعداد مهمان را انتخاب کن؛ برای تأیید نهایی با تو هماهنگ می‌کنیم.</p></div>
         </div>
     </div>
+    @include('public.partials.footer')
 </div>
 </body>
 </html>

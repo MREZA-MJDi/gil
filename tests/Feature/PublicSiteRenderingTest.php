@@ -24,11 +24,10 @@ class PublicSiteRenderingTest extends TestCase
             ->assertSee('پیشنهادهای')
             ->assertDontSee('طعم خوب')
             ->assertDontSee('حال خوب')
-            ->assertDontSee('خوش‌آمدی به')
-            ->assertDontSee('برای یک قهوه کوتاه')
+            ->assertSee('خوش‌آمدی به')
             ->assertSee('class="logo"', false)
             ->assertSee('home-hero-signature', false)
-            ->assertSee('یک مکث خوش‌طعم.')
+            ->assertSee('id="about"', false)
             ->assertSee(route('public.menu'))
             ->assertSee('data-best-food-carousel', false);
     }
@@ -92,9 +91,10 @@ class PublicSiteRenderingTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertDontSee('صبح دلنشین،')
-            ->assertDontSee('طعم تازه.')
-            ->assertDontSee('متن ویرایش‌شده از داشبورد')
+            ->assertSee('صبح دلنشین،')
+            ->assertSee('طعم تازه.')
+            ->assertSee('متن ویرایش‌شده از داشبورد')
+            ->assertSee('منوی ویژه')
             ->assertSee('انتخاب‌های تازه');
     }
 

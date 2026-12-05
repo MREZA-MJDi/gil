@@ -74,7 +74,7 @@ class RestaurantOperationsTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('home-hero-signature', false)
-            ->assertSee('یک مکث خوش‌طعم.')
+            ->assertSee('id="about"', false)
             ->assertSee('data-best-food-carousel', false)
             ->assertSee('لاته تست')
             ->assertDontSee('طعم خوب')
@@ -703,6 +703,15 @@ class RestaurantOperationsTest extends TestCase
 
         $this->assertSame(0, Order::query()->count());
         $this->assertSame(5, $this->product->fresh()->stock_quantity);
+    }
+
+    public function test_qr_customer_cannot_set_staff_discount_or_internal_note(): void
+    {
+        $table = RestaurantTable::query()->create(['name' => 'میز تست', 'token' => str_repeat('c', 64), 'is_active' => true]);
+        RestaurantSetting::current()->forceFill(['customer_menu_enabled' => true])->save();
+        $payload = [...$this->orderPayload(1), 'channel' => 'dine_in', 'discount' => 1000, 'internal_note' => 'یادداشت دستکاری‌شده'];
+        $this->postJson('/menu/'.$table->token.'/orders', $payload, ['Idempotency-Key' => 'qr-untrusted-fields-0001'])->assertCreated();
+        $this->assertDatabaseHas('orders', ['restaurant_table_id' => $table->id, 'source' => 'qr', 'discount' => 0, 'internal_note' => null]);
     }
 
     public function test_order_state_transitions_and_print_endpoints_follow_the_saved_order(): void
