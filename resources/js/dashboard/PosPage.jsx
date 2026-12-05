@@ -387,7 +387,7 @@ export default function PosPage({
     return <div className="page-content pos-page">
         <header className="pos-page-heading">
             <div>
-                <span className="pos-eyebrow">نقطه فروش</span>
+                
                 <h1>صندوق فروش و ثبت سفارش</h1>
                 <p>ابتدا شیفت را شروع کن؛ سپس سفارش‌ها را ثبت، آماده‌سازی و تسویه کن.</p>
             </div>
@@ -399,14 +399,17 @@ export default function PosPage({
             </div>
         </header>
 
-        <ShiftPanel
+        <details className="shift-disclosure" key={shiftOpen ? 'open' : 'closed'} open={!shiftOpen}>
+            <summary>{shiftOpen ? 'گردش نقدی و مدیریت شیفت' : 'باز کردن صندوق'}</summary>
+            <ShiftPanel
             cashShift={cashShift}
             currency={currency}
             submitting={submitting}
             onOpenShift={onOpenShift}
             onCloseShift={onCloseShift}
             onMovement={onMovement}
-        />
+            />
+        </details>
 
         {!shiftOpen && <div className="pos-shift-lock-notice" role="status">
             برای جلوگیری از ثبت فروش خارج از شیفت، تا زمان شروع شیفت دکمه ثبت سفارش غیرفعال است.
@@ -428,7 +431,7 @@ export default function PosPage({
         <div className={'pos-layout ' + (!shiftOpen ? 'is-shift-locked' : '')}>
             <section className="pos-catalog panel">
                 <div className="pos-catalog-heading">
-                    <div><span className="pos-section-kicker">مرحله ۱</span><h2>انتخاب از منو</h2><p>{formatNumber(activeProducts.length)} محصول فعال قابل سفارش</p></div>
+                    <div><h2>انتخاب از منو</h2><p>{formatNumber(activeProducts.length)} محصول فعال قابل سفارش</p></div>
                     <label className="pos-search"><span aria-hidden="true">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="جست‌وجوی غذا یا نوشیدنی…" aria-label="جست‌وجوی محصولات" /></label>
                 </div>
 
@@ -481,7 +484,7 @@ export default function PosPage({
             </section>
 
             <aside className="pos-checkout panel">
-                <div className="pos-checkout-heading"><div><span className="pos-section-kicker">مرحله ۲ و ۳</span><h2>سبد سفارش</h2><p>{formatNumber(cart.length)} ردیف · میز و پرداخت</p></div><span className="pos-cart-count">{formatNumber(cart.reduce((sum, line) => sum + line.quantity, 0))}</span></div>
+                <div className="pos-checkout-heading"><div><h2>سبد سفارش</h2><p>{formatNumber(cart.length)} ردیف · میز و پرداخت</p></div><span className="pos-cart-count">{formatNumber(cart.reduce((sum, line) => sum + line.quantity, 0))}</span></div>
 
                 <div className="pos-channel-select" role="group" aria-label="نوع سفارش">
                     {[['dine_in','سالن / میز','⌂'],['counter','حضوری صندوق','▣'],['takeaway','بیرون‌بر','↗']].map(([value,label,icon]) =>

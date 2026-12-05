@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import ModuleIcon from './ModuleIcon.jsx';
 import MediaManager from './MediaManager.jsx';
 import BrandLogoSettings from './BrandLogoSettings.jsx';
 import PosPage from './PosPage.jsx';
@@ -9,19 +10,19 @@ import { buildPrintHtml } from './receipt.js';
 import { currentJalaliDate, gregorianDateToJalali, jalaliDateToGregorian, jalaliMonthInfo, shiftJalaliMonth, toPersianDigits, JALALI_WEEKDAYS } from '../date-utils.js';
 
 const navItems = [
-    ['overview', 'نمای کلی', '◫'],
-    ['pos', 'صندوق فروش و شیفت', '◈'],
-    ['orders', 'سفارش‌ها و تحویل', '▤'],
-    ['menu', 'منو و محصولات', '▦'],
-    ['inventory', 'موجودی و انبار', '▧'],
-    ['recipes', 'رسپی و مواد اولیه', '♨'],
-    ['tables', 'میزها و QR', '▤'],
-    ['reservations', 'رزروها', '◷'],
-    ['customers', 'بازخورد مشتریان', '♧'],
-    ['expenses', 'هزینه‌ها', '↗'],
-    ['reports', 'گزارش‌ها', '▥'],
-    ['settings', 'تنظیمات', '⚙'],
-    ['media', 'رسانه و تصاویر سایت', '▧'],
+    ['overview', 'نمای کلی'],
+    ['pos', 'صندوق فروش و شیفت'],
+    ['orders', 'سفارش‌ها و تحویل'],
+    ['menu', 'منو و محصولات'],
+    ['inventory', 'موجودی و انبار'],
+    ['recipes', 'رسپی و مواد اولیه'],
+    ['tables', 'میزها و QR'],
+    ['reservations', 'رزروها'],
+    ['customers', 'بازخورد مشتریان'],
+    ['expenses', 'هزینه‌ها'],
+    ['reports', 'گزارش‌ها'],
+    ['settings', 'تنظیمات'],
+    ['media', 'رسانه و تصاویر سایت'],
 ];
 
 const orderStatusLabel = {
@@ -73,7 +74,6 @@ const getRemaining = order => {
     return Math.max(0, Number(order?.total || 0) - payments + refunds);
 };
 
-function Icon({ children }) { return <span className="ui-icon" aria-hidden="true">{children}</span>; }
 function Pill({ value, dictionary = {}, tone }) {
     const label = statusText(value, dictionary);
     const resolvedTone = tone || (
@@ -88,7 +88,7 @@ function Button({ children, kind = 'secondary', type = 'button', ...props }) {
 }
 function PageHeader({ title, subtitle, action, onAction }) {
     return <header className="page-header">
-        <div><div className="eyebrow">مرکز عملیات</div><h1>{title}</h1><p>{subtitle}</p></div>
+        <div><h1>{title}</h1><p>{subtitle}</p></div>
         {action && <div className="header-actions"><Button kind="primary" onClick={onAction}>{action}</Button></div>}
     </header>;
 }
@@ -384,31 +384,76 @@ function InventoryPage({ products, movements, pagination, onPageChange, onRefres
     </div>;
 }
 
-function TablesPage({ tables, pagination, onPageChange, onCreate, onUpdate, onEdit, onDelete, onRotate, onShowQr, onRefresh }) {
-    const [name, setName] = useState('');
-    const [description, setDescription] = useState('');
+const floorZones = ['جلو · راست', 'جلو · وسط', 'جلو · چپ', 'مرکز · راست', 'مرکز سالن', 'مرکز · چپ', 'عقب · راست', 'عقب · وسط', 'عقب · چپ'];
+
+function TablesPage({ tables = [], pagination, onPageChange, onCreate, onUpdate, onEdit, onDelete, onRotate, onShowQr, onRefresh }) {
+    const [selectedId, setSelectedId] = useState(null);
+    const [creating, setCreating] = useState(false);
+    const [arranging, setArranging] = useState(false);
+    const rows = tables || [];
+    const selected = rows.find(table => table.id === selectedId);
+    const state = table => !table.is_active ? 'غیرفعال' : table.open_orders_count ? 'دارای سفارش' : 'بدون سفارش باز';
+    const move = (table, zone) => {
+        if (table && table.floor_zone !== zone) onUpdate(table, { floor_zone: zone });
+    };
+
+    function zoneCard(zone, label) {
+        const members = rows.filter(table => (table.floor_zone ?? null) === zone);
+        return <section className="floor-zone" key={label}
+            onDragOver={event => { if (arranging) event.preventDefault(); }}
+            onDrop={event => {
+                event.preventDefault();
+                if (arranging) move(rows.find(table => String(table.id) === event.dataTransfer.getData('text/plain')), zone);
+            }}>
+            <h3>{label}</h3>
+            <div className="floor-seats">{members.map(table =>
+                <button key={table.id} type="button" className="floor-seat" aria-pressed={table.id === selectedId}
+                    draggable={arranging} onDragStart={event => event.dataTransfer.setData('text/plain', String(table.id))}
+                    onClick={() => setSelectedId(table.id)}>
+                    <ModuleIcon name="tables" /><strong>{table.name}</strong><small>{state(table)}</small>
+                </button>
+            )}</div>
+        </section>;
+    }
+
     return <div className="page-content">
-        <PageHeader title="میزها و QR" subtitle="هر QR به یک میز مشخص و غیرقابل‌جایگزینی وصل است؛ لینک از سرور گرفته می‌شود." />
-        <section className="panel op-card"><div className="panel-heading"><div><h2>افزودن میز</h2><p>اسم یکتا مثل «میز ۰۱» یا «تراس ۲» وارد کن.</p></div></div>
-            <form className="op-form op-inline-form" onSubmit={e => { e.preventDefault(); onCreate({ name: name.trim(), description: description.trim() || null }); setName(''); setDescription(''); }}>
-                <Field label="نام میز"><input value={name} onChange={e => setName(e.target.value)} maxLength="80" required placeholder="میز ۰۱" /></Field>
-                <Field label="توضیح (اختیاری)"><input value={description} onChange={e => setDescription(e.target.value)} maxLength="255" placeholder="مثلاً تراس" /></Field>
-                <Button kind="primary" type="submit">ایجاد میز</Button>
+        <PageHeader title="نقشه میزها" subtitle="برای دیدن سفارش‌های باز، منو و کد QR یک میز را انتخاب کنید." action="افزودن میز" onAction={() => setCreating(true)} />
+        {creating && <Modal title="افزودن میز" onClose={() => setCreating(false)}>
+            <form className="op-form" onSubmit={async event => {
+                event.preventDefault();
+                const fields = new FormData(event.currentTarget);
+                if (await onCreate({ name: fields.get('name').trim(), description: fields.get('description').trim() || null })) setCreating(false);
+            }}>
+                <Field label="نام میز"><input name="name" required maxLength="80" placeholder="مثلاً میز تراس" /></Field>
+                <Field label="توضیح (اختیاری)"><input name="description" maxLength="255" /></Field>
+                <Button type="submit" kind="primary">ایجاد میز</Button>
             </form>
-        </section>
-        <div className="op-toolbar op-toolbar-spaced"><span>{numberFa(tables?.length || 0)} میز در پاسخ فعلی</span><Button onClick={onRefresh}>↻ تازه‌سازی</Button></div>
-        {tables?.length ? <div className="op-table-grid">{tables.map(table => <article className="op-table-card" key={table.id}>
-            <div className="op-table-head"><div className="op-table-symbol">⌂</div><div><h3>{table.name}</h3><small>{table.description || 'میز سالن'}</small></div><Pill value={table.is_active ? 'active' : 'inactive'} dictionary={{active:'فعال',inactive:'غیرفعال'}} /></div>
-            <div className="op-table-state"><b>{numberFa(table.open_orders_count || 0)}</b><span>سفارش باز</span></div>
-            <a className="op-link" href={table.menu_url} target="_blank" rel="noreferrer">{table.menu_url}</a>
-            <div className="op-actions"><Button onClick={() => onEdit(table)}>ویرایش اطلاعات</Button><Button kind="primary" onClick={() => onShowQr(table)}>نمایش / چاپ QR</Button>
-                <Button onClick={() => { const url = new URL(table.menu_url, window.location.origin).href; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => alert('لینک منوی این میز کپی شد.')).catch(() => window.prompt('لینک منو را کپی کن:', url)); else window.prompt('لینک منو را کپی کن:', url); }}>کپی لینک منو</Button>
-                <Button onClick={() => onRotate(table)}>تعویض QR</Button>
-                <Button kind={table.is_active ? 'danger' : 'primary'} onClick={() => onUpdate(table, { is_active: !table.is_active })}>{table.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</Button>{table.is_active && <Button kind="danger" onClick={() => onDelete(table)}>حذف / بایگانی</Button>}
+        </Modal>}
+        <section className="panel op-card">
+            <div className="panel-heading"><div><h2>چیدمان سالن</h2><p>{arranging ? 'میز را به بخش دلخواه بکشید یا از جزئیات میز جای آن را انتخاب کنید.' : numberFa(rows.length) + ' میز در این صفحه'}</p></div>
+                <div className="op-actions"><Button onClick={onRefresh}>تازه‌سازی</Button><Button aria-pressed={arranging} onClick={() => setArranging(!arranging)}>{arranging ? 'پایان چیدمان' : 'ویرایش چیدمان'}</Button></div>
             </div>
-        </article>)}</div> : <Empty>هنوز میزی ایجاد نشده است.</Empty>}
-        <Pagination meta={pagination} onPageChange={onPageChange} />
-        <p className="op-note">برای هر میز، تصویر QR از لینک اختصاصی آن ساخته می‌شود. تلفن مشتری باید به نشانی‌ای دسترسی داشته باشد که در APP_URL تنظیم کرده‌ای؛ آدرس localhost فقط روی خود سرور/کامپیوتر صندوق باز می‌شود.</p>
+            {rows.length ? <>
+                {zoneCard(null, 'میزهای بدون جانمایی')}
+                <div className="floor-map">{floorZones.map((label, index) => zoneCard(index, label))}</div>
+            </> : <Empty>برای شروع چیدمان، اولین میز را اضافه کنید.</Empty>}
+            <Pagination meta={pagination} onPageChange={onPageChange} />
+        </section>
+        {selected && <Modal title={selected.name} onClose={() => setSelectedId(null)}>
+            <p>{selected.description}</p><p>{state(selected)} · {numberFa(selected.open_orders_count)} سفارش باز</p>
+            {arranging && <Field label="جای میز در سالن"><select value={selected.floor_zone ?? ''} onChange={event => move(selected, event.target.value === '' ? null : Number(event.target.value))}>
+                <option value="">بدون جانمایی</option>{floorZones.map((label, index) => <option key={label} value={index}>{label}</option>)}
+            </select></Field>}
+            <div className="op-actions"><Button kind="primary" onClick={() => { setSelectedId(null); onShowQr(selected); }}>نمایش و چاپ QR</Button>
+                <a className="op-link" href={selected.menu_url} target="_blank" rel="noreferrer">باز کردن منو</a>
+                <Button onClick={() => { setSelectedId(null); onEdit(selected); }}>ویرایش میز</Button>
+            </div>
+            <details className="floor-controls"><summary>مدیریت دسترسی میز</summary><div className="op-actions">
+                <Button onClick={() => { setSelectedId(null); onRotate(selected); }}>تعویض QR</Button>
+                <Button onClick={() => onUpdate(selected, { is_active: !selected.is_active })}>{selected.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</Button>
+                {selected.is_active && <Button kind="danger" onClick={() => { setSelectedId(null); onDelete(selected); }}>حذف / بایگانی</Button>}
+            </div></details>
+        </Modal>}
     </div>;
 }
 
@@ -416,11 +461,12 @@ function ReservationsPage({ reservations, tables, pagination, onPageChange, onCr
     const emptyForm = { restaurant_table_id: '', customer_name: '', phone: '', party_size: '2', starts_at: '', duration_minutes: '90', notes: '' };
     const [form, setForm] = useState(emptyForm);
     const [requestKey, setRequestKey] = useState(() => idempotencyKey());
+    const [creating, setCreating] = useState(false);
     const set = (key, value) => setForm(v => ({...v, [key]: value}));
     return <div className="page-content">
-        <PageHeader title="رزرو میز" subtitle="اطلاعات رزرو قابل ویرایش است؛ تغییر وضعیت و حذف رزروهای نمونه با قواعد جداگانه کنترل می‌شود." />
-        <section className="panel op-card"><div className="panel-heading"><div><h2>ثبت رزرو جدید</h2><p>اگر میز مشخص شود، برخورد زمانی روی سرور کنترل می‌شود.</p></div></div>
-            <form className="op-form op-form-grid" onSubmit={e => { e.preventDefault(); onCreate({ ...form, restaurant_table_id: form.restaurant_table_id ? Number(form.restaurant_table_id) : null, party_size: Number(form.party_size), duration_minutes: Number(form.duration_minutes), starts_at: localDateTime(form.starts_at), idempotency_key: requestKey }).then(ok => { if (ok) { setForm(emptyForm); setRequestKey(idempotencyKey()); } }); }}>
+        <PageHeader title="رزرو میز" subtitle="رزروهای سالن را بر اساس زمان مراجعه پیگیری کنید." action="رزرو جدید" onAction={() => setCreating(true)} />
+        {creating && <Modal title="رزرو جدید" onClose={() => setCreating(false)}><p>اگر میز مشخص شود، برخورد زمانی روی سرور کنترل می‌شود.</p>
+            <form className="op-form op-form-grid" onSubmit={e => { e.preventDefault(); onCreate({ ...form, restaurant_table_id: form.restaurant_table_id ? Number(form.restaurant_table_id) : null, party_size: Number(form.party_size), duration_minutes: Number(form.duration_minutes), starts_at: localDateTime(form.starts_at), idempotency_key: requestKey }).then(ok => { if (ok) { setCreating(false); setForm(emptyForm); setRequestKey(idempotencyKey()); } }); }}>
                 <Field label="نام مشتری"><input value={form.customer_name} onChange={e => set('customer_name', e.target.value)} maxLength="150" required /></Field>
                 <Field label="تلفن"><input value={form.phone} onChange={e => set('phone', e.target.value)} maxLength="30" required /></Field>
                 <Field label="تعداد نفرات"><input type="number" min="1" max="50" value={form.party_size} onChange={e => set('party_size', e.target.value)} required /></Field>
@@ -430,8 +476,8 @@ function ReservationsPage({ reservations, tables, pagination, onPageChange, onCr
                 <Field label="یادداشت"><input value={form.notes} onChange={e => set('notes', e.target.value)} maxLength="1000" /></Field>
                 <div className="op-form-actions"><Button kind="primary" type="submit">ثبت رزرو</Button></div>
             </form>
-        </section>
-        <section className="panel orders-panel"><div className="panel-heading"><div><h2>رزروها</h2><p>رزروهای نمونه با برچسب مشخص، از همین جدول قابل ویرایش و حذف هستند.</p></div><Button onClick={onRefresh}>↻ تازه‌سازی</Button></div>
+        </Modal>}
+        <section className="panel orders-panel"><div className="panel-heading"><div><h2>رزروها</h2><p>زمان مراجعه، تعداد مهمان و وضعیت هر رزرو</p></div><Button onClick={onRefresh}>↻ تازه‌سازی</Button></div>
             {reservations?.length ? <TableWrap><thead><tr><th>شناسه</th><th>نوع درخواست</th><th>مشتری</th><th>میز</th><th>زمان</th><th>نفرات</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{reservations.map(r => <tr key={r.id}>
                 <td className="mono">{r.reference}<small className="op-subtext">{r.source==='website'?'ثبت از سایت':'ثبت توسط کارکنان'}{String(r.reference||'').startsWith('DEMO-RSV-')?' · نمونه':''}</small></td>
                 <td><b>{reservationPurposeLabel[r.purpose] || 'رزرو میز'}</b>{r.occasion_name&&<small className="op-subtext">{r.occasion_name}</small>}</td>
@@ -516,11 +562,12 @@ function CustomersPage({ feedback, pagination, onPageChange, onRespond, onRefres
 
 function ExpensesPage({ expenses, pagination, onPageChange, onCreate, onEdit, onDelete, onRefresh }) {
     const [form, setForm] = useState({ title: '', category: 'ingredients', amount: '', payment_method: 'cash', is_paid: true, note: '' });
+    const [creating, setCreating] = useState(false);
     const set = (key, value) => setForm(v => ({...v,[key]:value}));
     return <div className="page-content">
-        <PageHeader title="هزینه‌های عملیاتی" subtitle="هزینه‌ها از این بخش قابل ثبت و ویرایش هستند؛ حذف مستقیم فقط برای رکوردهای نمونه مجاز است." />
-        <section className="panel op-card"><div className="panel-heading"><div><h2>ثبت هزینه</h2><p>برای هزینه نقدی، شیفت صندوق باید باز باشد.</p></div></div>
-            <form className="op-form op-form-grid" onSubmit={e => { e.preventDefault(); onCreate({ ...form, amount: Number(form.amount) }); }}>
+        <PageHeader title="هزینه‌های عملیاتی" subtitle="هزینه‌ها و وضعیت پرداخت هر مورد را پیگیری کنید." action="ثبت هزینه" onAction={() => setCreating(true)} />
+        {creating && <Modal title="ثبت هزینه" onClose={() => setCreating(false)}><p>برای هزینه نقدی، شیفت صندوق باید باز باشد.</p>
+            <form className="op-form op-form-grid" onSubmit={e => { e.preventDefault(); onCreate({ ...form, amount: Number(form.amount) }).then(ok => { if (ok) { setCreating(false); setForm({ title: '', category: 'ingredients', amount: '', payment_method: 'cash', is_paid: true, note: '' }); } }); }}>
                 <Field label="عنوان هزینه"><input value={form.title} onChange={e => set('title',e.target.value)} maxLength="150" required placeholder="مثلاً خرید شیر" /></Field>
                 <Field label="دسته"><select value={form.category} onChange={e => set('category',e.target.value)}>{Object.entries(expenseCategoryLabel).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
                 <Field label={'مبلغ ('+currencyLabel()+')'}><input type="number" min="1" value={form.amount} onChange={e => set('amount',e.target.value)} required /></Field>
@@ -529,8 +576,8 @@ function ExpensesPage({ expenses, pagination, onPageChange, onCreate, onEdit, on
                 <Field label="یادداشت"><input value={form.note} onChange={e => set('note',e.target.value)} maxLength="1000" /></Field>
                 <div className="op-form-actions"><Button kind="primary" type="submit">ثبت هزینه</Button></div>
             </form>
-        </section>
-        <section className="panel orders-panel"><div className="panel-heading"><div><h2>آخرین هزینه‌ها</h2><p>هزینه‌ی پرداخت‌نشده با خروج وجه صندوق یکی نیست. رکوردهای DEMO برای تست ساخته شده‌اند.</p></div><Button onClick={onRefresh}>↻ تازه‌سازی</Button></div>
+        </Modal>}
+        <section className="panel orders-panel"><div className="panel-heading"><div><h2>آخرین هزینه‌ها</h2><p>مبلغ، روش پرداخت و مسئول ثبت هر هزینه</p></div><Button onClick={onRefresh}>↻ تازه‌سازی</Button></div>
             {expenses?.length ? <TableWrap><thead><tr><th>زمان</th><th>عنوان</th><th>دسته</th><th>مبلغ</th><th>پرداخت</th><th>روش</th><th>ثبت‌کننده</th><th>عملیات</th></tr></thead><tbody>{expenses.map(ex => <tr key={ex.id}>
                 <td>{dateTime(ex.created_at)}</td><td>{ex.title}{String(ex.seed_key||'').startsWith('demo-expense:')&&<small className="op-subtext">داده نمونه</small>}</td><td>{expenseCategoryLabel[ex.category] || ex.category}</td><td>{money(ex.amount)}</td>
                 <td><Pill value={ex.is_paid ? 'paid' : 'unpaid'} dictionary={{paid:'پرداخت شده',unpaid:'پرداخت نشده'}} /></td><td>{paymentMethodLabel[ex.payment_method] || ex.payment_method}</td><td>{ex.user?.name || '—'}</td>
@@ -1213,7 +1260,7 @@ export default function DashboardApp() {
             <button type="button" className="brand-lockup" onClick={()=>navigate('overview')}>{brandLogoUrl ? <img className="brand-symbol brand-symbol-image" src={brandLogoUrl} alt="" /> : <span className="brand-symbol">{brandInitial}</span>}<span><strong>{brandName}</strong><small>پنل مدیریت و صندوق</small></span><span className="brand-status" title="اتصال به سرور" /></button>
             <div className="sidebar-caption">فضای کاری</div><div className="workspace"><span className="workspace-avatar">{brandMonogram}</span><span><b>شعبه مرکزی</b><small>پنل عملیات و صندوق</small></span></div>
             <div className="sidebar-caption">مدیریت روزانه</div>
-            <nav className="side-nav" aria-label="منوی داشبورد">{navItems.map(([key,label,icon])=><button type="button" key={key} className={(page===key?'active ':'')+'nav-item'} onClick={()=>navigate(key)}><Icon>{icon}</Icon><span>{label}</span>{key==='orders'&&data.orders&&<b className="nav-count">{numberFa(data.orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length)}</b>}</button>)}</nav>
+            <nav className="side-nav" aria-label="منوی داشبورد">{navItems.map(([key,label])=><button type="button" key={key} aria-current={page===key ? 'page' : undefined} className={(page===key?'active ':'')+'nav-item'} onClick={()=>navigate(key)}><ModuleIcon name={key} /><span>{label}</span>{key==='orders'&&data.orders&&<b className="nav-count">{numberFa(data.orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length)}</b>}</button>)}</nav>
             <div className="sidebar-bottom"><div className="help-card"><span>✦</span><b>وضعیت سامانه</b><p>هر صفحه با API محافظت‌شده‌ی سرور کار می‌کند. خطاها در رابط نشان داده می‌شوند.</p><button type="button" onClick={refresh}>تازه‌سازی داده‌ها ←</button></div><form method="POST" action="/admin/logout" className="op-logout"><input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')?.content || ''} /><button className="user-card" type="submit"><span className="user-avatar">م</span><span><b>خروج از پنل</b><small>پایان نشست امن</small></span><span className="user-menu">↪</span></button></form></div>
         </aside>
         {mobileNav&&<button type="button" aria-label="بستن منو" className="mobile-overlay" onClick={()=>setMobileNav(false)}/>}
@@ -1500,7 +1547,7 @@ function QRCodeModal({ table, onClose }) {
         setQrError('');
         QRCode.toDataURL(absoluteUrl, {
             errorCorrectionLevel: 'H',
-            margin: 2,
+            margin: 4,
             width: 420,
             color: { dark: '#211f1c', light: '#ffffff' },
         }).then(url => { if (active) setQrDataUrl(url); })
@@ -1530,7 +1577,7 @@ function QRCodeModal({ table, onClose }) {
         popup.document.close();
     };
 
-    return <Modal title={'QR منوی '+table.name} eyebrow="TABLE QR / PRINT LABEL" onClose={onClose}>
+    return <Modal title={'QR منوی '+table.name} eyebrow="منوی میز" onClose={onClose}>
         <div className="op-qr-preview">
             {qrDataUrl ? <img src={qrDataUrl} alt={'QR منوی '+table.name} /> : <div className="op-qr-placeholder">{qrError || 'در حال ساخت QR…'}</div>}
             <h3>{table.name}</h3>
@@ -1540,6 +1587,7 @@ function QRCodeModal({ table, onClose }) {
         {qrError && <Errors message={qrError} />}
         <div className="op-form-actions op-qr-actions">
             <Button kind="primary" disabled={!qrDataUrl} onClick={printLabel}>چاپ برچسب QR</Button>
+            {qrDataUrl && <a className="secondary-button" href={qrDataUrl} download={table.name + '.png'}>ذخیره تصویر QR</a>}
             <Button onClick={copyLink}>{linkCopied?'لینک کپی شد':'کپی لینک منو'}</Button>
             <Button onClick={()=>window.open(absoluteUrl,'_blank','noopener,noreferrer')}>پیش‌نمایش منو</Button>
         </div>

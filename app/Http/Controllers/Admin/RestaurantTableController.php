@@ -23,6 +23,7 @@ class RestaurantTableController extends Controller
                 'id' => $table->id,
                 'name' => $table->name,
                 'description' => $table->description,
+                'floor_zone' => $table->floor_zone,
                 'is_active' => $table->is_active,
                 'open_orders_count' => $table->open_orders_count,
                 'orders' => $table->orders,
@@ -52,6 +53,7 @@ class RestaurantTableController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:80', Rule::unique('restaurant_tables', 'name')->ignore($table->id)],
             'description' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'floor_zone' => ['sometimes', 'nullable', 'integer', 'between:0,8'],
             'is_active' => ['sometimes', 'required', 'boolean'],
         ]);
         abort_if($data === [], 422, 'هیچ تغییری ارسال نشده است.');
