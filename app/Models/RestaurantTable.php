@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RestaurantTable extends Model
 {
-    protected $fillable = ['seed_key', 'name', 'token', 'is_active', 'description'];
+    protected $fillable = ['seed_key', 'name', 'token', 'is_active', 'description', 'floor_zone'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['floor_zone' => 'integer', 'is_active' => 'boolean'];
     }
 
     public function orders(): HasMany
