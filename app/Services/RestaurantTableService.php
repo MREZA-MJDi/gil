@@ -12,11 +12,35 @@ class RestaurantTableService
 {
     public function __construct(private readonly AuditLogger $audit) {}
 
+    public function paginate(int $perPage): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    {
+        $tables = RestaurantTable::query()
+            ->withCount(['orders as open_orders_count' => fn ($q) => $q->whereNotIn('status', ['delivered', 'cancelled'])])
+            ->with(['orders' => fn ($q) => $q->whereNotIn('status', ['delivered', 'cancelled'])->select(['id', 'restaurant_table_id', 'number', 'total', 'payment_status', 'status'])])
+            ->orderBy('name')->paginate($perPage);
+
+        $tables->getCollection()->transform(function (RestaurantTable $table) {
+            return [
+                'id' => $table->id,
+                'seats' => $table->seats, 'shape' => $table->shape,
+                'pos_x' => $table->pos_x, 'pos_y' => $table->pos_y,
+                'name' => $table->name,
+                'description' => $table->description,
+                'is_active' => $table->is_active,
+                'open_orders_count' => $table->open_orders_count,
+                'orders' => $table->orders,
+                'menu_url' => $table->menuUrl(),
+            ];
+        });
+
+        return $tables;
+    }
+
     public function create(array $data, ?int $userId = null): RestaurantTable
     {
         return DB::transaction(function () use ($data, $userId) {
             $table = RestaurantTable::query()->create([
-                'name' => $data['name'],
+                ...$data,
                 'description' => $data['description'] ?? null,
                 'token' => Str::random(64),
                 'is_active' => true,

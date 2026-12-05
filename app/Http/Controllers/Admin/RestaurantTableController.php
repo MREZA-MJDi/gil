@@ -7,38 +7,20 @@ use App\Models\RestaurantTable;
 use App\Services\RestaurantTableService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\RestaurantTableRequest;
 
 class RestaurantTableController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, RestaurantTableService $tables): JsonResponse
     {
-        $tables = RestaurantTable::query()
-            ->withCount(['orders as open_orders_count' => fn ($q) => $q->whereNotIn('status', ['delivered', 'cancelled'])])
-            ->with(['orders' => fn ($q) => $q->whereNotIn('status', ['delivered', 'cancelled'])->select(['id', 'restaurant_table_id', 'number', 'total', 'payment_status', 'status'])])
-            ->orderBy('name')->paginate(min(100, max(10, (int) $request->input('per_page', 25))));
+        $perPage = min(100, max(10, (int) $request->input('per_page', 25)));
 
-        $tables->getCollection()->transform(function (RestaurantTable $table) {
-            return [
-                'id' => $table->id,
-                'name' => $table->name,
-                'description' => $table->description,
-                'is_active' => $table->is_active,
-                'open_orders_count' => $table->open_orders_count,
-                'orders' => $table->orders,
-                'menu_url' => $table->menuUrl(),
-            ];
-        });
-
-        return response()->json($tables);
+        return response()->json($tables->paginate($perPage));
     }
 
-    public function store(Request $request, RestaurantTableService $tables): JsonResponse
+    public function store(RestaurantTableRequest $request, RestaurantTableService $tables): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80', 'unique:restaurant_tables,name'],
-            'description' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
         $table = $tables->create($data, $request->user()->id);
 
         return response()->json(['data' => [
@@ -47,13 +29,9 @@ class RestaurantTableController extends Controller
         ]], 201);
     }
 
-    public function update(Request $request, RestaurantTable $table, RestaurantTableService $tables): JsonResponse
+    public function update(RestaurantTableRequest $request, RestaurantTable $table, RestaurantTableService $tables): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:80', Rule::unique('restaurant_tables', 'name')->ignore($table->id)],
-            'description' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'is_active' => ['sometimes', 'required', 'boolean'],
-        ]);
+        $data = $request->validated();
         abort_if($data === [], 422, 'هیچ تغییری ارسال نشده است.');
 
         return response()->json(['data' => $tables->update($table->id, $data, $request->user()->id)]);
