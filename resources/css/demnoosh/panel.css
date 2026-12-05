@@ -64,3 +64,5 @@ h1{font-size:22px;margin:0 0 4px;font-weight:800}.sub{color:var(--mut);margin-bo
 .kd.k4{grid-template-columns:repeat(4,1fr)}@media(max-width:860px){.kd.k4{grid-template-columns:1fr}}
 
 @media print { .app,.toast,.modal button { display:none!important } .modal.on { display:block;position:static;background:white;color:black } .rc { margin:auto } }
+.brand-preview{width:60px;height:60px;object-fit:contain}
+@media(max-width:640px){.brand-preview{width:52px;height:52px}}
