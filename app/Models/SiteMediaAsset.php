@@ -13,11 +13,13 @@ class SiteMediaAsset extends Model
     {
         $asset = static::query()->where('slot', $slot)->first();
 
-        return $asset ? Storage::disk('public')->url($asset->path) : $fallback;
+        return $asset ? $asset->url : $fallback;
     }
 
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->path);
+        return str_starts_with($this->path, 'site-media/')
+            ? '/storage/'.$this->path
+            : Storage::disk('public')->url($this->path);
     }
 }
