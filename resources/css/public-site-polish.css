@@ -309,7 +309,7 @@
   border-color:var(--pub-green);
 }
 .public-home-warm .site-footer{background:#18352b;color:#f5f0e7}
-@media(max-width:760px){
+@media(max-width:820px){
   .public-home-warm .site-header{top:0}
   .public-home-warm .site-header.is-scrolled{position:sticky;top:0}
   .public-home-warm .site-nav{
