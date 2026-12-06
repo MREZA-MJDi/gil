@@ -1,25 +1,47 @@
 import { request, list } from './client.js';
-import { element as el, button, panel, pageHeader, empty, badge, number } from './components.js';
+import { element as el, button, panel, pageHeader, empty, badge, number, toast, confirmDialog, skeleton } from './components.js';
 
+export const clampPosition = value => Math.max(0, Math.min(100, Math.round(value)));
 export async function tablesPage(root, context) {
-    const { signal, showTableForm, showQr, navigate, run } = context;
-    let filter = 'all';
-    const header = pageHeader('میزها و QR', 'مدیریت میزها و دسترسی مشتری به منوی هر میز', button('＋ میز جدید', () => showTableForm(null, load), 'mg-button mg-button--primary'));
-    const filterBar = el('div', {className:'mg-tabs'}); const grid = el('div', {className:'mg-table-grid'});
-    root.replaceChildren(header, filterBar, grid);
-    let tables = [];
-    function render() {
-        filterBar.replaceChildren(...[['all','همه میزها'],['active','فعال'],['inactive','غیرفعال'],['orders','دارای سفارش باز']].map(([key,label])=>button(label,()=>{filter=key;render();},`mg-tab${filter===key?' is-active':''}`)));
-        const selected=tables.filter(t=>filter==='all'||(filter==='active'&&t.is_active)||(filter==='inactive'&&!t.is_active)||(filter==='orders'&&Number(t.open_orders_count)>0));
-        if(!selected.length){grid.replaceChildren(empty('میزی برای نمایش وجود ندارد.'));return;}
-        grid.replaceChildren(...selected.map(table => {
-            const title=el('div',{className:'mg-table-title'},el('span',{className:'mg-table-icon',text:'▦'}),el('div',{},el('h2',{text:table.name}),el('p',{text:table.description || 'میز مجموعه'})),badge(table.is_active?'فعال':'غیرفعال',table.is_active?'success':'neutral'));
-            const state=el('p',{className:'mg-table-state',text:`${number(table.open_orders_count)} سفارش باز`});
-            const actions=el('div',{className:'mg-actions'},button('نمایش و چاپ QR',()=>showQr(table),'mg-button mg-button--primary'),button('ویرایش',()=>showTableForm(table,load)),button('سفارش‌ها',()=>navigate('orders')));
-            const toggle=button(table.is_active?'غیرفعال‌سازی':'فعال‌سازی',()=>{if(confirm(`وضعیت «${table.name}» تغییر کند؟`)) run(()=>request(`/tables/${table.id}`,{method:'PATCH',body:{is_active:!table.is_active}}),load);},'mg-button mg-button--subtle');
-            return el('article',{className:'mg-table-card'},title,state,actions,toggle);
-        }));
+    const {signal, showTableForm, showQr, showOrder} = context;
+    let tables=[], selectedId=null, editing=false, saving=false;
+    const floor=el('div',{className:'mg-floor-map',attrs:{'aria-label':'نقشه سالن'}});
+    const details=el('aside',{className:'mg-floor-details'});
+    const summary=el('div',{className:'mg-floor-summary'});
+    const edit=button('ویرایش چیدمان',()=>{if(saving)return;editing=!editing;render();});
+    root.replaceChildren(pageHeader('نقشه سالن','میزها، مهمانان و سفارش‌های باز در یک نگاه',edit,button('＋ میز جدید',()=>showTableForm(null,load),'mg-button mg-button--primary')),summary,el('div',{className:'mg-floor-layout'},floor,details));
+    function renderDetails(){
+        const t=tables.find(x=>x.id===selectedId);
+        if(!t){details.replaceChildren(el('h2',{text:'سالن رستوران'}),empty('برای مشاهده سفارش‌ها و QR یک میز را انتخاب کنید.'));return;}
+        details.replaceChildren(el('h2',{text:t.name}),badge(!t.is_active?'غیرفعال':t.open_orders_count?'در حال سرویس':'آزاد',t.is_active&&!t.open_orders_count?'success':'neutral'),el('p',{text:number(t.seats)+' نفر · '+(t.description||'میز سالن')}),...((t.orders||[]).map(o=>button(o.number,()=>showOrder(o.id),'mg-button'))),button('نمایش و چاپ QR',()=>showQr(t),'mg-button mg-button--primary'),button('ویرایش مشخصات',()=>showTableForm(t,load)),button(t.is_active?'بایگانی میز':'فعال‌سازی',async()=>{if(await confirmDialog('وضعیت میز تغییر کند؟')){try{await request('/tables/'+t.id,{method:'PATCH',body:{is_active:!t.is_active}});await load();}catch(e){toast(e.message,'danger');}}}));
     }
-    async function load(){grid.replaceChildren(empty('در حال دریافت میزها…'));try{const result=await request('/tables?per_page=100',{signal});if(signal.aborted)return;tables=list(result);render();}catch(e){if(e.name!=='AbortError')grid.replaceChildren(empty(e.message));}}
+    function render(){
+        if(signal.aborted)return;
+        edit.textContent=editing?'پایان ویرایش':'ویرایش چیدمان';edit.setAttribute('aria-pressed',String(editing));
+        summary.replaceChildren(...[['آزاد',tables.filter(t=>t.is_active&&!t.open_orders_count).length,'free'],['در حال سرویس',tables.filter(t=>t.is_active&&t.open_orders_count).length,'busy'],['غیرفعال',tables.filter(t=>!t.is_active).length,'inactive']].map(([label,count,state])=>el('div',{className:'mg-floor-count'},el('i',{className:'mg-floor-dot '+state}),el('strong',{text:number(count)}),el('span',{text:label}))));
+        floor.classList.toggle('is-editing',editing);
+        floor.replaceChildren(...tables.map((t,i)=>{
+            const state=!t.is_active?'inactive':t.open_orders_count?'busy':'free';
+            const node=button('',()=>{selectedId=t.id;renderDetails();floor.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===node)));},'mg-floor-table '+state+' shape-'+(t.shape||'square'));
+            node.setAttribute('aria-label',t.name+'، '+number(t.seats)+' نفر');node.setAttribute('aria-pressed',String(selectedId===t.id));
+            node.append(el('strong',{text:t.name}),el('small',{text:number(t.seats)+' نفر'}));
+            const position=(x,y)=>{node.style.insetInlineStart='calc((100% - var(--table-w)) * '+x/100+')';node.style.top='calc((100% - var(--table-h)) * '+y/100+')';};
+            position(t.pos_x??(i%4)*25,t.pos_y??Math.min(100,Math.floor(i/4)*25));
+            node.onpointerdown=e=>{
+                if(!editing||saving||e.button!==0)return;
+                const rect=floor.getBoundingClientRect(), box=node.getBoundingClientRect(), x=Number(t.pos_x??(i%4)*25),y=Number(t.pos_y??Math.min(100,Math.floor(i/4)*25));
+                let nx=x,ny=y,moved=false;
+                node.setPointerCapture(e.pointerId);
+                const cleanup=()=>{node.onpointermove=node.onpointerup=node.onpointercancel=node.onlostpointercapture=null;};
+                node.onpointermove=ev=>{const dx=ev.clientX-e.clientX,dy=ev.clientY-e.clientY;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(!moved)return;nx=clampPosition(x-dx/Math.max(1,rect.width-box.width)*100);ny=clampPosition(y+dy/Math.max(1,rect.height-box.height)*100);position(nx,ny);};
+                node.onpointercancel=node.onlostpointercapture=()=>{cleanup();position(x,y);};
+                node.onpointerup=async()=>{cleanup();if(!moved)return;saving=true;try{await request('/tables/'+t.id,{method:'PATCH',body:{pos_x:nx,pos_y:ny}});t.pos_x=nx;t.pos_y=ny;toast('چیدمان ذخیره شد','success');}catch(err){position(x,y);toast(err.message,'danger');}finally{saving=false;}};
+            };
+            return node;
+        }));
+        if(!tables.length)floor.append(empty('هنوز میزی ثبت نشده است.'));
+        renderDetails();
+    }
+    async function load(){if(signal.aborted)return;floor.replaceChildren(skeleton(3));try{let page=1, response, all=[];do{response=await request('/tables?per_page=100&page='+page,{signal});all.push(...list(response));page++;}while(page<=response.last_page&&!signal.aborted);if(signal.aborted)return;tables=all;render();}catch(e){if(!signal.aborted)floor.replaceChildren(empty(e.message));}}
     await load();
 }
