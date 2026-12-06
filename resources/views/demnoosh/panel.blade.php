@@ -1,7 +1,7 @@
 @php($settings = \App\Models\RestaurantSetting::current())
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="admin-root" content="{{ route('admin.dashboard') }}"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="currency-label" content="{{ $settings->currency_label }}"><meta name="restaurant-name" content="{{ $settings->name }}"><title>{{ $settings->name }} | پنل کافه رستوران</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-@vite('resources/css/demnoosh/panel.css')</head><body><aside id="inventory-alerts" class="stock-alert" aria-live="polite" hidden></aside>@include('demnoosh.workspace')
+@vite(['resources/css/demnoosh/panel.css', 'resources/js/panel-jalali-day.js'])</head><body><aside id="inventory-alerts" class="stock-alert" aria-live="polite" hidden></aside>@include('demnoosh.workspace')
 
 @include('demnoosh.overlays')
 
