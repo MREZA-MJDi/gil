@@ -1514,3 +1514,23 @@ body.page-home {
 .page-home .home-category-counts a { flex: none; }
 .page-home .best-food__selected p,
 .page-home .home-hero-signature { overflow-wrap: anywhere; }
+
+.page-home .hero .ref-nav {
+    background: white;
+    color: #302c32;
+    border: 1px solid #e5dfe3;
+    border-radius: 12px;
+    box-shadow: 0 3px 16px rgb(30 17 26 / 12%);
+}
+.page-home .ref-nav .brand { color: inherit; }
+.page-home .ref-nav .burger, .page-home .ref-nav .profile-link {
+    background: #f4f1f4;
+    color: #423842;
+    border: 0;
+    border-radius: 8px;
+}
+.page-home .ref-nav .ref-nav-links a { color: #49414a; border-radius: 7px; }
+.page-home .ref-nav .ref-nav-links a[aria-current="page"],
+.page-home .ref-nav .ref-nav-links a:hover { color: #882647; background: #f9eaf0; }
+.page-home .ref-nav .ref-nav-links.is-open { background: white; border-color: #e5dfe3; }
+.page-home .ref-nav :focus-visible { outline: 2px solid #912e53; outline-offset: 2px; }
