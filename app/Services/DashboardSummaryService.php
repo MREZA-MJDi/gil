@@ -74,16 +74,17 @@ class DashboardSummaryService
             ->pluck('aggregate', 'status');
 
         $recent = Order::query()
+            ->select([
+                'id', 'number', 'restaurant_table_id', 'channel', 'source',
+                'external_provider', 'external_order_id', 'status',
+                'payment_status', 'total', 'created_at',
+            ])
             ->with('table:id,name')
             ->withCount('items')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit(8)
-            ->get([
-                'id', 'number', 'restaurant_table_id', 'channel', 'source',
-                'external_provider', 'external_order_id', 'status',
-                'payment_status', 'total', 'created_at',
-            ]);
+            ->get();
 
         $pendingOrdersCount = Order::query()
             ->where('status', OrderStatus::New->value)
