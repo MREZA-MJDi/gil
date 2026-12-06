@@ -23,9 +23,9 @@ class PublicHomeController extends Controller
             ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->orderBy(\'id\')
+            ->orderBy('id')
             ->limit($preview ? 2 : 7)
-            ->get([\'id\', \'category_id\', \'name\', \'description\', \'base_price\', \'image_path\']);
+            ->get(['id', 'category_id', 'name', 'description', 'base_price', 'image_path']);
 
         $media = $this->media();
         $homepageContent = array_replace([
