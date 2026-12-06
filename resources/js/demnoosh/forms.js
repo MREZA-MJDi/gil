@@ -6,15 +6,19 @@ function fm(title, fs, ok, extra) {
     text: (x) =>
       `<input class="in" value="${esc(x.v)}" oninput="FS['${x.k}']=this.value">`,
     num: (x) =>
-      `<div class="st big"><button onclick="fn('${x.k}',-${x.s || 1},${x.min ?? 0},${x.max ?? 1e9})">−</button><b id="f_${x.k}">${f(x.v)}</b><button onclick="fn('${x.k}',${x.s || 1},${x.min ?? 0},${x.max ?? 1e9})">+</button></div>`,
+      `<div class="st big"><button type="button" onclick="fn('${x.k}',-${x.s || 1},${x.min ?? 0},${x.max ?? 1e9})">−</button><b id="f_${x.k}">${f(x.v)}</b><button type="button" onclick="fn('${x.k}',${x.s || 1},${x.min ?? 0},${x.max ?? 1e9})">+</button></div>`,
     seg: (x) =>
-      `<div class="sg">${x.o.map((o) => `<button class="${o[0] == x.v ? 'on' : ''}" onclick="fs2('${x.k}','${o[0]}',this)">${esc(o[1])}</button>`).join('')}</div>`,
+      `<div class="sg">${x.o.map((o) => `<button type="button" class="${o[0] == x.v ? 'on' : ''}" onclick="fs2('${x.k}','${o[0]}',this)">${esc(o[1])}</button>`).join('')}</div>`,
     sw: (x) =>
-      `<button class="sw ${x.v ? 'on' : ''}" onclick="FS['${x.k}']=!FS['${x.k}'];this.classList.toggle('on')"><i></i></button>`,
+      `<button type="button" class="sw ${x.v ? 'on' : ''}" onclick="FS['${x.k}']=!FS['${x.k}'];this.classList.toggle('on')"><i></i></button>`,
     info: (x) => `<div style="font-size:22px;font-weight:800">${x.v}</div>`,
   };
   $('#mb').innerHTML =
-    `<div class="cd fm"><h3>${title}</h3>${fs.map((x) => `<label>${x.l}</label>` + C[x.t](x)).join('')}<div class="fa"><button class="btn" onclick="fok()">ذخیره</button>${extra || ''}<button class="btn g2" onclick="cl()">بستن</button></div></div>`;
+    `<form class="cd fm"><h3>${title}</h3>${fs.map((x) => `<label>${x.l}</label>` + C[x.t](x)).join('')}<div class="fa"><button class="btn" type="submit">ذخیره</button>${(extra || '').replaceAll('<button ', '<button type="button" ')}<button type="button" class="btn g2" onclick="cl()">بستن</button></div></form>`;
+  $('#mb form').addEventListener('submit', event => {
+    event.preventDefault();
+    fok();
+  });
   FOK = ok;
   $('#md').classList.add('on');
 }
