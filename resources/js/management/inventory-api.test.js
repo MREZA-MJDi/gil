@@ -2,6 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stockState, toBaseAmount, toUseAmount, suggestedPurchase, recipeCost, marginPercent, sortByUrgency } from './inventory-api.js';
 
+import { recentMonths } from './report-periods.js';
+
+test('six report months cross Nowruz without overlapping days', () => {
+    const months = recentMonths(6, '1404/01/15');
+    assert.equal(months.length, 6);
+    assert.equal(months[0].from, '2025-03-21');
+    assert.equal(months[1].from, '2025-02-19');
+    assert.equal(months[1].to, '2025-03-20');
+});
+
 const paste = { id: 1, name: 'رب', unit: 'گرم', use_unit: 'قاشق', use_ratio: 15, stock_quantity: 900, low_stock_threshold: 1000, cost_per_unit: 120, is_active: true };
 
 test('spoon converts to grams and back', () => {
