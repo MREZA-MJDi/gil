@@ -14,6 +14,9 @@ class MediaController extends Controller
 {
     private const SLOTS = [
         'hero',
+        'home_tile_menu',
+        'home_tile_reservation',
+        'home_tile_story',
         'login_background',
         'menu_cover',
         'brand_logo',

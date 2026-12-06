@@ -33,24 +33,27 @@
         </div>
         <div class="side" data-home-carousel-stage>
             <a href="{{ route('public.menu') }}" class="slot tile" data-home-carousel-card data-home-index="0">
-                @if(!empty($media['menu_cover']['url']))
-                    <img src="{{ $media['menu_cover']['url'] }}" alt="{{ $media['menu_cover']['alt_text'] ?: 'منوی '.$settings->name }}" loading="lazy">
+                @php($tile = $media['home_tile_menu'] ?? $media['menu_cover'] ?? null)
+                @if(!empty($tile['url']))
+                    <img src="{{ $tile['url'] }}" alt="{{ $tile['alt_text'] ?: 'منوی '.$settings->name }}" loading="lazy">
                 @elseif($featuredProducts->get(0)?->image_url)
                     <img src="{{ $featuredProducts->get(0)->image_url }}" alt="{{ $featuredProducts->get(0)->name }}" loading="lazy">
                 @endif
                 <div class="tag"><i>←</i><span>منو و انتخاب غذا</span></div>
             </a>
             <a href="{{ route('public.reservations.create') }}" class="slot tile" data-home-carousel-card data-home-index="1">
-                @if(!empty($media['reservation_cover']['url']))
-                    <img src="{{ $media['reservation_cover']['url'] }}" alt="{{ $media['reservation_cover']['alt_text'] ?: 'رزرو میز' }}" loading="lazy">
+                @php($tile = $media['home_tile_reservation'] ?? $media['reservation_cover'] ?? null)
+                @if(!empty($tile['url']))
+                    <img src="{{ $tile['url'] }}" alt="{{ $tile['alt_text'] ?: 'رزرو میز' }}" loading="lazy">
                 @elseif(!empty($media['gallery_1']['url']))
                     <img src="{{ $media['gallery_1']['url'] }}" alt="{{ $media['gallery_1']['alt_text'] ?: 'فضای کافه' }}" loading="lazy">
                 @endif
                 <div class="tag"><i>←</i><span>رزرو میز</span></div>
             </a>
             <a href="#about" class="slot tile" data-home-carousel-card data-home-index="2">
-                @if(!empty($media['story_main']['url']))
-                    <img src="{{ $media['story_main']['url'] }}" alt="{{ $media['story_main']['alt_text'] ?: 'رستوران ما' }}" loading="lazy">
+                @php($tile = $media['home_tile_story'] ?? $media['story_main'] ?? null)
+                @if(!empty($tile['url']))
+                    <img src="{{ $tile['url'] }}" alt="{{ $tile['alt_text'] ?: 'رستوران ما' }}" loading="lazy">
                 @elseif($featuredProducts->get(1)?->image_url)
                     <img src="{{ $featuredProducts->get(1)->image_url }}" alt="{{ $featuredProducts->get(1)->name }}" loading="lazy">
                 @elseif(!empty($media['gallery_2']['url']))

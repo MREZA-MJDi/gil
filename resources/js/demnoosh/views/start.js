@@ -31,15 +31,16 @@ const donut = (d, cols) => {
 };
 
 const homeMediaSlots = [
-  ['hero','تصویر اصلی',1600,900],
-  ['menu_cover','کارت منو و انتخاب غذا',900,540],
-  ['reservation_cover','کارت رزرو میز',900,540],
-  ['story_main','کارت رستوران ما',900,540],
+  ['hero','کارت بزرگ اصلی',1600,900],
+  ['home_tile_menu','کارت کوچک ۱ — منو و انتخاب غذا',900,540],
+  ['home_tile_reservation','کارت کوچک ۲ — رزرو میز',900,540],
+  ['home_tile_story','کارت کوچک ۳ — رستوران ما',900,540],
   ['brand_logo','لوگوی برند',0,0],
 ];
 V.settings = function () {
-  return `<h1>تنظیمات سایت</h1><div class="cd"><h3>هویت برند</h3><form onsubmit="saveBrand(event)"><label for="brand-name">نام برند</label><input class="in" id="brand-name" required maxlength="150" value="${esc(D.settings.name)}"><button class="btn" type="submit">ذخیره نام</button></form></div><h3>تصاویر صفحه اصلی و لوگو</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">${homeMediaSlots.map(([slot,label,w,h])=>{
-    const url=D.media.find(m=>m.slot===slot)?.url || (slot==='brand_logo'?D.settings.brand_logo_url:null);
+  return `<h1>تنظیمات سایت</h1><div class="cd"><h3>هویت برند</h3><form onsubmit="saveBrand(event)"><label for="brand-name">نام برند</label><input class="in" id="brand-name" required maxlength="150" value="${esc(D.settings.name)}"><button class="btn" type="submit">ذخیره نام</button></form></div><h3>تصاویر سکشن اول صفحه اصلی (۴ کارت) و لوگو</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">${homeMediaSlots.map(([slot,label,w,h])=>{
+    const legacy={home_tile_menu:'menu_cover',home_tile_reservation:'reservation_cover',home_tile_story:'story_main'};
+    const url=D.media.find(m=>m.slot===slot)?.url || D.media.find(m=>m.slot===legacy[slot])?.url || (slot==='brand_logo'?D.settings.brand_logo_url:null);
     return `<div class="cd"><h3>${label}</h3><div style="aspect-ratio:${w?w+'/'+h:'1/1'};overflow:hidden;background:var(--bg);border-radius:12px">${url?`<img src="${esc(url)}" alt="${label}" style="width:100%;height:100%;object-fit:${w?'cover':'contain'}">`:'تصویر ثبت نشده'}</div><p>${w?w+' × '+h+' پیکسل':'حفظ نسبت اصلی و شفافیت لوگو'}</p><button class="btn" onclick="editHomeMedia('${slot}')">انتخاب و ویرایش تصویر</button></div>`;
   }).join('')}</div>`;
 };
