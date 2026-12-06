@@ -1,0 +1,2 @@
+addEventListener('hashchange', () => R());
+R();

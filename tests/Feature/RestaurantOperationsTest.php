@@ -118,18 +118,10 @@ class RestaurantOperationsTest extends TestCase
 
     public function test_dashboard_settings_has_a_live_brand_logo_uploader_with_public_sized_preview(): void
     {
-        $dashboard = file_get_contents(resource_path('js/dashboard/DashboardApp.jsx'));
-        $logoSettings = file_get_contents(resource_path('js/dashboard/BrandLogoSettings.jsx'));
-        $styles = file_get_contents(resource_path('css/dashboard.css'));
-
-        $this->assertIsString($dashboard);
-        $this->assertIsString($logoSettings);
-        $this->assertIsString($styles);
-        $this->assertStringContainsString("import BrandLogoSettings from './BrandLogoSettings.jsx';", $dashboard);
-        $this->assertStringContainsString('<BrandLogoSettings restaurantName={form.name} />', $dashboard);
-        $this->assertStringContainsString('لوگوی اصلی سایت', $logoSettings);
-        $this->assertStringContainsString("body.append('slot', 'brand_logo')", $logoSettings);
-        $this->assertStringContainsString('settings-brand-preview-frame', $logoSettings);
+        $this->withoutVite();
+        $this->actingAs($this->admin)->get('/admin')->assertOk()
+            ->assertSee('لوگوی اصلی سایت')->assertSee('brand_logo')->assertSee('brand-preview');
+        $styles = file_get_contents(resource_path('css/demnoosh/panel.css'));
         $compactStyles = preg_replace('/\\s+/', '', $styles);
         $this->assertStringContainsString('width:60px;height:60px;', $compactStyles);
         $this->assertStringContainsString('width:52px;height:52px;', $compactStyles);
@@ -233,21 +225,25 @@ class RestaurantOperationsTest extends TestCase
 
     public function test_dashboard_overview_renders_reservation_order_and_product_attention_panels(): void
     {
-        $dashboard = file_get_contents(resource_path('js/dashboard/DashboardApp.jsx'));
-        $this->assertIsString($dashboard);
+        $this->withoutVite();
+        $this->actingAs($this->admin)->get('/admin')->assertOk()
+            ->assertSee('رزرو امروز')->assertSee('محصولات نزدیک به اتمام')
+            ->assertSee('پرفروش‌های هفته')->assertSee('تازه‌ترین سفارش‌ها');
+    }
 
-        foreach ([
-            'سفارش جدید در انتظار تأیید',
-            'بازخورد در انتظار رسیدگی',
-            'بررسی بازخوردها',
-            'آخرین درخواست‌های رزرو',
-            'محصولات نزدیک به اتمام',
-            'محصولات پرطرفدار',
-            'ثبت از سایت',
-            'overview-monitor-grid',
-        ] as $content) {
-            $this->assertStringContainsString($content, $dashboard);
-        }
+    public function test_panel_checkout_rolls_back_then_replays_split_payment_once(): void
+    {
+        $this->actingAs($this->admin);
+        $payload = [...$this->orderPayload(1), 'tender' => 'split', 'idempotency_key' => 'panel-split-retry-001'];
+        $this->postJson('/admin/api/checkout', $payload)->assertUnprocessable();
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertEquals(5, $this->product->refresh()->stock_quantity);
+        $this->postJson('/admin/api/cash-shift/open', ['cashier_name' => 'A', 'opening_cash' => 0])->assertSuccessful();
+        $id = $this->postJson('/admin/api/checkout', $payload)->assertCreated()->json('data.id');
+        $this->postJson('/admin/api/checkout', $payload)->assertCreated()->assertJsonPath('data.id', $id);
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertEquals(4, $this->product->refresh()->stock_quantity);
     }
 
     public function test_dashboard_exposes_recent_reservation_requests_low_stock_and_seven_day_top_sellers(): void

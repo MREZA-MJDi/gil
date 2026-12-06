@@ -1,3 +1,4 @@
+@php($brandSettings = \App\Models\RestaurantSetting::current())
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -8,7 +9,6 @@
     @vite(['resources/css/auth-entry.css'])
 </head>
 @php($loginBackground = \App\Models\SiteMediaAsset::urlFor('login_background', asset('images/login-background.webp')))
-@php($brandSettings = \App\Models\RestaurantSetting::current())
 @php($brandLogo = \App\Models\SiteMediaAsset::urlFor('brand_logo'))
 <body class="admin-auth-body" style="--login-image: url('{{ $loginBackground }}')">
     <main class="auth-layout">

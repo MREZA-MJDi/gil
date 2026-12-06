@@ -65,9 +65,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/admin/logout', [AuthController::class, 'destroy'])->middleware(['auth', 'can:access-admin'])->name('admin.logout');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::view('/', 'demnoosh.panel')->name('dashboard');
 
     Route::prefix('api')->name('api.')->group(function () {
+        Route::post('/checkout', \App\Http\Controllers\Admin\PanelCheckoutController::class)->name('checkout');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');

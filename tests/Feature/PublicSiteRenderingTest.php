@@ -419,10 +419,10 @@ class PublicSiteRenderingTest extends TestCase
             $this->assertStringNotContainsString("resources/js/app.js", $source);
         }
 
-        $dashboard = file_get_contents(resource_path('views/admin/dashboard.blade.php'));
+        $dashboard = file_get_contents(resource_path('views/demnoosh/panel.blade.php'));
         $this->assertIsString($dashboard);
-        $this->assertStringContainsString("resources/js/app.jsx", $dashboard);
-        $this->assertStringContainsString("resources/css/app.css", $dashboard);
+        $this->assertStringContainsString("js/demnoosh/boot.js", $dashboard);
+        $this->assertStringContainsString("resources/css/demnoosh/panel.css", $dashboard);
 
 
         foreach ([
