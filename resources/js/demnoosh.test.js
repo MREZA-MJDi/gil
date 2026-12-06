@@ -28,9 +28,9 @@ function panel() {
   script.runInContext(context);
   return (code) => vm.runInContext(code, context);
 }
-test('all nine navigation targets have a renderer', () => {
+test('all navigation targets have a renderer', () => {
   assert.equal(
-    panel()('NAV.length===9 && NAV.every(([id])=>typeof V[id]==="function")'),
+    panel()('NAV.length===11 && NAV.every(([id])=>typeof V[id]==="function")'),
     true,
   );
 });
@@ -78,4 +78,13 @@ test('stock alert ignores unset thresholds and inactive ingredients', () => {
   const run = panel();
   run("D.inv=[['الف','g',0,1,null,1,0,true],['ب','g',1,2,2,2,0,false],['ج','g',1,2,2,3,0,true]]");
   assert.equal((run('V.inv()').match(/کمبود موجودی/g) || []).length, 1);
+});
+
+test('order history keeps the selected status and sort when paging', () => {
+  const run = panel();
+  run("location.search='?page=orders&sort=priority&status=ready';D.orders={current_page:1,last_page:2,data:[{number:'A12',created_at:'2026-12-06T12:00:00Z',status:'ready',total:500}]}");
+  const html = run('V.orders()');
+  assert.match(html, /A12/);
+  assert.match(html, /پخته‌شده و آماده تحویل/);
+  assert.match(html, /status=ready&amp;sort=priority&amp;p=2/);
 });
