@@ -98,7 +98,7 @@ function cropHomePhoto(source, ratio, label, owner) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-label', 'تنظیم برش ' + label);
   dialog.style.cssText = 'width:min(94vw,720px);max-height:94dvh;overflow:auto;border:0;border-radius:14px;padding:16px;color:inherit';
-  dialog.innerHTML = '<h3></h3><p>عکس را با انگشت یا ماوس جابه‌جا کن.</p><canvas style="display:block;max-width:100%;max-height:52dvh;width:auto;height:auto;margin:auto;touch-action:none;cursor:grab"></canvas><label>بزرگ‌نمایی <input type="range" min="1" max="5" step=".01" value="1"></label><div><button type="button" class="btn" data-apply>اعمال برش</button> <button type="button" class="chip" data-close>انصراف</button></div><p role="status"></p>';
+  dialog.innerHTML = '<h3></h3><p>عکس را با انگشت یا ماوس جابه‌جا کن.</p><canvas style="display:block;max-width:100%;max-height:52dvh;width:auto;height:auto;margin:auto;touch-action:none;cursor:grab"></canvas><label>مقیاس عکس <button type="button" data-minus aria-label="دور کردن">−</button> <input type="range" min=".25" max="5" step=".01" value="1"> <button type="button" data-plus aria-label="نزدیک کردن">+</button></label><div><button type="button" class="btn" data-apply>اعمال برش</button> <button type="button" class="chip" data-close>انصراف</button></div><p role="status"></p>';
   dialog.querySelector('h3').textContent = 'برش ' + label;
   owner.append(dialog);
   const canvas = dialog.querySelector('canvas');
@@ -107,16 +107,20 @@ function cropHomePhoto(source, ratio, label, owner) {
   const edge = owner.dataset.slot === 'hero' ? 1920 : 1000;
   canvas.width = Math.max(1, Math.round(edge * Math.min(1, ratio)));
   canvas.height = Math.max(1, Math.round(edge * Math.min(1, 1 / ratio)));
-  const fit = Math.max(canvas.width / source.naturalWidth, canvas.height / source.naturalHeight);
+  const fit = Math.min(canvas.width / source.naturalWidth, canvas.height / source.naturalHeight);
   let x = source.naturalWidth / 2, y = source.naturalHeight / 2;
   const points = new Map();
   const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
   function draw() {
     const scale = fit * Number(slider.value);
     const w = canvas.width / scale, h = canvas.height / scale;
-    x = clamp(x, w / 2, source.naturalWidth - w / 2);
-    y = clamp(y, h / 2, source.naturalHeight - h / 2);
-    canvas.getContext('2d').drawImage(source, x - w / 2, y - h / 2, w, h, 0, 0, canvas.width, canvas.height);
+    const center = (value, span, size) => clamp(value, Math.min(span / 2, size - span / 2), Math.max(span / 2, size - span / 2));
+    x = center(x, w, source.naturalWidth);
+    y = center(y, h, source.naturalHeight);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fafafa';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, canvas.width / 2 - x * scale, canvas.height / 2 - y * scale, source.naturalWidth * scale, source.naturalHeight * scale);
   }
   const distance = () => {
     const [a,b] = points.values();
@@ -134,14 +138,20 @@ function cropHomePhoto(source, ratio, label, owner) {
     x -= (event.clientX - old.x) * factor;
     y -= (event.clientY - old.y) * factor;
     points.set(event.pointerId, {x:event.clientX, y:event.clientY});
-    if (previous > 0) slider.value = clamp(slider.value * distance() / previous, 1, 5);
+    if (previous > 0) slider.value = clamp(slider.value * distance() / previous, .25, 5);
     draw();
   };
   canvas.onlostpointercapture = event => points.delete(event.pointerId);
+  function zoomBy(factor) {
+    slider.value = clamp(slider.value * factor, .25, 5);
+    draw();
+  }
+  dialog.querySelector('[data-minus]').onclick = () => zoomBy(.8);
+  dialog.querySelector('[data-plus]').onclick = () => zoomBy(1.25);
   slider.oninput = draw;
   canvas.onwheel = event => {
     event.preventDefault();
-    slider.value = clamp(Number(slider.value) * Math.exp(-event.deltaY * .002), 1, 5);
+    slider.value = clamp(Number(slider.value) * Math.exp(-event.deltaY * .002), .25, 5);
     draw();
   };
   dialog.showModal();
