@@ -14,7 +14,7 @@ class PublicHomeController extends Controller
     public function home(): View
     {
         $settings = RestaurantSetting::current();
-        $categories = $this->categories(productLimit: 4);
+        $categories = $this->categories(countOnly: true);
 
         $featuredProducts = Product::query()
             ->where('status', ProductStatus::Active->value)
@@ -62,24 +62,26 @@ class PublicHomeController extends Controller
         ])->all();
     }
 
-    private function categories(?int $productLimit = null)
+    private function categories(bool $countOnly = false)
     {
-        return Category::query()
+        $categories = Category::query()
             ->active()
             ->ordered()
             ->withCount(['products as available_products_count' => fn ($query) => $query
                 ->where('status', ProductStatus::Active->value)
-                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))])
-            ->with(['products' => function ($query) use ($productLimit) {
+                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))]);
+
+        if ($countOnly) {
+            return $categories->get()->filter(fn (Category $category) => $category->available_products_count > 0)->values();
+        }
+
+        return $categories->with(['products' => function ($query) {
                 $query->where('status', ProductStatus::Active->value)
                     ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
                     ->orderBy('sort_order')
                     ->orderBy('name')
                     ->with(['options' => fn ($options) => $options->where('is_active', true)->orderBy('sort_order')]);
 
-                if ($productLimit !== null) {
-                    $query->limit($productLimit);
-                }
             }])
             ->get()
             ->filter(fn (Category $category) => $category->products->isNotEmpty())
