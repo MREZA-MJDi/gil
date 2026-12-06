@@ -40,11 +40,16 @@ const homeMediaSlots = [
   ['brand_logo','لوگوی برند',0,0],
 ];
 V.settings = function () {
-  return `<h1>تنظیمات سایت</h1><div class="cd"><h3>هویت برند</h3><form onsubmit="saveBrand(event)"><label for="brand-name">نام برند</label><input class="in" id="brand-name" required maxlength="150" value="${esc(D.settings.name)}"><button class="btn" type="submit">ذخیره نام</button></form></div><h3>تصاویر سکشن اول صفحه اصلی (۴ کارت) و لوگو</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">${homeMediaSlots.map(([slot,label,w,h])=>{
-    const legacy={home_tile_menu:'menu_cover',home_tile_reservation:'reservation_cover',home_tile_story:'story_main'};
-    const url=D.media.find(m=>m.slot===slot)?.url || D.media.find(m=>m.slot===legacy[slot])?.url || (slot==='brand_logo'?D.settings.brand_logo_url:null);
-    return `<div class="cd"><h3>${label}</h3><div style="aspect-ratio:${w?w+'/'+h:'1/1'};overflow:hidden;background:var(--bg);border-radius:12px">${url?`<img src="${esc(url)}" alt="${label}" style="width:100%;height:100%;object-fit:${w?'cover':'contain'}">`:'تصویر ثبت نشده'}</div><p>${w?w+' × '+h+' پیکسل':'حفظ نسبت اصلی و شفافیت لوگو'}</p><button class="btn" onclick="editHomeMedia('${slot}')">انتخاب و ویرایش تصویر</button></div>`;
-  }).join('')}</div>`;
+  return `<h1>تنظیمات سایت</h1><div class="cd"><h3>هویت برند</h3><form onsubmit="saveBrand(event)"><label for="brand-name">نام برند</label><input class="in" id="brand-name" required maxlength="150" value="${esc(D.settings.name)}"><button class="btn" type="submit">ذخیره نام</button></form></div><h3>تصاویر بخش اول صفحهٔ اصلی</h3><div class="home-upload-grid">${homeMediaSlots.filter(([slot]) => slot !== 'brand_logo').map(([slot,label,w,h]) => {
+    const legacy = {home_tile_menu:'menu_cover', home_tile_reservation:'reservation_cover', home_tile_story:'story_main'};
+    const asset = D.media.find(m => m.slot === slot) || D.media.find(m => m.slot === legacy[slot]);
+    return `<home-image-upload class="cd" data-slot="${slot}" data-current="${esc(asset?.url || '')}" style="--ratio:${w}/${h}">
+      <h3>${esc(label)}</h3><div class="upload-preview"><img alt="پیش‌نمایش ${esc(label)}" hidden><span>تصویری انتخاب نشده</span></div>
+      <label class="upload-drop">انتخاب عکس یا رها کردن فایل<input type="file" accept="image/jpeg,image/png,image/webp" aria-label="انتخاب عکس ${esc(label)}"></label>
+      <small>JPG، PNG یا WebP · حداکثر ۸ مگابایت</small>
+      <p role="status" aria-live="polite"></p><div class="upload-actions" hidden><button type="button" class="btn" data-save>ذخیره تصویر</button><button type="button" class="chip" data-cancel>انصراف</button></div>
+    </home-image-upload>`;
+  }).join('')}</div><div class="cd"><h3>لوگوی برند</h3><button class="chip" onclick="editHomeMedia('brand_logo')">ویرایش لوگو</button></div>`;
 };
 async function saveBrand(event) {
   event.preventDefault();
@@ -88,3 +93,94 @@ function editHomeMedia(slot) {
     finally{URL.revokeObjectURL(url);if(version===generation)pending=false;}
   });
 }
+
+if (typeof customElements !== 'undefined') customElements.define('home-image-upload', class extends HTMLElement {
+  connectedCallback() {
+    if (this.initialized) return;
+    this.initialized = true;
+    const input = this.querySelector('input');
+    const image = this.querySelector('img');
+    const empty = this.querySelector('.upload-preview span');
+    const actions = this.querySelector('.upload-actions');
+    const status = this.querySelector('[role=status]');
+    const drop = this.querySelector('.upload-drop');
+    const save = this.querySelector('[data-save]');
+    const cancel = this.querySelector('[data-cancel]');
+    let file = null, busy = false, version = 0;
+    const preview = url => {
+      image.hidden = !url;
+      empty.hidden = Boolean(url);
+      if (url) image.src = url;
+      else image.removeAttribute('src');
+    };
+    const reset = () => {
+      version++;
+      file = null;
+      input.value = '';
+      actions.hidden = true;
+      preview(this.dataset.current);
+      if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+      this.previewUrl = '';
+    };
+    reset();
+    const choose = async files => {
+      if (busy || !files.length) return;
+      reset();
+      const candidate = files[0];
+      if (files.length !== 1 || !['image/jpeg','image/png','image/webp'].includes(candidate.type)) {
+        status.textContent = 'یک فایل JPG، PNG یا WebP انتخاب کن.';
+        return;
+      }
+      if (candidate.size > 8 * 1024 * 1024) {
+        status.textContent = 'حجم عکس باید حداکثر ۸ مگابایت باشد.';
+        return;
+      }
+      const token = version;
+      const url = URL.createObjectURL(candidate);
+      const probe = new Image();
+      status.textContent = 'در حال آماده‌سازی پیش‌نمایش…';
+      try {
+        probe.src = url;
+        await probe.decode();
+        if (token !== version || !this.isConnected) { URL.revokeObjectURL(url); return; }
+        file = candidate;
+        this.previewUrl = url;
+        preview(url);
+        actions.hidden = false;
+        status.textContent = candidate.name + ' · آمادهٔ ذخیره';
+      } catch {
+        URL.revokeObjectURL(url);
+        if (token === version) status.textContent = 'خواندن عکس ممکن نشد. فایل دیگری انتخاب کن.';
+      }
+    };
+    input.onchange = () => choose(Array.from(input.files));
+    drop.ondragover = event => { event.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = event => { event.preventDefault(); drop.classList.remove('over'); choose(Array.from(event.dataTransfer.files)); };
+    cancel.onclick = () => { reset(); status.textContent = ''; };
+    save.onclick = async () => {
+      if (!file || busy) return;
+      busy = input.disabled = save.disabled = cancel.disabled = true;
+      status.textContent = 'در حال ذخیره…';
+      const body = new FormData();
+      body.set('slot', this.dataset.slot);
+      body.set('image', file);
+      const old = D.media.find(m => m.slot === this.dataset.slot);
+      if (old?.alt_text) body.set('alt_text', old.alt_text);
+      try {
+        const {data} = await API.post('/media', body);
+        D.media = D.media.filter(m => m.slot !== data.slot).concat(data);
+        this.dataset.current = data.url;
+        reset();
+        status.textContent = 'تصویر صفحهٔ اصلی ذخیره شد.';
+      } catch (error) {
+        status.textContent = error.message || 'ذخیره انجام نشد. دوباره تلاش کن.';
+      } finally {
+        busy = input.disabled = save.disabled = cancel.disabled = false;
+      }
+    };
+  }
+  disconnectedCallback() {
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+  }
+});
