@@ -20,6 +20,7 @@ function amountLabel(row, value) {
 /** Monthly purchased-vs-consumed comparison, drawn into `host`. */
 export function consumptionReport(host, { signal, currency }) {
     const months = recentMonths(6);
+    let pending;
     let selected = months[0];
     const picker = el('div', { className: 'mg-tabs' });
     const output = el('div');
@@ -37,8 +38,7 @@ export function consumptionReport(host, { signal, currency }) {
             statCard('ضایعات و خروج دستی', money(sum('wasted_cost')), 'ثبت‌شده با خروج از انبار'));
         const items = [...rows].sort((a, b) => Number(b.consumed_cost || 0) - Number(a.consumed_cost || 0)).map(row => {
             const top = Math.max(Number(row.purchased), Number(row.consumed), 1);
-            const gap = Number(row.purchased) - Number(row.consumed) - Number(row.wasted);
-            const suspicious = Number(row.purchased) > 0 && gap / Number(row.purchased) > 0.25;
+            const suspicious = Number(row.purchased) > 1.25 * Math.max(0, Number(row.consumed));
             return el('article', { className: 'mg-report-row' },
                 el('strong', { text: row.name }),
                 el('div', { className: 'mg-report-bars' },
@@ -53,11 +53,17 @@ export function consumptionReport(host, { signal, currency }) {
     }
 
     async function load() {
+        pending?.abort();
+        pending = new AbortController();
+        const current = pending;
+        const abort = () => current.abort();
+        signal.addEventListener('abort', abort, {once:true});
         output.replaceChildren(skeleton(5));
         try {
-            const rows = await fetchConsumption(selected, signal);
-            if (!signal.aborted) draw(rows);
+            const rows = await fetchConsumption(selected, current.signal);
+            if (!current.signal.aborted && host.contains(output)) draw(rows);
         } catch (error) { if (error.name !== 'AbortError') { output.replaceChildren(empty(error.message)); toast(error.message, 'danger'); } }
+        finally { signal.removeEventListener('abort', abort); }
     }
 
     drawPicker();
