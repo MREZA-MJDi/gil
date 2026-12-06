@@ -198,11 +198,7 @@ async function load(v) {
   };
 }
 function th() {
-  document.documentElement.dataset.theme =
-    (document.documentElement.dataset.theme ||
-      (matchMedia('(prefers-color-scheme:dark)').matches
-        ? 'dark'
-        : 'light')) === 'dark'
-      ? 'light'
-      : 'dark';
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('gil-panel-theme', next); } catch {}
 }
