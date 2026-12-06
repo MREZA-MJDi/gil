@@ -6,6 +6,8 @@ use App\Enums\OrderStatus;
 use App\Models\CustomerFeedback;
 use App\Enums\TransactionStatus;
 use App\Models\CashShift;
+use App\Models\Ingredient;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Reservation;
@@ -13,7 +15,13 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardSummaryService
 {
+    /** Cached for a few seconds: several panel tabs polling at once cost one set of queries. */
     public function summary(): array
+    {
+        return Cache::remember('admin.dashboard.summary', 10, fn () => $this->build());
+    }
+
+    private function build(): array
     {
         $start = now()->startOfDay();
         $end = now()->endOfDay();
@@ -138,6 +146,10 @@ class DashboardSummaryService
             ]);
 
         $lowStockCount = Product::query()->onMenu()->lowStock()->count();
+        $lowIngredients = Ingredient::query()->where('is_active', true)->lowStock()
+            ->orderByRaw('CASE WHEN low_stock_threshold > 0 THEN stock_quantity / low_stock_threshold ELSE 0 END')
+            ->limit(5)->get(['id', 'name', 'unit', 'use_unit', 'use_ratio', 'stock_quantity', 'low_stock_threshold']);
+        $lowIngredientsCount = Ingredient::query()->where('is_active', true)->lowStock()->count();
 
         return [
             'period' => ['from' => $start->toIso8601String(), 'to' => $end->toIso8601String()],
@@ -150,6 +162,8 @@ class DashboardSummaryService
             'orders_by_status' => $byStatus,
             'open_invoice_amount' => $openInvoices,
             'low_stock_count' => $lowStockCount,
+            'low_stock_ingredients' => $lowIngredients,
+            'low_stock_ingredients_count' => $lowIngredientsCount,
             'low_stock_products' => $lowStockProducts,
             'popular_products' => $popularProducts,
             'popular_products_period_days' => 7,

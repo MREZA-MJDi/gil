@@ -1,34 +1,51 @@
-import './operations.css';
-import { request, data } from './client.js';
-import { ordersPage } from './orders.js';
-import { tablesPage } from './tables.js';
-import { reservationsPage } from './reservations.js';
-import { posPage } from './pos.js';
-import { tableForm, qrDialog, productDialog, shiftDialog, orderDialog, checkoutDialog, reservationForm, reservationDialog } from './dialogs.js';
+import '../../css/management/operations.css';
+import { request } from './client.js';
+import { getSettings } from './settings.js';
+import { skeleton, toast } from './components.js';
 
-/** Mount an operational page in the new shell. Returns a cleanup function. */
-export function mountOperations(root, page, navigate) {
-    let controller = new AbortController(); let currentCurrency = 'تومان'; let revision = 0;
+// Pages and dialogs are loaded on demand so the first paint only ships the shell.
+const pageLoaders = {
+    orders: () => import('./orders.js').then(m => m.ordersPage),
+    tables: () => import('./tables.js').then(m => m.tablesPage),
+    reservations: () => import('./reservations.js').then(m => m.reservationsPage),
+    pos: () => import('./pos.js').then(m => m.posPage),
+    inventory: () => import('./inventory.js').then(m => m.inventoryPage),
+    recipes: () => import('./recipes.js').then(m => m.recipesPage),
+};
+const dialogs = () => import('./dialogs.js');
+
+/** Mount an operational page in the shell. Returns a cleanup function. */
+export function mountOperations(root, page, navigate, hooks = {}) {
+    let controller = new AbortController();
+    let currentCurrency = 'تومان';
+    let revision = 0;
     root.classList.add('mg-workspace');
+
     const render = async () => {
-        controller.abort(); controller = new AbortController(); const signal = controller.signal; const current = ++revision;
-        root.textContent = 'در حال دریافت اطلاعات…';
+        controller.abort();
+        controller = new AbortController();
+        const signal = controller.signal;
+        const current = ++revision;
+        root.replaceChildren(skeleton(6));
         try {
-            const settings = data(await request('/settings', { signal })); if (signal.aborted || current !== revision) return;
+            const loadPage = pageLoaders[page];
+            if (!loadPage) throw new Error('این بخش هنوز منتقل نشده است.');
+            // Settings (cached) and the page module load in parallel instead of one after another.
+            const [settings, mount, d] = await Promise.all([getSettings(), loadPage(), dialogs()]);
+            if (signal.aborted || current !== revision) return;
             currentCurrency = settings?.currency_label || 'تومان';
             const refresh = () => render();
-            const showOrder = id => orderDialog(id, refresh, () => currentCurrency);
+            const showOrder = id => d.orderDialog(id, refresh, () => currentCurrency);
             const context = {
                 signal, navigate, currency: () => currentCurrency, showOrder,
-                run: async (work, done) => { try { await work(); await done(); } catch (error) { window.alert(error.message); } },
-                showTableForm: (table, done) => tableForm(table, done), showQr: qrDialog,
-                showReservationForm: done => reservationForm(done), showReservation: (item, done) => reservationDialog(item, done),
-                selectProduct: productDialog, showShift: shift => shiftDialog(shift, refresh),
-                showCheckout: payload => checkoutDialog(payload, refresh, showOrder),
+                refreshAlerts: () => hooks.refreshAlerts?.(),
+                run: async (work, done) => { try { await work(); await done(); } catch (error) { toast(error.message, 'danger'); } },
+                showTableForm: (table, done) => d.tableForm(table, done), showQr: d.qrDialog,
+                showReservationForm: done => d.reservationForm(done), showReservation: (item, done) => d.reservationDialog(item, done),
+                selectProduct: d.productDialog, showShift: shift => d.shiftDialog(shift, refresh),
+                showCheckout: payload => d.checkoutDialog(payload, refresh, showOrder),
             };
-            const pages = { orders: ordersPage, tables: tablesPage, reservations: reservationsPage, pos: posPage };
-            if (!pages[page]) throw new Error('این بخش هنوز منتقل نشده است.');
-            await pages[page](root, context);
+            await mount(root, context);
         } catch (error) { if (error.name !== 'AbortError' && current === revision) root.textContent = error.message || 'دریافت اطلاعات ناموفق بود.'; }
     };
     render();

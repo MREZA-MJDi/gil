@@ -19,16 +19,16 @@ class RecipesController extends Controller
     {
         return response()->json(Ingredient::query()
             ->where('is_active', true)->lowStock()->orderBy('name')
-            ->orderBy('id')->paginate(min(25, max(1, $request->integer('per_page', 10))), ['id', 'name', 'stock_quantity', 'low_stock_threshold', 'unit']));
+            ->orderBy('id')->paginate(min(25, max(1, $request->integer('per_page', 10))), ['id', 'name', 'stock_quantity', 'low_stock_threshold', 'unit', 'use_unit', 'use_ratio']));
     }
 
     public function index(): JsonResponse
     {
         $ingredients = Ingredient::query()->withCount(['products', 'movements'])->orderBy('name')->limit(500)->get([
-            'id', 'name', 'unit', 'stock_quantity', 'low_stock_threshold', 'cost_per_unit', 'is_active', 'seed_key',
+            'id', 'name', 'unit', 'use_unit', 'use_ratio', 'pack_label', 'stock_quantity', 'low_stock_threshold', 'cost_per_unit', 'is_active', 'seed_key',
         ]);
         $products = Product::query()
-            ->with(['category:id,name', 'recipeIngredients:id,name,unit,cost_per_unit,is_active'])
+            ->with(['category:id,name', 'recipeIngredients:id,name,unit,use_unit,use_ratio,cost_per_unit,is_active'])
             ->orderBy('name')->limit(200)->get(['id', 'category_id', 'name', 'base_price', 'status']);
 
         return response()->json(['data' => ['ingredients' => $ingredients, 'products' => $products]]);
@@ -38,7 +38,10 @@ class RecipesController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150', 'unique:ingredients,name'],
-            'unit' => ['required', Rule::in(['g', 'ml', 'pcs'])],
+            'unit' => ['required', 'string', 'min:1', 'max:12'],
+            'use_unit' => ['nullable', 'string', 'max:24'],
+            'use_ratio' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
+            'pack_label' => ['nullable', 'string', 'max:80'],
             'stock_quantity' => ['required', 'numeric', 'min:0', 'max:99999999999.999'],
             'low_stock_threshold' => ['nullable', 'numeric', 'min:0', 'max:99999999999.999'],
             'cost_per_unit' => ['required', 'integer', 'min:0', 'max:1000000000'],
@@ -51,6 +54,7 @@ class RecipesController extends Controller
                 'stock_quantity' => number_format((float) $data['stock_quantity'], 3, '.', ''),
                 'low_stock_threshold' => isset($data['low_stock_threshold'])
                     ? number_format((float) $data['low_stock_threshold'], 3, '.', '') : null,
+                'use_ratio' => $data['use_ratio'] ?? 1,
                 'is_active' => (bool) ($data['is_active'] ?? true),
             ]);
 
@@ -81,7 +85,10 @@ class RecipesController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150', Rule::unique('ingredients', 'name')->ignore($ingredient->id)],
-            'unit' => ['required', Rule::in(['g', 'ml', 'pcs'])],
+            'unit' => ['required', 'string', 'min:1', 'max:12'],
+            'use_unit' => ['nullable', 'string', 'max:24'],
+            'use_ratio' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
+            'pack_label' => ['nullable', 'string', 'max:80'],
             'low_stock_threshold' => ['nullable', 'numeric', 'min:0', 'max:99999999999.999'],
             'cost_per_unit' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'is_active' => ['required', 'boolean'],
@@ -100,6 +107,7 @@ class RecipesController extends Controller
                 ...$data,
                 'low_stock_threshold' => isset($data['low_stock_threshold'])
                     ? number_format((float) $data['low_stock_threshold'], 3, '.', '') : null,
+                'use_ratio' => $data['use_ratio'] ?? 1,
             ])->save();
 
             $audit->record('ingredient.updated', $locked, $before, [
@@ -238,5 +246,40 @@ class RecipesController extends Controller
         }, attempts: 3);
 
         return response()->json(['data' => $updated]);
+    }
+
+    /** Monthly purchased / consumed / wasted amounts per ingredient, from the movement ledger. */
+    public function consumption(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $from = now()->parse($data['from'])->startOfDay();
+        $to = now()->parse($data['to'])->endOfDay();
+        if ($from->diffInDays($to) > 366) {
+            throw ValidationException::withMessages(['from' => 'بازه گزارش حداکثر یک سال است.']);
+        }
+
+        $rows = DB::table('ingredient_inventory_movements as m')
+            ->join('ingredients as i', 'i.id', '=', 'm.ingredient_id')
+            ->whereBetween('m.created_at', [$from, $to])
+            ->groupBy('i.id', 'i.name', 'i.unit', 'i.use_unit', 'i.use_ratio', 'i.cost_per_unit')
+            ->orderBy('i.name')
+            ->select(['i.id', 'i.name', 'i.unit', 'i.use_unit', 'i.use_ratio', 'i.cost_per_unit'])
+            ->selectRaw("COALESCE(SUM(CASE WHEN m.movement_type = 'inbound' THEN m.quantity_delta ELSE 0 END), 0) as purchased")
+            ->selectRaw("-COALESCE(SUM(CASE WHEN m.movement_type IN ('order', 'order_cancelled') THEN m.quantity_delta ELSE 0 END), 0) as consumed")
+            ->selectRaw("-COALESCE(SUM(CASE WHEN m.movement_type = 'outbound' THEN m.quantity_delta ELSE 0 END), 0) as wasted")
+            ->get()
+            ->map(fn ($row) => [
+                'id' => (int) $row->id, 'name' => $row->name, 'unit' => $row->unit,
+                'use_unit' => $row->use_unit, 'use_ratio' => (float) $row->use_ratio,
+                'purchased' => (float) $row->purchased, 'consumed' => (float) $row->consumed, 'wasted' => (float) $row->wasted,
+                'purchase_cost' => (int) round((float) $row->purchased * $row->cost_per_unit),
+                'consumed_cost' => (int) round((float) $row->consumed * $row->cost_per_unit),
+                'wasted_cost' => (int) round((float) $row->wasted * $row->cost_per_unit),
+            ]);
+
+        return response()->json(['data' => $rows]);
     }
 }

@@ -124,7 +124,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
         Route::post('/cash-shift/open', [CashShiftController::class, 'open'])->name('cash-shift.open');
         Route::post('/cash-shift/{cashShift}/close', [CashShiftController::class, 'close'])->name('cash-shift.close');
         Route::post('/cash-shift/{cashShift}/movements', [CashShiftController::class, 'movement'])->name('cash-shift.movements.store');
-
+Route::get('inventory-consumption', [RecipesController::class, 'consumption']);
+Route::put('products/{product}/recipe', [RecipesController::class, 'saveRecipe']);
         Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
         Route::patch('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');

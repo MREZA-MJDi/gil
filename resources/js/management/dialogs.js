@@ -3,19 +3,19 @@ import { request, data, list, newRequestKey } from './client.js';
 import { buildPrintHtml } from '../dashboard/receipt.js';
 import { element as el, button, number, date } from './components.js';
 
-const field=(label, input)=>el('label',{className:'mg-field'},el('span',{text:label}),input);
-const input=(name,type='text',value='')=>el('input',{attrs:{name,type,value}});
-const option=(value,text)=>el('option',{text,attrs:{value}});
-const select=(name,values)=>el('select',{attrs:{name}},...values.map(([value,text])=>option(value,text)));
-function dialog(title) {
+export const field=(label, input)=>el('label',{className:'mg-field'},el('span',{text:label}),input);
+export const input=(name,type='text',value='')=>el('input',{attrs:{name,type,value}});
+export const option=(value,text)=>el('option',{text,attrs:{value}});
+export const select=(name,values)=>el('select',{attrs:{name}},...values.map(([value,text])=>option(value,text)));
+export function dialog(title) {
     const overlay=el('div',{className:'mg-dialog-backdrop'}), box=el('section',{className:'mg-dialog',attrs:{role:'dialog','aria-modal':'true','aria-label':title}});
     const body=el('div',{className:'mg-dialog-body'}), error=el('p',{className:'mg-dialog-error',attrs:{role:'alert'}});
-    let locked=false;const close=()=>{if(locked){error.textContent='نتیجه درخواست نامشخص است؛ برای جلوگیری از ثبت تکراری، همان درخواست را دوباره ارسال کنید.';return;}overlay.remove();};
-    box.append(el('header',{className:'mg-dialog-header'},el('h2',{text:title}),button('×',close,'mg-dialog-close')),body,error); overlay.append(box); document.body.append(overlay);
+    const onKey=event=>{if(event.key==='Escape')close();};let locked=false;const close=()=>{if(locked){error.textContent='نتیجه درخواست نامشخص است؛ برای جلوگیری از ثبت تکراری، همان درخواست را دوباره ارسال کنید.';return;}overlay.remove();document.removeEventListener('keydown',onKey);};
+    box.append(el('header',{className:'mg-dialog-header'},el('h2',{text:title}),button('×',close,'mg-dialog-close')),body,error); overlay.append(box); document.body.append(overlay);document.addEventListener('keydown',onKey);queueMicrotask(()=>box.querySelector('input:not([type=hidden]),select,textarea')?.focus());
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
     return {body,error,close,lock:()=>{locked=true;},unlock:()=>{locked=false;}};
 }
-function submitForm(d, fields, label, work, onSuccess) {
+export function submitForm(d, fields, label, work, onSuccess) {
     const form=el('form',{className:'mg-dialog-form'},...fields), submit=el('button',{className:'mg-button mg-button--primary',text:label,attrs:{type:'submit'}});
     form.append(submit);d.body.append(form);let pending=null, key=newRequestKey();
     form.addEventListener('submit',async event=>{event.preventDefault();if(submit.disabled)return;

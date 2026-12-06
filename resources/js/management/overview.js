@@ -1,20 +1,69 @@
 import { request, data } from './client.js';
-import { element as el, button, panel, pageHeader, empty, badge, number } from './components.js';
+import { getSettings } from './settings.js';
+import { element as el, button, panel, pageHeader, empty, badge, statCard, meter, number, skeleton } from './components.js';
+import { describeAlert } from './stock-alerts.js';
+import { stockState, stateTone } from './inventory-api.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const REFRESH_MS = 60_000;
+
+/** Hourly sales: today (bars) against the same weekday last week (line). Plain SVG, no library. */
+function salesChart(hours, comparison) {
+    const peak = Math.max(1, ...hours, ...comparison);
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 240 90'); svg.setAttribute('class', 'mg-chart'); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'نمودار فروش ساعتی امروز در برابر هفته قبل');
+    const make = (tag, attrs) => { const node = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v); return node; };
+    hours.forEach((value, hour) => { const h = (value / peak) * 78; svg.append(make('rect', { x: hour * 10 + 1, y: 84 - h, width: 8, height: Math.max(h, 0.5), rx: 2, class: 'mg-chart-bar' })); });
+    svg.append(make('polyline', { points: comparison.map((value, hour) => `${hour * 10 + 5},${84 - (value / peak) * 78}`).join(' '), class: 'mg-chart-line', fill: 'none' }));
+    return svg;
+}
 
 export async function overview(root, navigate, signal) {
-    const [result, settingResult] = await Promise.all([request('/dashboard', {signal}), request('/settings', {signal})]);
-    if(signal.aborted)return;
-    const info=data(result) || {}, currency=data(settingResult)?.currency_label || 'تومان';
-    const money=n=>`${number(n)} ${currency}`;
-    const stats=el('section',{className:'mg-overview-stats'});
-    for(const [label,value,description,page] of [['فروش امروز',money(info.registered_sales),'سفارش‌های غیرلغوشده','orders'],['سفارش‌ها',number(info.orders_count),'همه وضعیت‌ها','orders'],['دریافتی خالص',money(info.collections_net),'پس از بازپرداخت','pos'],['مانده صورت‌حساب',money(info.open_invoice_amount),'سفارش‌های تسویه‌نشده','orders']]) {
-        const card=button('',()=>navigate(page),'mg-overview-stat');card.append(el('small',{text:label}),el('strong',{text:value}),el('small',{text:description}));stats.append(card);
-    }
-    const alerts=el('div',{className:'mg-overview-alerts'});
-    for(const [key,label,page] of [['pending_orders_count','سفارش تازه','orders'],['pending_reservations_count','رزرو در انتظار','reservations'],['low_stock_count','محصول کم‌موجود','inventory'],['pending_feedback_count','بازخورد در انتظار','feedback']]) if(Number(info[key])>0){const row=el('div',{className:'mg-dialog-row'},badge(number(info[key]),'warning'),el('span',{text:label}),button('بررسی',()=>navigate(page)));alerts.append(row);}
-    if(!alerts.children.length)alerts.append(empty('موردی برای پیگیری وجود ندارد.'));
-    const recent=el('div',{className:'mg-overview-alerts'});
-    for(const order of info.recent_orders||[])recent.append(el('div',{className:'mg-dialog-row'},el('span',{text:order.number}),el('span',{text:order.table?.name || 'سفارش'}),el('strong',{text:money(order.total)}),button('مشاهده',()=>navigate('orders'))));
-    if(!recent.children.length)recent.append(empty('هنوز سفارشی برای نمایش وجود ندارد.'));
-    root.replaceChildren(pageHeader('امروز چه خبر است؟','فروش، سفارش‌ها و کارهای نیازمند رسیدگی',button('صندوق',()=>navigate('pos'),'mg-button mg-button--primary')),stats,el('div',{className:'mg-overview-grid'},panel('نیاز به اقدام',alerts),panel('تازه‌ترین سفارش‌ها',recent)));
+    const render = async quiet => {
+        const [result, settings] = await Promise.all([request('/dashboard', { signal }), getSettings()]);
+        if (signal.aborted) return;
+        const info = data(result) || {};
+        const currency = settings?.currency_label || 'تومان';
+        const money = n => `${number(n)} ${currency}`;
+        const activity = info.activity || { hours: [], comparison: [] };
+
+        const stats = el('section', { className: 'mg-overview-stats' },
+            statCard('فروش امروز', money(info.registered_sales), 'سفارش‌های غیرلغوشده', () => navigate('orders')),
+            statCard('سفارش‌ها', number(info.orders_count), 'همه وضعیت‌ها', () => navigate('orders')),
+            statCard('دریافتی خالص', money(info.collections_net), 'پس از بازپرداخت', () => navigate('pos')),
+            statCard('مانده صورت‌حساب', money(info.open_invoice_amount), 'سفارش‌های تسویه‌نشده', () => navigate('orders')));
+
+        const todo = el('div', { className: 'mg-overview-alerts' });
+        for (const [key, label, page, tone] of [
+            ['low_stock_ingredients_count', 'ماده اولیه رو به اتمام', 'inventory', 'danger'], ['pending_orders_count', 'سفارش تازه', 'orders', 'warning'],
+            ['pending_reservations_count', 'رزرو در انتظار', 'reservations', 'warning'], ['low_stock_count', 'محصول کم‌موجود', 'menu', 'warning'],
+            ['pending_feedback_count', 'بازخورد در انتظار', 'feedback', 'neutral'],
+        ]) if (Number(info[key]) > 0) todo.append(el('div', { className: 'mg-dialog-row' }, badge(number(info[key]), tone), el('span', { text: label }), pages.has(page) ? button('بررسی', () => navigate(page)) : null));
+        if (!todo.children.length) todo.append(empty('همه‌چیز مرتب است؛ موردی برای پیگیری نیست.'));
+
+        const lowItems = info.low_stock_ingredients || [];
+        const stockTile = el('div', { className: 'mg-overview-alerts' }, ...(lowItems.length ? lowItems.map(item => {
+            const threshold = Number(item.low_stock_threshold) || 1;
+            return el('div', { className: 'mg-stock-row' }, el('span', { text: describeAlert(item) }), meter((Number(item.stock_quantity) / threshold) * 100, stateTone[stockState({ ...item, is_active: true })]));
+        }) : [empty('موجودی همه مواد اولیه کافی است.')]));
+
+        const lists = (rows, render) => el('div', { className: 'mg-overview-alerts' }, ...(rows.length ? rows.map(render) : [empty('هنوز موردی ثبت نشده است.')]));
+        const popular = lists(info.popular_products || [], p => el('div', { className: 'mg-dialog-row' }, el('span', { text: p.name }), el('strong', { text: `${number(p.units_sold)} عدد` })));
+        const recent = lists(info.recent_orders || [], o => el('div', { className: 'mg-dialog-row' }, el('span', { text: o.number }), el('span', { text: o.table?.name || 'سفارش' }), el('strong', { text: money(o.total) }), button('مشاهده', () => navigate('orders'))));
+
+        root.replaceChildren(
+            pageHeader('امروز چه خبر است؟', 'فروش، سفارش‌ها و کارهای نیازمند رسیدگی', button('صندوق', () => navigate('pos'), 'mg-button mg-button--primary')),
+            stats,
+            el('div', { className: 'mg-overview-grid' },
+                panel('نیاز به اقدام', todo),
+                panel('انبار', stockTile, el('div', { className: 'mg-overview-alerts' }, button('رفتن به انبار', () => navigate('inventory'), 'mg-button mg-button--primary'))),
+                panel('فروش ساعتی (میله: امروز، خط: هفته قبل)', el('div', { className: 'mg-overview-alerts' }, salesChart(activity.hours, activity.comparison))),
+                panel('پرفروش‌های هفته', popular),
+                panel('تازه‌ترین سفارش‌ها', recent)));
+    };
+    const pages = new Set(['orders', 'pos', 'reservations', 'inventory', 'tables', 'recipes']);
+    await render(false);
+    const timer = setInterval(() => { if (!document.hidden) render(true).catch(() => {}); }, REFRESH_MS);
+    signal.addEventListener('abort', () => clearInterval(timer), { once: true });
 }
