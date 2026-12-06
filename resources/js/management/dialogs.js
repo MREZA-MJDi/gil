@@ -30,7 +30,9 @@ export function submitForm(d, fields, label, work, onSuccess) {
 export function tableForm(table, done) {
     const d=dialog(table?'ویرایش میز':'میز جدید');const name=input('name','text',table?.name||'');name.required=true;name.maxLength=80;
     const description=input('description','text',table?.description||'');description.maxLength=255;
-    submitForm(d,[field('نام میز',name),field('توضیح',description)],'ذخیره',payload=>request(table?`/tables/${table.id}`:'/tables',{method:table?'PATCH':'POST',body:payload}),done);
+    const seats=input('seats','number',table?.seats||4);seats.min=1;seats.max=30;seats.required=true;
+    const shape=select('shape',[['round','گرد'],['square','مربع'],['long','مستطیل']]);shape.value=table?.shape||'round';
+    submitForm(d,[field('نام میز',name),field('ظرفیت',seats),field('شکل میز',shape),field('توضیح',description)],'ذخیره',payload=>request(table?`/tables/${table.id}`:'/tables',{method:table?'PATCH':'POST',body:{...payload,seats:Number(payload.seats),...(!table?{pos_x:8,pos_y:8}:{})}}),done);
 }
 export async function qrDialog(table) {
     const d=dialog(`QR ${table.name}`);try{const url=new URL(table.menu_url,location.origin).href;const img=el('img',{className:'mg-qr-image',attrs:{alt:`QR منوی ${table.name}`,src:await QRCode.toDataURL(url,{width:360,margin:2})}});const link=el('a',{text:url,attrs:{href:url,target:'_blank',rel:'noopener noreferrer'}});d.body.append(img,link,button('کپی لینک',async()=>{try{await navigator.clipboard.writeText(url);}catch{window.prompt('لینک منو را کپی کنید:',url);}}),button('چاپ QR',()=>{const popup=window.open('','_blank');if(!popup){d.error.textContent='پنجره چاپ مسدود شده است.';return;}const heading=popup.document.createElement('h1');heading.textContent=table.name;const printImg=popup.document.createElement('img');printImg.src=img.src;printImg.alt=img.alt;popup.document.body.append(heading,printImg);printImg.onload=()=>popup.print();}));}catch(e){d.error.textContent=e.message;}
