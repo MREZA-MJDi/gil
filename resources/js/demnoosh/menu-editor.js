@@ -1,8 +1,12 @@
-function categoryForm() {
-  fm('دسته جدید', [{ k: 'name', l: 'نام', t: 'text', v: '' }], async (v) => {
-    await API.post('/categories', { name: v.name.trim(), is_active: true });
+function categoryForm(id) {
+  const row = D.categories.find(item => item.id === id);
+  fm(row ? 'ویرایش دسته' : 'دسته جدید', [
+    { k: 'name', l: 'نام', t: 'text', v: row?.name || '' },
+    { k: 'is_active', l: 'فعال', t: 'sw', v: row?.is_active ?? true },
+  ], async values => {
+    await API.req(row ? 'PATCH' : 'POST', row ? '/categories/' + id : '/categories', values);
     await R(true);
-  });
+  }, row ? `<button class="btn dg" onclick="removeRecord('/categories/${id}')">حذف</button>` : '');
 }
 function mEdit(i) {
   const m = MENU[i],

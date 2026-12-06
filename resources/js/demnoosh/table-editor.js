@@ -60,7 +60,7 @@ function tEdit(id) {
       else await API.post('/tables', { ...body, pos_x: 8, pos_y: 8 });
       await R(true);
     },
-    t ? `<button class="btn dg" onclick="tdel(${id})">بایگانی</button>` : '',
+    t ? `<button class="btn dg" onclick="tdel(${id})">بایگانی</button><button class="btn dg" onclick="removeRecord('/tables/${id}')">حذف</button>` : '',
   );
 }
 async function tdel(id) {

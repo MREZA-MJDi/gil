@@ -1,7 +1,7 @@
 const API = {
   on: true,
   async req(method, path, body) {
-    const response = await fetch('/admin/api' + path, {
+    const response = await fetch(adminRoot + '/api' + path, {
       method,
       credentials: 'same-origin',
       headers: {
@@ -103,7 +103,7 @@ async function load(v) {
         +x.stock_quantity,
         Math.max(1, +x.stock_quantity, +x.low_stock_threshold),
         +x.low_stock_threshold,
-        x.id,
+        x.id, x.cost_per_unit, x.is_active,
       ]));
   }
   if (v === 'kds' || (v === 'pos' && ptab === 'q')) {
@@ -183,6 +183,7 @@ async function load(v) {
     }
     Object.keys(CATS).forEach((k) => delete CATS[k]);
     CATS.all = 'همه';
+    D.categories = categories;
     categories.forEach((c) => (CATS['c' + c.id] = c.name));
     if (!CATS[cat]) cat = 'all';
     if (v === 'pos') {
