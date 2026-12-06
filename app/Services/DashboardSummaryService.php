@@ -205,6 +205,8 @@ class DashboardSummaryService
             }
         }
 
-        return compact('hours', 'comparison', 'heat', 'channels', 'paid');
+        $paidPercent = (int) round(100 * $paid / max(1, array_sum($channels)));
+
+        return compact('hours', 'comparison', 'heat', 'channels', 'paid', 'paidPercent');
     }
 }
