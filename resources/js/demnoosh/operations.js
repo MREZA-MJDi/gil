@@ -26,9 +26,9 @@ async function book() {
     customer_name: $('#rn').value.trim(),
     phone: $('#rp').value.trim(),
     restaurant_table_id: Number($('#rt').value),
-    party_size: rgn,
-    starts_at: today() + ' ' + rh + ':00:00',
-    duration_minutes: 90,
+    party_size: Number($('#guests').value),
+    starts_at: $('#rd').value + 'T' + $('#rh').value + ':00+03:30',
+    duration_minutes: Number($('#duration').value),
   };
   const fingerprint = JSON.stringify(payload);
   if (booking?.fingerprint !== fingerprint)
@@ -38,6 +38,7 @@ async function book() {
       ...payload,
       idempotency_key: booking.key,
     });
+    D.resDay = payload.starts_at.slice(0, 10);
     booking = null;
     toast('رزرو ثبت شد');
     await R(true);
@@ -71,7 +72,7 @@ function ingredientForm(id) {
     { k: 'name', l: 'نام ماده', t: 'text', v: row?.[0] || '' },
     { k: 'unit', l: 'واحد', t: 'seg', v: row?.[1] || 'g', o: [['g','گرم'],['ml','میلی‌لیتر'],['pcs','عدد']] },
     { k: 'cost_per_unit', l: 'هزینه هر واحد', t: 'text', v: row?.[6] ?? 0 },
-    { k: 'low_stock_threshold', l: 'حد هشدار', t: 'text', v: row?.[4] ?? 0 },
+    { k: 'low_stock_threshold', l: 'حد هشدار', t: 'text', v: row?.[4] ?? '' },
     { k: 'is_active', l: 'فعال', t: 'sw', v: row?.[7] ?? true },
   ];
   if (!row) fields.push({ k: 'stock_quantity', l: 'موجودی اولیه', t: 'text', v: 0 });
