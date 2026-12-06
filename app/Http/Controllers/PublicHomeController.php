@@ -49,7 +49,7 @@ class PublicHomeController extends Controller
     {
         $key = 'site-media/'.$path;
         abort_unless(SiteMediaAsset::where('path', $key)->exists(), 404);
-        $file = storage_path('app/public/'.$key);
+        $file = \Illuminate\Support\Facades\Storage::disk('public')->path($key);
         abort_unless(is_file($file), 404);
 
         return response()->file($file, ['X-Content-Type-Options' => 'nosniff']);
