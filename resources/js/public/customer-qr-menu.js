@@ -8,6 +8,7 @@ if (qrRoot) {
     let qrFormKey = makeKey();
     let qrPendingPayload = null;
     let qrUncertainRequest = false;
+    let submitting = false, taxRate = 0, serviceRate = 0;
     const money = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0)) + ' ' + currency;
 
     function qrCard(product) {
@@ -30,6 +31,7 @@ if (qrRoot) {
     }
 
     function renderQrCatalog(categories, tableName) {
+        categories = categories.filter(c => c.products?.length);
         const sections = categories.map((category, index) =>
             '<section class="kg-qr-category" id="qr-category-' + Number(category.id) + '">' +
             '<h2>' + escapeHtml(category.name) + '</h2><div class="kg-qr-products">' +
@@ -43,15 +45,16 @@ if (qrRoot) {
                 '<span class="kg-qr-success-number" data-qr-success-number></span></div>' +
                 '<button type="button" data-qr-new-order>ثبت سفارش جدید</button>' +
             '</section>' +
+            '<div class="qr-category-nav">' + categories.map(c => '<a href="#qr-category-' + Number(c.id) + '">' + escapeHtml(c.name) + '</a>').join('') + '</div>' +
             '<div class="kg-qr-catalog"><div class="kg-qr-catalog-list">' +
             (sections || '<div class="kg-empty-state"><b>منوی این میز هنوز تکمیل نشده است.</b><p>برای راهنمایی با کارکنان مجموعه هماهنگ کن.</p></div>') +
-            '</div><aside class="kg-qr-cart"><h2>سفارش میز ' + escapeHtml(tableName) + '</h2>' +
+            '</div><aside id="qr-cart" class="kg-qr-cart"><h2>سفارش میز ' + escapeHtml(tableName) + '</h2>' +
             '<div class="kg-qr-cart-lines" id="kg-qr-cart-lines"><p class="kg-cart-empty">هنوز محصولی انتخاب نشده است.</p></div>' +
             '<div class="kg-qr-cart-total"><span>جمع تخمینی</span><b id="kg-qr-total">۰ ' + escapeHtml(currency) + '</b></div>' +
             '<form id="kg-qr-order-form"><label>نام (اختیاری)<input name="customer_name" maxlength="150" autocomplete="name"></label>' +
             '<label>شماره تماس (اختیاری)<input name="customer_phone" maxlength="30" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></label>' +
             '<button type="submit" id="kg-qr-submit" disabled>ثبت سفارش برای این میز</button>' +
-            '<p class="kg-qr-status" id="kg-qr-status" role="status"></p></form></aside></div>';
+            '<p class="kg-qr-status" id="kg-qr-status" role="status"></p></form></aside></div><a class="qr-cart-shortcut" href="#qr-cart" hidden>مشاهده سفارش</a>';
     }
 
     function showQrSuccess(orderNumber, tableName) {
@@ -85,8 +88,10 @@ if (qrRoot) {
                 '<div><button type="button" aria-label="کم کردن تعداد ' + escapeHtml(item.name) + '" data-qr-qty="-1" data-qr-key="' + escapeHtml(item.key) + '">−</button> ' + item.quantity + ' <button type="button" aria-label="زیاد کردن تعداد ' + escapeHtml(item.name) + '" data-qr-qty="1" data-qr-key="' + escapeHtml(item.key) + '">＋</button></div></div>'
             ).join('') : '<p class="kg-cart-empty">هنوز محصولی انتخاب نشده است.</p>';
         }
-        if (totalEl) totalEl.textContent = money(sum);
-        if (submit) submit.disabled = cart.size === 0;
+        if (totalEl) totalEl.textContent = money(sum + Math.round(sum*taxRate/10000) + Math.round(sum*serviceRate/10000));
+        const shortcut=qrRoot.querySelector('.qr-cart-shortcut');
+        if(shortcut){shortcut.hidden=!cart.size;shortcut.textContent='مشاهده سفارش · '+[...cart.values()].reduce((n,i)=>n+i.quantity,0)+' آیتم';}
+        if (submit) submit.disabled = submitting || cart.size === 0;
     }
 
     async function loadQrMenu() {
@@ -96,6 +101,7 @@ if (qrRoot) {
             if (!response.ok) throw new Error(result?.message || 'منوی این میز در دسترس نیست.');
             const data = result.data || {};
             currency = data.settings?.currency_label || 'تومان';
+            taxRate=Number(data.settings?.tax_basis_points||0);serviceRate=Number(data.settings?.service_basis_points||0);
             renderQrCatalog(data.categories || [], data.table?.name || qrRoot.dataset.tableName || '');
             renderQrCart();
         } catch (error) {
@@ -115,7 +121,7 @@ if (qrRoot) {
 
         const add = event.target.closest('[data-qr-add]');
         if (add) {
-            if (qrUncertainRequest) return;
+            if (qrUncertainRequest || submitting) return;
             const card = add.closest('[data-qr-product]');
             const options = [...card.querySelectorAll('[data-qr-option]:checked')].map(input => ({
                 id: Number(input.dataset.qrOption),
@@ -143,7 +149,7 @@ if (qrRoot) {
         }
         const qty = event.target.closest('[data-qr-qty]');
         if (qty) {
-            if (qrUncertainRequest) return;
+            if (qrUncertainRequest || submitting) return;
             const item = cart.get(qty.dataset.qrKey);
             if (!item) return;
             item.quantity += Number(qty.dataset.qrQty);
@@ -156,7 +162,7 @@ if (qrRoot) {
     qrRoot.addEventListener('submit', async event => {
         if (event.target.id !== 'kg-qr-order-form') return;
         event.preventDefault();
-        if (!cart.size) return;
+        if (!cart.size || submitting) return;
         const form = event.target;
         const submit = document.getElementById('kg-qr-submit');
         const status = document.getElementById('kg-qr-status');
@@ -173,7 +179,9 @@ if (qrRoot) {
             };
         }
         const payload = qrPendingPayload;
+        submitting = true;
         submit.disabled = true;
+        qrRoot.querySelectorAll('[data-qr-add], [data-qr-option], #kg-qr-order-form input').forEach(control => { control.disabled = true; });
         if (status) status.textContent = 'در حال ثبت سفارش…';
         let response = null;
         try {
@@ -217,7 +225,9 @@ if (qrRoot) {
                 if (submit) submit.textContent = 'ارسال دوباره با همان اطلاعات';
             }
             if (status) status.textContent = error?.message || 'ارتباط با سرور برقرار نشد.';
-            if (submit) submit.disabled = cart.size === 0;
+        } finally {
+            submitting = false;
+            if (submit) { submit.disabled = cart.size === 0; if (!qrUncertainRequest) submit.textContent = 'ثبت سفارش برای این میز'; }
         }
     });
 

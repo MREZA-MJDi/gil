@@ -15,12 +15,12 @@
             @if($brandLogo)<img src="{{ $brandLogo }}" alt="{{ $settings->name }}" style="width:40px;height:40px;object-fit:contain;border-radius:50%">@else<span aria-hidden="true">{{ \Illuminate\Support\Str::substr($settings->name, 0, 1) }}</span>@endif
             <span>{{ $settings->name }}</span>
         </a>
-        <nav class="menu-nav" id="kg-qr-nav" data-kg-nav aria-label="ناوبری اصلی"><a href="{{ route('home') }}">خانه</a><a href="{{ route('public.menu') }}">منوی بیرون‌بر</a><a href="{{ route('public.reservations.create') }}">رزرو میز</a></nav>
+        <nav class="menu-nav" id="kg-qr-nav" data-kg-nav aria-label="ناوبری منو"><a href="#customer-menu-app">منوی همین میز</a><a href="#qr-cart">سفارش من</a></nav>
         @include('public.partials.profile-link')
         <span class="kg-table-badge">میز {{ $table->name }}</span>
     </header>
     <main class="kg-qr-main">
-        <div class="kg-qr-intro"><span>منوی دیجیتال {{ $settings->name }}</span><h1>از میز خودت<br><em>سفارش بده.</em></h1><p>محصولات را انتخاب کن و سفارش را برای همین میز ثبت کن.</p></div>
+        <div class="kg-qr-intro"><span>منوی دیجیتال {{ $settings->name }}</span><h1>از میز خودت<br><em>سفارش بده.</em></h1><p>میز شما: {{ $table->name }} — محصولات را انتخاب کنید و سفارش را مستقیم به مجموعه بفرستید.</p></div>
         <div id="customer-menu-app" data-customer-qr-menu data-table-name="{{ $table->name }}"
              data-data-url="{{ route('customer.menu.data', ['token'=>request()->route('token')]) }}"
              data-order-url="{{ route('customer.menu.orders.store', ['token'=>request()->route('token')]) }}">

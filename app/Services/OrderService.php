@@ -44,6 +44,17 @@ class OrderService
                 }
             }
 
+            // Serialize retries for the same table before consuming stock.
+            if ($table) {
+                $existing = Order::query()->where('idempotency_key', $key)->lockForUpdate()->first();
+                if ($existing) {
+                    if (! hash_equals((string) $existing->idempotency_hash, $hash)) {
+                        throw ValidationException::withMessages(['idempotency_key' => 'این کلید قبلاً با درخواست دیگری استفاده شده است.']);
+                    }
+                    return $existing->load(['items', 'table', 'payments']);
+                }
+            }
+
             $settings = RestaurantSetting::current();
             $productIds = collect($input['items'])->pluck('product_id')->map(fn ($v) => (int) $v)->unique()->sort()->values();
             $products = Product::query()->with('category:id,is_active')->whereIn('id', $productIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
