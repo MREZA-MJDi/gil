@@ -1405,3 +1405,47 @@ body :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--k
  .page-menu [data-menu-showcase] .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:16px}
  [data-menu-showcase] .card .n{font-size:12px}
 }
+
+/* Keep the four home images in view, including on short landscape screens. */
+.page-home .wrap { padding-block-start: clamp(6px, 1svh, 12px); }
+.page-home .wrap > .logo { margin-block-end: 8px; }
+.page-home .frame.kg-reference-hero {
+    flex: none;
+    height: min(72svh, 680px);
+    min-height: min(310px, 70svh);
+}
+.page-home .kg-reference-hero > .hero { min-height: 0; }
+.page-home .wrap > section {
+    margin-block-start: clamp(16px, 3svh, 32px);
+    scroll-margin-block-start: 12px;
+}
+.page-home .best-food { padding-block: clamp(14px, 3svh, 32px); }
+.page-home .best-food .fc { height: clamp(135px, 29svh, 290px); margin-block: 12px; }
+.page-home .best-food .fc__slide { max-height: 27svh; max-width: 27svh; }
+.page-home .best-food .fc__caption {
+    background: linear-gradient(transparent, rgb(25 15 17 / 88%));
+    color: white;
+    border: 0;
+}
+.page-home .fc__caption small { color: #fff5e9; }
+.page-home .home-about img { height: min(34svh, 300px); }
+.page-home .home-photo-gallery figure { height: min(36svh, 310px); min-height: 0; }
+.page-home .wrap > section h2 { font-size: clamp(1.35rem, 3vw, 2.4rem); line-height: 1.45; }
+.page-menu [data-menu-showcase] .card > img { inset: 0; border-radius: inherit; object-fit: cover; }
+@media (max-width: 700px) {
+    .page-home .home-photo-gallery > div {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 80%;
+        grid-template-columns: none;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+    }
+    .page-home .home-photo-gallery figure { scroll-snap-align: start; }
+    .page-home .frame.kg-reference-hero { height: min(62svh, 510px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .page-home .wrap > .logo { width: 34px; height: 34px; flex-basis: 34px; }
+    .page-home .frame.kg-reference-hero { height: 78svh; }
+    .page-home .best-food__desc { margin-block: 4px; }
+}
