@@ -9,18 +9,28 @@ const NAV = [
   ['qr', '📱', 'منوی QR'],
 ];
 
+const adminRoot = $('meta[name="admin-root"]').content.replace(/\/$/, '');
+function panelUrl(id) {
+  const url = new URL(adminRoot);
+  if (id !== 'dash') url.searchParams.set('page', id);
+  return url.href;
+}
+function navigate(id) {
+  history.pushState(null, '', panelUrl(id));
+  return R();
+}
 let current = '',
   revision = 0;
 async function R(refresh = false) {
-  const page = NAV.find(([id]) => id === location.hash.slice(1))?.[0] || 'dash';
+  const page = NAV.find(([id]) => id === new URL(location.href).searchParams.get('page'))?.[0] || 'dash';
   const version = ++revision;
   $('#nav').innerHTML =
     '<b>دمنوش</b>' +
     NAV.map(
       ([id, icon, label]) =>
-        `<a href="#${id}" class="${id === page ? 'on' : ''}"><i>${icon}</i>${label}</a>`,
+        `<a href="${esc(panelUrl(id))}" data-page="${id}" class="${id === page ? 'on' : ''}"><i>${icon}</i>${label}</a>`,
     ).join('') +
-    `<a onclick="th()" href="#${page}"><i>🌓</i>تم</a><a href="#" onclick="event.preventDefault();document.querySelector('#logout').submit()">خروج</a>`;
+    `<a onclick="event.preventDefault();th()" href="${esc(panelUrl(page))}"><i>🌓</i>تم</a><a href="#" onclick="event.preventDefault();document.querySelector('#logout').submit()">خروج</a>`;
   try {
     if (current !== page || refresh === true) {
       current = '';

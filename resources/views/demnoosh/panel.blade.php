@@ -1,4 +1,4 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="currency-label" content="{{ \App\Models\RestaurantSetting::current()->currency_label }}"><title>دمنوش | پنل کافه رستوران</title>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="admin-root" content="{{ route('admin.dashboard') }}"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="currency-label" content="{{ \App\Models\RestaurantSetting::current()->currency_label }}"><title>دمنوش | پنل کافه رستوران</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 @vite('resources/css/demnoosh/panel.css')</head><body>@include('demnoosh.workspace')
 

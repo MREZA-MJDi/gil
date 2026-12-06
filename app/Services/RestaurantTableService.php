@@ -76,6 +76,17 @@ class RestaurantTableService
         }, attempts: 3);
     }
 
+    public function delete(int $id, int $userId): void
+    {
+        DB::transaction(function () use ($id, $userId) {
+            $table = RestaurantTable::query()->lockForUpdate()->findOrFail($id);
+            abort_if($table->orders()->exists() || DB::table('reservations')->where('restaurant_table_id', $id)->exists(),
+                409, 'این میز سابقه سفارش یا رزرو دارد؛ آن را بایگانی کنید.');
+            $this->audit->record('table.deleted', $table, $table->only(['name']), [], null, $userId);
+            $table->delete();
+        }, attempts: 3);
+    }
+
     public function rotateToken(int $tableId, ?int $userId = null): RestaurantTable
     {
         return DB::transaction(function () use ($tableId, $userId) {

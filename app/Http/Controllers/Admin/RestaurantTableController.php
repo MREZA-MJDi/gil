@@ -37,6 +37,12 @@ class RestaurantTableController extends Controller
         return response()->json(['data' => $tables->update($table->id, $data, $request->user()->id)]);
     }
 
+    public function destroy(Request $request, RestaurantTable $table, RestaurantTableService $tables): JsonResponse
+    {
+        $tables->delete($table->id, $request->user()->id);
+        return response()->json(['message' => 'میز حذف شد.']);
+    }
+
     public function rotateToken(Request $request, RestaurantTable $table, RestaurantTableService $tables): JsonResponse
     {
         $updated = $tables->rotateToken($table->id, $request->user()->id);

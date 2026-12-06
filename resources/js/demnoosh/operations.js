@@ -14,7 +14,7 @@ function printQr(id) {
 function tInfo(id) {
   const t = TABLES.find((t) => t[0] === id);
   $('#ti').innerHTML =
-    `<h3>${esc(t[9])}</h3>${qrCard(t)}<div class="row">ظرفیت <b>${f(t[5])} نفر</b></div><button class="btn" onclick="tbl=${id};location.hash='pos'">باز کردن در صندوق</button>`;
+    `<h3>${esc(t[9])}</h3>${qrCard(t)}<div class="row">ظرفیت <b>${f(t[5])} نفر</b></div><button class="btn" onclick="tbl=${id};navigate('pos')">باز کردن در صندوق</button>`;
 }
 function rg2(d) {
   rgn = Math.min(12, Math.max(1, rgn + d));
@@ -63,4 +63,28 @@ function restock(id) {
       await R(true);
     },
   );
+}
+
+function ingredientForm(id) {
+  const row = D.inv.find(item => item[5] === id);
+  const fields = [
+    { k: 'name', l: 'نام ماده', t: 'text', v: row?.[0] || '' },
+    { k: 'unit', l: 'واحد', t: 'seg', v: row?.[1] || 'g', o: [['g','گرم'],['ml','میلی‌لیتر'],['pcs','عدد']] },
+    { k: 'cost_per_unit', l: 'هزینه هر واحد', t: 'text', v: row?.[6] ?? 0 },
+    { k: 'low_stock_threshold', l: 'حد هشدار', t: 'text', v: row?.[4] ?? 0 },
+    { k: 'is_active', l: 'فعال', t: 'sw', v: row?.[7] ?? true },
+  ];
+  if (!row) fields.push({ k: 'stock_quantity', l: 'موجودی اولیه', t: 'text', v: 0 });
+  fm(row ? 'ویرایش ماده اولیه' : 'ماده اولیه جدید', fields, async values => {
+    await API.req(row ? 'PATCH' : 'POST', row ? '/ingredients/' + id : '/ingredients', values);
+    await R(true);
+  }, row ? `<button class="btn dg" onclick="removeRecord('/ingredients/${id}')">حذف</button>` : '');
+}
+async function removeRecord(path) {
+  if (!confirm('این مورد حذف شود؟')) return;
+  try {
+    await API.req('DELETE', path);
+    cl();
+    await R(true);
+  } catch (e) { toast(e.message); }
 }
