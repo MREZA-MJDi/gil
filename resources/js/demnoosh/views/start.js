@@ -46,7 +46,7 @@ V.settings = function () {
 async function saveBrand(event) {
   event.preventDefault();
   const button=event.target.querySelector('button'); button.disabled=true;
-  try { await API.req('PATCH','/settings',{name:$('#brand-name').value.trim()}); await R(true); toast('نام برند ذخیره شد'); }
+  try { const {data}=await API.req('PATCH','/settings',{name:$('#brand-name').value.trim()}); $('meta[name="restaurant-name"]').content=data.name; document.title=data.name+' | پنل کافه رستوران'; await R(true); toast('نام برند ذخیره شد'); }
   catch(e){toast(e.message);} finally {button.disabled=false;}
 }
 function editHomeMedia(slot) {
