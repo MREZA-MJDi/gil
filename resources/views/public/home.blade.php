@@ -20,8 +20,8 @@
 
             @include('public.partials.reference-nav')
 
-            <div class="home-hero-signature" aria-label="کافه و رستوران {{ $settings->name }}">
-                <span>کافه و رستوران {{ $settings->name }}</span>
+            <div class="home-hero-signature" aria-label="{{ $settings->homepage_content['hero_eyebrow'] ?? ('کافه و رستوران '.$settings->name) }}">
+                <span>{{ $settings->homepage_content['hero_eyebrow'] ?? ('کافه و رستوران '.$settings->name) }}</span>
                 <h1>{{ $homepageContent['hero_title_line1'] }} {{ $homepageContent['hero_title_line2'] }}</h1>
                 <p>{{ $homepageContent['hero_description'] }}</p>
             </div>
