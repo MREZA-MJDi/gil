@@ -1,13 +1,15 @@
+import { cartSession } from './cart-session.js';
 /* Per-table QR menu. The API response is the only source of catalog data. */
 const qrRoot = document.querySelector('[data-customer-qr-menu]');
 if (qrRoot) {
     const escapeHtml = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
     const makeKey = () => globalThis.crypto?.randomUUID?.().replaceAll('-', '') || ('qr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 22));
-    const cart = new Map();
+    const draft = cartSession(qrRoot.dataset.orderUrl);
+    const {cart} = draft;
     let currency = 'تومان';
-    let qrFormKey = makeKey();
-    let qrPendingPayload = null;
-    let qrUncertainRequest = false;
+    let qrFormKey = draft.pending?.idempotency_key || makeKey();
+    let qrPendingPayload = draft.pending;
+    let qrUncertainRequest = Boolean(draft.pending);
     let submitting = false, taxRate = 0, serviceRate = 0;
     const money = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0)) + ' ' + currency;
 
@@ -17,7 +19,7 @@ if (qrRoot) {
             : '<span>🍽️</span>';
         const options = (product.options || []).filter(option => option.is_active !== false).map(option => {
             const type = option.type?.value || option.type || 'addon';
-            return '<label><input type="checkbox" data-qr-option="' + Number(option.id) + '" data-option-type="' + escapeHtml(type) + '" data-option-name="' + escapeHtml(option.name) + '" data-option-price="' + Number(option.price || 0) + '"> ' +
+            return '<label><input type="' + (type === 'size' ? 'radio' : 'checkbox') + '" name="qr-option-' + Number(product.id) + '" data-qr-option="' + Number(option.id) + '" data-option-type="' + escapeHtml(type) + '" data-option-name="' + escapeHtml(option.name) + '" data-option-price="' + Number(option.price || 0) + '"> ' +
                 escapeHtml(option.name) + ' <small>' + (Number(option.price || 0) > 0 ? '+' + money(option.price) : 'رایگان') + '</small></label>';
         }).join('');
         return '<article class="kg-qr-product" data-qr-product="' + Number(product.id) + '">' +
@@ -77,6 +79,7 @@ if (qrRoot) {
     }
 
     function renderQrCart() {
+        draft.save(qrPendingPayload);
         const lines = document.getElementById('kg-qr-cart-lines');
         const totalEl = document.getElementById('kg-qr-total');
         const submit = document.getElementById('kg-qr-submit');
@@ -104,6 +107,10 @@ if (qrRoot) {
             taxRate=Number(data.settings?.tax_basis_points||0);serviceRate=Number(data.settings?.service_basis_points||0);
             renderQrCatalog(data.categories || [], data.table?.name || qrRoot.dataset.tableName || '');
             renderQrCart();
+            if (qrUncertainRequest) {
+                qrRoot.querySelectorAll('[data-qr-add], [data-qr-option], #kg-qr-order-form input').forEach(control => { control.disabled = true; });
+                document.getElementById('kg-qr-submit').textContent = 'ارسال دوباره با همان اطلاعات';
+            }
         } catch (error) {
             qrRoot.innerHTML = '<div class="kg-empty-state"><b>' + escapeHtml(error?.message || 'دریافت منو انجام نشد.') + '</b><p>صفحه را تازه کن یا با کارکنان مجموعه هماهنگ کن.</p></div>';
         }
@@ -178,6 +185,7 @@ if (qrRoot) {
                 idempotency_key: qrFormKey
             };
         }
+        draft.save(qrPendingPayload);
         const payload = qrPendingPayload;
         submitting = true;
         submit.disabled = true;
@@ -216,6 +224,7 @@ if (qrRoot) {
             if (definiteClientError) {
                 qrFormKey = makeKey();
                 qrPendingPayload = null;
+                draft.save(null);
                 qrUncertainRequest = false;
                 qrRoot.querySelectorAll('[data-qr-add], [data-qr-option], #kg-qr-order-form input').forEach(control => { control.disabled = false; });
             } else {

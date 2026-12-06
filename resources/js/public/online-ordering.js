@@ -1,7 +1,9 @@
+import { cartSession } from './cart-session.js';
 /* Public takeaway cart: server validates stock, options and final prices. */
 const orderingRoot = document.querySelector('[data-public-ordering]');
 if (orderingRoot) {
-    const cart = new Map();
+    const draft = cartSession(orderingRoot.dataset.orderEndpoint);
+    const {cart} = draft;
     const form = document.getElementById('online-checkout-form');
     const itemsEl = document.getElementById('online-cart-items');
     const emptyEl = document.getElementById('online-cart-empty');
@@ -13,8 +15,8 @@ if (orderingRoot) {
     const money = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0)) + ' ' + currency;
     const escapeHtml = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
     const makeKey = () => globalThis.crypto?.randomUUID?.().replaceAll('-', '') || ('web' + Date.now().toString(36) + Math.random().toString(36).slice(2, 22));
-    let pendingKey = null;
-    let pendingPayload = null;
+    let pendingKey = draft.pending?.idempotency_key || null;
+    let pendingPayload = draft.pending;
     let uncertainRequest = false;
 
     const setLocked = locked => {
@@ -54,6 +56,12 @@ if (orderingRoot) {
     }
 
     function renderCart() {
+        draft.save(pendingPayload);
+        const shortcut = orderingRoot.querySelector('.menu-cart-shortcut');
+        if (shortcut) {
+            shortcut.hidden = !cart.size;
+            shortcut.textContent = 'مشاهدهٔ سبد · ' + new Intl.NumberFormat('fa-IR').format([...cart.values()].reduce((sum, item) => sum + item.quantity, 0));
+        }
         if (form) form.hidden = cart.size === 0;
         if (itemsEl) {
             itemsEl.innerHTML = [...cart.values()].map(item => {
@@ -97,7 +105,7 @@ if (orderingRoot) {
                 price: Number(input.dataset.optionPrice || 0)
             }));
             if (selected.filter(option => option.type === 'size').length > 1) {
-                if (message) message.textContent = 'برای هر محصول فقط یک سایز انتخاب کن.';
+                card.querySelector('[data-item-status]').textContent = 'برای هر محصول فقط یک سایز انتخاب کن.';
                 return;
             }
             const quantityInput = card.querySelector('[data-online-quantity]');
@@ -115,9 +123,8 @@ if (orderingRoot) {
                 quantity,
                 options: selected
             });
-            if (message) message.textContent = 'به سبد اضافه شد.';
+            card.querySelector('[data-item-status]').textContent = 'به سبد اضافه شد.';
             renderCart();
-            document.getElementById('online-cart')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return;
         }
 
@@ -156,6 +163,8 @@ if (orderingRoot) {
             };
         }
 
+        draft.save(pendingPayload);
+        setLocked(true);
         submitButton.disabled = true;
         if (message) message.textContent = uncertainRequest ? 'در حال بررسی همان سفارش…' : 'در حال ثبت سفارش…';
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -197,6 +206,7 @@ if (orderingRoot) {
             if (definiteClientError) {
                 pendingKey = null;
                 pendingPayload = null;
+                draft.save(null);
                 setLocked(false);
             } else {
                 /* Network/5xx can happen after commit: keep the same key and exact payload. */
@@ -207,6 +217,7 @@ if (orderingRoot) {
         }
     });
 
+    if (pendingPayload) setLocked(true);
     renderCart();
 }
 

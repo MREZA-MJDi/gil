@@ -18,6 +18,7 @@ function panel() {
   const context = vm.createContext({
     FormData,
     URL,
+    URLSearchParams,
     document: { querySelector: selector => selector.includes('admin-root') ? {content: 'https://gil.test/sub/admin'} : root },
     location,
     history: {replaceState: updateUrl, pushState: updateUrl},
@@ -55,4 +56,26 @@ test('legacy links and section changes preserve the installation path without a 
   assert.equal(run('location.href'), 'https://gil.test/sub/admin');
   run("navigate('menu')");
   assert.equal(run('location.href'), 'https://gil.test/sub/admin?page=menu');
+});
+
+test('POS cart keeps product identity across catalog pages', () => {
+  const run = panel();
+  run("cart[42] = {id:42, name:'چای', price:800, quantity:2}; MENU.splice(0, MENU.length, ['قهوه',900,'c2','',88,true])");
+  assert.equal(run('cartTotal()'), 1600);
+  assert.match(run('V.pos()'), /id="line-42"/);
+  assert.match(run('V.pos()'), /onclick="add\(88,1\)"/);
+});
+
+test('reservation agenda keeps minutes and the configured table name', () => {
+  const run = panel();
+  run("D.resDay='2026-12-06';D.rows=[[9,0,0,0,0,4,'free','r','','حیاط']];D.res=[{starts_at:'2026-12-06T18:30:00+03:30',duration_minutes:90,customer_name:'مهمان',party_size:2,table:{name:'حیاط'}}]");
+  const html = run('V.res()');
+  assert.match(html, /۱۸:۳۰ تا ۲۰:۰۰/);
+  assert.match(html, /حیاط/);
+});
+
+test('stock alert ignores unset thresholds and inactive ingredients', () => {
+  const run = panel();
+  run("D.inv=[['الف','g',0,1,null,1,0,true],['ب','g',1,2,2,2,0,false],['ج','g',1,2,2,3,0,true]]");
+  assert.equal((run('V.inv()').match(/کمبود موجودی/g) || []).length, 1);
 });

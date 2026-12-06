@@ -87,6 +87,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
         Route::post('/orders/{order}/print-log', [PrintController::class, 'log'])->name('orders.print-log');
 
         Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+        Route::get('/inventory-alerts', [RecipesController::class, 'alerts'])->name('inventory.alerts');
         Route::get('/recipes', [RecipesController::class, 'index'])->name('recipes.index');
         Route::post('/ingredients', [RecipesController::class, 'storeIngredient'])->name('ingredients.store');
         Route::patch('/ingredients/{ingredient}', [RecipesController::class, 'updateIngredient'])->name('ingredients.update');
