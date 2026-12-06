@@ -1,4 +1,5 @@
 import '../../css/management/operations.css';
+import '../../css/gilas/design-system.css';
 import { sections } from './navigation.js';
 import { getSettings } from './settings.js';
 import { element as el, skeleton } from './components.js';
@@ -48,7 +49,7 @@ export async function mountManagement(host) {
         url.searchParams.set('page', legacy[id] || id);
         if (legacy[id]) { location.assign(url); return; }
         if (url.href !== location.href) history.pushState(null, '', url);
-        active = id; dispose(); controller.abort(); controller = new AbortController(); renderNav();
+        active = id; dispose(); main.classList.remove('gilas-inventory','gilas-recipes'); controller.abort(); controller = new AbortController(); renderNav();
         if (id === 'overview') {
             main.replaceChildren(skeleton(6));
             const signal = controller.signal;

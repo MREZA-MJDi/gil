@@ -30,6 +30,7 @@ export async function inventoryPage(root, context) {
         button('کپی لیست خرید', copyShoppingList, 'mg-button'),
         button('＋ ماده اولیه جدید', () => ingredientDialog(null, reload), 'mg-button mg-button--primary'));
 
+    root.classList.add('gilas-inventory');
     root.replaceChildren(header, viewTabs, content);
 
     async function reload() { await load(); refreshAlerts(); }
@@ -73,6 +74,7 @@ export async function inventoryPage(root, context) {
             el('td', {}, el('strong', { text: `${number(item.stock_quantity)} ${unitLabel(item)}` }), el('div', { className: 'mg-sub', text: useHint })),
             el('td', { className: 'mg-cell-meter' }, meter(percent, stateTone[state])),
             el('td', { text: threshold ? `${number(threshold)} ${unitLabel(item)}` : 'تنظیم نشده' }),
+            el('td', {}, el('strong',{text:useUnitOf(item)}),el('div',{className:'mg-sub',text:`= ${number(ratioOf(item))} ${unitLabel(item)}`})),
             el('td', { text: `${number(item.cost_per_unit)} ${currency()}` }),
             el('td', {}, item.is_active ? badge(stateLabel[state], stateTone[state]) : badge('غیرفعال')),
             el('td', { className: 'mg-row-actions' },
@@ -87,7 +89,7 @@ export async function inventoryPage(root, context) {
         if (!ingredients.length) { list.replaceChildren(emptyState('هنوز ماده اولیه‌ای ثبت نشده است.', '＋ اولین ماده اولیه', () => ingredientDialog(null, reload))); return; }
         if (!shown.length) { list.replaceChildren(emptyState('ماده‌ای با این شرایط پیدا نشد.')); return; }
         list.replaceChildren(el('div', { className: 'mg-table-wrap' }, el('table', { className: 'mg-table' },
-            el('thead', {}, el('tr', {}, ...['ماده', 'موجودی', 'سطح', 'حد هشدار', 'قیمت هر واحد', 'وضعیت', ''].map(label => el('th', { text: label })))),
+            el('thead', {}, el('tr', {}, ...['ماده', 'موجودی', 'سطح', 'حد هشدار', 'واحد مصرف در رسپی', 'قیمت هر واحد', 'وضعیت', ''].map(label => el('th', { text: label })))),
             el('tbody', {}, ...shown.map(row)))));
     }
 

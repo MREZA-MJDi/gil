@@ -1,0 +1,12 @@
+/* Gilas design tokens: faithful to the supplied inventory dashboard. */
+:root{--mg-bg:#f6f1ea;--mg-panel:#fffdf9;--mg-ink:#2a211b;--mg-muted:#7d6f63;--mg-line:#e4d9ca;--mg-accent:#b4532a;--mg-sidebar:#2a211b;--mg-success:#2f7d55;--mg-danger:#b3362f;--mg-tint:#fbe6da;--mg-rail-text:#e8ddd0;--mg-on-accent:#fff;--gilas-surface-2:#f0e9de;--gilas-warning:#b7791f;--gilas-warning-bg:#fbefd2;--gilas-success-bg:#dff1e6;--gilas-danger-bg:#fadcd9}
+@media(prefers-color-scheme:dark){:root{--mg-bg:#17120f;--mg-panel:#211a15;--mg-ink:#f1e8dd;--mg-muted:#a3917f;--mg-line:#3a2e25;--mg-accent:#e07a4a;--mg-sidebar:#0f0c0a;--mg-success:#5fc08c;--mg-danger:#ef7d75;--mg-tint:#3b2418;--mg-on-accent:#17120f;--gilas-surface-2:#2b221b;--gilas-warning:#e5b04f;--gilas-warning-bg:#38290f;--gilas-success-bg:#17301f;--gilas-danger-bg:#3b1b19}}
+.mg-shell{font:400 14px/1.7 Vazirmatn,Tahoma,sans-serif;grid-template-columns:220px minmax(0,1fr)}
+.mg-rail{padding:18px 12px}.mg-rail-item{border-radius:10px;min-height:44px}.mg-rail-item.is-active{background:rgba(255,255,255,.09);color:var(--mg-rail-text);box-shadow:inset -3px 0 var(--mg-accent)}
+.mg-workspace{padding:22px 26px 60px}.mg-page-header h1{font-size:20px;font-weight:800}.mg-page-header p{font-size:12.5px;color:var(--mg-muted)}
+.mg-panel,.mg-overview-stat{border-radius:16px;background:var(--mg-panel);border-color:var(--mg-line)}.mg-button{border-radius:10px;min-height:44px}.mg-tab{border-radius:99px;min-height:40px}.mg-tab.is-active{background:var(--mg-accent);color:var(--mg-on-accent)}
+.mg-meter{height:7px;background:var(--gilas-surface-2)}.mg-meter-fill--warning{background:var(--gilas-warning)}
+.gilas-inventory .mg-table td,.gilas-inventory .mg-table th{padding:10px}.gilas-inventory .mg-overview-stats{gap:14px}
+.gilas-recipes .mg-recipe-layout{grid-template-columns:230px minmax(0,1fr)}.gilas-recipes .mg-recipe-item{border-radius:12px;padding:10px 12px}.gilas-recipes .mg-recipe-item.is-active{background:var(--mg-tint);border-color:var(--mg-accent)}
+.gilas-recipes .mg-overview-stats--three{background:var(--gilas-surface-2);border-radius:12px;margin:12px 16px;padding:12px;gap:12px}.gilas-recipes .mg-overview-stats--three .mg-overview-stat{background:transparent;border:0;padding:4px}.gilas-recipes .mg-overview-stats--three strong{font-size:17px}
+@media(max-width:820px){.mg-shell{display:block}.mg-workspace{padding:16px 14px 60px}.gilas-recipes .mg-recipe-layout{grid-template-columns:1fr}.gilas-recipes .mg-overview-stats--three{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}

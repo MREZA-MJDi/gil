@@ -41,6 +41,7 @@ export async function recipesPage(root, context) {
     const listBox = el('div', { className: 'mg-recipe-list' });
     const editor = el('div');
     const search = el('input', { attrs: { type: 'search', placeholder: 'جستجوی غذا…', 'aria-label': 'جستجوی غذا' } });
+    root.classList.add('gilas-recipes');
     root.replaceChildren(
         pageHeader('رسپی و مواد اولیه', 'برای هر غذا مشخص کنید چه موادی و به چه مقدار در یک پرس مصرف می‌شود.'),
         el('div', { className: 'mg-recipe-layout' }, panel('غذاها', el('div', { className: 'mg-filter-bar' }, search), listBox), editor));
@@ -119,10 +120,10 @@ export async function recipesPage(root, context) {
             } catch (error) { toast(error.message, 'danger'); } finally { save.disabled = false; }
         }, 'mg-button mg-button--primary');
         editor.replaceChildren(
-            summary,
             panel(`استاندارد ${selected.name}`,
                 el('div', { className: 'mg-recipe-lines' }, ...rows),
                 el('div', { className: 'mg-filter-bar' }, picker, add),
+                summary,
                 el('div', { className: 'mg-actions mg-recipe-actions' }, save,
                     button('چاپ کارت استاندارد', () => printStandard(selected, lines, byId)),
                     button('بازگردانی تغییرات', () => { lines = JSON.parse(saved); drawEditor(); }, 'mg-button mg-button--subtle'))));
@@ -140,6 +141,6 @@ export async function recipesPage(root, context) {
         ingredients = result.ingredients;
         products = result.products;
         byId = new Map(ingredients.map(item => [item.id, item]));
-        drawList(); drawEditor();
+        drawList(); if(products.length) await choose(products[0]); else drawEditor();
     } catch (error) { if (error.name !== 'AbortError') editor.replaceChildren(emptyState(error.message)); }
 }
