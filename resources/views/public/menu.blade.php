@@ -129,7 +129,7 @@
             </div>
             <button type="button" data-online-new-order>ثبت سفارش جدید</button>
         </section>
-        <form id="online-checkout-form" action="{{ route('public.orders.store') }}" method="POST">
+        <form hidden id="online-checkout-form" action="{{ route('public.orders.store') }}" method="POST">
             @csrf
             <div class="checkout-heading">
                 <span>مرحله پایانی</span>
