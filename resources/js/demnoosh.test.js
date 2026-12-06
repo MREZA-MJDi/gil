@@ -12,11 +12,15 @@ const scripts = Array.from(
 const script = new vm.Script(scripts.join('\n'));
 
 function panel() {
-  const root = { innerHTML: '', content: 'تومان' };
+  const root = { innerHTML: '', content: 'تومان', addEventListener() {} };
+  const location = new URL('https://gil.test/sub/admin#dash');
+  const updateUrl = (_state, _title, url) => { location.href = url; };
   const context = vm.createContext({
     FormData,
-    document: { querySelector: () => root },
-    location: { hash: '#dash' },
+    URL,
+    document: { querySelector: selector => selector.includes('admin-root') ? {content: 'https://gil.test/sub/admin'} : root },
+    location,
+    history: {replaceState: updateUrl, pushState: updateUrl},
     addEventListener() {},
     fetch: () => new Promise(() => {}),
   });
@@ -44,4 +48,11 @@ test('empty kitchen and POS render from server state without demonstration order
   assert.match(run('V.kds()'), /آشپزخانه/);
   assert.match(run("ptab='q';V.pos()"), /منتظر تأیید/);
   assert.doesNotMatch(run('V.pos()'), /لاته/);
+});
+
+test('legacy links and section changes preserve the installation path without a hash', () => {
+  const run = panel();
+  assert.equal(run('location.href'), 'https://gil.test/sub/admin');
+  run("navigate('menu')");
+  assert.equal(run('location.href'), 'https://gil.test/sub/admin?page=menu');
 });
