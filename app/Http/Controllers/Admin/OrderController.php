@@ -17,7 +17,10 @@ class OrderController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Order::query()->with(['table:id,name', 'items:id,order_id,name,quantity,line_total'])
+        $query = Order::query()->with('table:id,name')
+            ->when($request->boolean('summary'), fn ($q) => $q->select([
+                'id', 'number', 'restaurant_table_id', 'channel', 'source', 'status', 'total', 'created_at',
+            ]), fn ($q) => $q->with('items:id,order_id,name,quantity,line_total'))
             ->when($request->filled('status'), function ($q) use ($request) {
                 $status = $request->string('status')->toString();
                 if (! in_array($status, array_column(OrderStatus::cases(), 'value'), true)) {
@@ -35,7 +38,10 @@ class OrderController extends Controller
                     ->orWhereHas('table', fn ($table) => $table->where('name', 'like', '%'.$needle.'%')));
             });
 
-        if ($request->string('sort')->toString() === 'total') {
+        if ($request->input('sort') === 'priority') {
+            $query->orderByRaw("CASE status WHEN 'new' THEN 0 WHEN 'confirmed' THEN 1 WHEN 'preparing' THEN 2 WHEN 'ready' THEN 3 WHEN 'delivered' THEN 4 ELSE 5 END")
+                ->orderByDesc('created_at')->orderByDesc('id');
+        } elseif ($request->string('sort')->toString() === 'total') {
             $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
             $query->orderBy('total', $direction)->orderByDesc('id');
         } else {

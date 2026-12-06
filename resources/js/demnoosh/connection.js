@@ -93,6 +93,18 @@ function today() {
   );
 }
 async function load(v) {
+  if (v === 'orders' || v === 'alerts') {
+    const filters = new URL(location.href).searchParams;
+    const params = new URLSearchParams({page: filters.get('p') || '1', per_page: '20'});
+    if (v === 'orders') {
+      params.set('summary', '1');
+      for (const key of ['status', 'sort']) {
+        if (filters.get(key)) params.set(key, filters.get(key));
+      }
+    }
+    const result = await API.get((v === 'orders' ? '/orders?' : '/inventory-alerts?') + params);
+    return () => { D[v] = result; };
+  }
   if (v === 'settings') {
     const [settings, media] = await Promise.all([API.get('/settings'), API.get('/media')]);
     return () => { D.settings = settings.data; D.media = media.data; };
