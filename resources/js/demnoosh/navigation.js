@@ -19,6 +19,7 @@ function panelUrl(id) {
   return url.href;
 }
 function navigate(id) {
+  if (!['pos','floor','kds','menu','settings','qr'].includes(id)) { location.assign(panelUrl(id === 'alerts' ? 'inventory' : id)); return; }
   history.pushState(null, '', panelUrl(id));
   return R();
 }

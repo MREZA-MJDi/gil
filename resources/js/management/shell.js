@@ -1,16 +1,16 @@
 import '../../css/management/operations.css';
+import { sections } from './navigation.js';
 import { getSettings } from './settings.js';
 import { element as el, skeleton } from './components.js';
 import { mountOperations } from './operations.js';
 import { watchStockAlerts, describeAlert } from './stock-alerts.js';
 
-const pages = [
-    ['overview', '📊', 'داشبورد'], ['pos', '🧾', 'صندوق'], ['tables', '🪑', 'میزها'], ['orders', '👨‍🍳', 'سفارش‌ها'],
-    ['reservations', '📅', 'رزرو'], ['inventory', '📦', 'انبار'], ['recipes', '📖', 'رسپی'],
-];
-
+const pages = sections.flatMap(group => group.items).map(([id, label, icon]) => [id, icon, label]);
+const operational = new Set(['overview', 'orders', 'reservations', 'inventory', 'recipes']);
+const legacy = { pos: 'pos', tables: 'floor', menu: 'menu', kitchen: 'kds', settings: 'settings', media: 'settings', qr: 'qr' };
 export async function mountManagement(host) {
-    let active = 'overview';
+    let active = new URL(location.href).searchParams.get('page') || 'overview';
+    active = ({dash:'overview', inv:'inventory', res:'reservations'})[active] || active;
     let dispose = () => {};
     let controller = new AbortController();
     let stockTotal = 0;
@@ -18,7 +18,7 @@ export async function mountManagement(host) {
     const nav = el('nav', { className: 'mg-rail', attrs: { 'aria-label': 'بخش‌های پنل' } });
     const banner = el('aside', { className: 'mg-stock-alert', attrs: { role: 'status', 'aria-live': 'polite', hidden: '' } });
     const main = el('main', { className: 'mg-workspace' });
-    const brand = el('b', { text: 'پنل' });
+    const brand = el('b', { text: 'گیلاس' });
     app.append(nav, el('div', { className: 'mg-stage' }, banner, main));
     host.replaceChildren(app);
     getSettings().then(settings => { if (settings?.name) brand.textContent = settings.name; }).catch(() => {});
@@ -30,7 +30,7 @@ export async function mountManagement(host) {
                 id === 'inventory' && stockTotal ? el('em', { className: 'mg-rail-badge', text: String(stockTotal) }) : null);
             item.onclick = () => navigate(id);
             return item;
-        }));
+        }), Object.assign(document.createElement("button"), {className:"mg-rail-item", textContent:"خروج", onclick: () => document.querySelector("#logout").requestSubmit()}));
     }
 
     const stock = watchStockAlerts(({ items, total }) => {
@@ -44,6 +44,10 @@ export async function mountManagement(host) {
 
     function navigate(id) {
         if (!pages.some(([key]) => key === id)) return;
+        const url = new URL(location.href);
+        url.searchParams.set('page', legacy[id] || id);
+        if (legacy[id]) { location.assign(url); return; }
+        if (url.href !== location.href) history.pushState(null, '', url);
         active = id; dispose(); controller.abort(); controller = new AbortController(); renderNav();
         if (id === 'overview') {
             main.replaceChildren(skeleton(6));
@@ -52,6 +56,8 @@ export async function mountManagement(host) {
             dispose = () => {};
         } else dispose = mountOperations(main, id, navigate, { refreshAlerts: stock.refresh });
     }
-    navigate(active);
-    return () => { dispose(); stock.stop(); controller.abort(); host.replaceChildren(); };
+    const onHistory = () => location.reload();
+    window.addEventListener('popstate', onHistory);
+    navigate(operational.has(active) || pages.some(([id]) => id === active) ? active : 'overview');
+    return () => { window.removeEventListener('popstate', onHistory); dispose(); stock.stop(); controller.abort(); host.replaceChildren(); };
 }

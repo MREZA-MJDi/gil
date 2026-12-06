@@ -119,7 +119,7 @@ class RestaurantOperationsTest extends TestCase
     public function test_dashboard_settings_has_a_live_brand_logo_uploader_with_public_sized_preview(): void
     {
         $this->withoutVite();
-        $this->actingAs($this->admin)->get('/admin')->assertOk()
+        $this->actingAs($this->admin)->get('/admin?page=settings')->assertOk()
             ->assertSee('لوگوی اصلی سایت')->assertSee('brand_logo')->assertSee('brand-preview');
         $styles = file_get_contents(resource_path('css/demnoosh/panel.css'));
         $compactStyles = preg_replace('/\\s+/', '', $styles);
@@ -227,8 +227,12 @@ class RestaurantOperationsTest extends TestCase
     {
         $this->withoutVite();
         $this->actingAs($this->admin)->get('/admin')->assertOk()
-            ->assertSee('رزرو امروز')->assertSee('محصولات نزدیک به اتمام')
-            ->assertSee('پرفروش‌های هفته')->assertSee('تازه‌ترین سفارش‌ها');
+            ->assertSee('id="management"', false);
+        $response = $this->getJson('/admin/api/dashboard')->assertOk();
+        $response->assertJsonStructure(['data' => [
+            'pending_reservations_count', 'low_stock_count', 'recent_orders',
+            'low_stock_ingredients', 'activity' => ['hours', 'comparison'],
+        ]]);
     }
 
     public function test_panel_checkout_rolls_back_then_replays_split_payment_once(): void

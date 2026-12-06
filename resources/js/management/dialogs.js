@@ -1,6 +1,7 @@
+import { getSettings } from './settings.js';
 import QRCode from 'qrcode';
 import { request, data, list, newRequestKey } from './client.js';
-import { buildPrintHtml } from '../dashboard/receipt.js';
+import { buildPrintHtml } from './receipt.js';
 import { element as el, button, number, date } from './components.js';
 
 export const field=(label, input)=>el('label',{className:'mg-field'},el('span',{text:label}),input);
@@ -52,7 +53,7 @@ export function shiftDialog(shift, refresh) {
 export async function orderDialog(id, refresh, currency) {
     const d=dialog('جزئیات سفارش');
     try {
-        const [response,settingResult]=await Promise.all([request(`/orders/${id}`),request('/settings')]);const order=data(response),settings=data(settingResult);
+        const [response,settings]=await Promise.all([request(`/orders/${id}`),getSettings()]);const order=data(response);
         d.body.append(el('h3',{text:order.number}),el('p',{text:`${order.table?.name || 'سفارش'} · ${date(order.created_at)}`}));
         for(const item of order.items||[]) d.body.append(el('div',{className:'mg-dialog-row'},el('span',{text:`${number(item.quantity)} × ${item.name}`}),el('strong',{text:`${number(item.line_total)} ${currency()}`})));
         const paid=(order.payments||[]).filter(p=>p.status==='succeeded').reduce((n,p)=>n+Number(p.amount||0),0), refunds=(order.refunds||[]).reduce((n,r)=>n+Number(r.amount||0),0), remaining=Math.max(0,Number(order.total)-paid+refunds);

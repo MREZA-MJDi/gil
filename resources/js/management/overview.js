@@ -62,7 +62,7 @@ export async function overview(root, navigate, signal) {
                 panel('پرفروش‌های هفته', popular),
                 panel('تازه‌ترین سفارش‌ها', recent)));
     };
-    const pages = new Set(['orders', 'pos', 'reservations', 'inventory', 'tables', 'recipes']);
+    const pages = new Set(['orders', 'pos', 'reservations', 'inventory', 'tables', 'recipes', 'feedback', 'menu']);
     await render(false);
     const timer = setInterval(() => { if (!document.hidden) render(true).catch(() => {}); }, REFRESH_MS);
     signal.addEventListener('abort', () => clearInterval(timer), { once: true });

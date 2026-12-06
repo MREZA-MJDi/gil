@@ -2,7 +2,7 @@
 export const sections = [
     { title: 'عملیات', items: [
         ['overview', 'نمای کلی', '◫'], ['pos', 'صندوق و شیفت', '▣'], ['orders', 'سفارش‌ها', '▤'],
-        ['tables', 'میزها و QR', '▦'], ['reservations', 'رزروها', '◷'],
+        ['tables', 'میزها و QR', '▦'], ['reservations', 'رزروها', '◷'], ['kitchen','آشپزخانه','♨'], ['qr','منوی QR','▦'],
     ] },
     { title: 'منو و انبار', items: [
         ['menu', 'منو و محصولات', '♨'], ['inventory', 'موجودی و انبار', '▧'], ['recipes', 'رسپی و مواد اولیه', '≡'],
