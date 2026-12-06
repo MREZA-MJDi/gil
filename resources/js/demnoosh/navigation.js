@@ -7,6 +7,7 @@ const NAV = [
   ['inv', '📦', 'انبار'],
   ['menu', '🍽', 'منو'],
   ['qr', '📱', 'منوی QR'],
+  ['settings', '⚙️', 'تنظیمات سایت'],
 ];
 
 const adminRoot = $('meta[name="admin-root"]').content.replace(/\/$/, '');

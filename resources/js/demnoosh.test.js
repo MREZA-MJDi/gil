@@ -27,9 +27,9 @@ function panel() {
   script.runInContext(context);
   return (code) => vm.runInContext(code, context);
 }
-test('all eight navigation targets have a renderer', () => {
+test('all nine navigation targets have a renderer', () => {
   assert.equal(
-    panel()('NAV.length===8 && NAV.every(([id])=>typeof V[id]==="function")'),
+    panel()('NAV.length===9 && NAV.every(([id])=>typeof V[id]==="function")'),
     true,
   );
 });

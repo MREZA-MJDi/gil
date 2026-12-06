@@ -90,6 +90,10 @@ function today() {
   );
 }
 async function load(v) {
+  if (v === 'settings') {
+    const [settings, media] = await Promise.all([API.get('/settings'), API.get('/media')]);
+    return () => { D.settings = settings.data; D.media = media.data; };
+  }
   if (v === 'dash') {
     const j = await API.get('/dashboard');
     return () => (D.dash = j.data);
