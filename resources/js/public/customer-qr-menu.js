@@ -225,7 +225,9 @@ if (qrRoot) {
                 if (submit) submit.textContent = 'ارسال دوباره با همان اطلاعات';
             }
             if (status) status.textContent = error?.message || 'ارتباط با سرور برقرار نشد.';
-            if (submit) submit.disabled = cart.size === 0;
+        } finally {
+            submitting = false;
+            if (submit) { submit.disabled = cart.size === 0; if (!qrUncertainRequest) submit.textContent = 'ثبت سفارش برای این میز'; }
         }
     });
 
