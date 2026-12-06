@@ -157,7 +157,7 @@ class PublicSiteRenderingTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('site-media/hero.webp')
+            ->assertSee('/storage/site-media/hero.webp')
             ->assertSee('site-media/logo.png')
             ->assertSee('site-media/home-reservation.webp')
             ->assertSee('site-media/gallery-one.webp')
@@ -173,6 +173,9 @@ class PublicSiteRenderingTest extends TestCase
         $this->actingAs($customer)->get(route('public.reservations.create'))
             ->assertOk()
             ->assertSee('site-media/reservation-cover.webp');
+
+        $this->get('/storage/site-media/hero.webp')->assertOk();
+        $this->get('/storage/site-media/missing.webp')->assertNotFound();
     }
 
     public function test_dashboard_logo_asset_uses_a_compact_round_brand_mark(): void

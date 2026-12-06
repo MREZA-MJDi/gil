@@ -52,11 +52,11 @@ export async function mountManagement(host) {
         if (id === 'overview') {
             main.replaceChildren(skeleton(6));
             const signal = controller.signal;
-            import('./overview.js').then(m => m.overview(main, navigate, signal)).catch(e => { if (e.name !== 'AbortError') main.textContent = e.message; });
+            import('./overview.js').then(m => m.overview(main, navigate, signal)).catch(e => { if (!signal.aborted && e.name !== 'AbortError') main.textContent = e.message; });
             dispose = () => {};
         } else dispose = mountOperations(main, id, navigate, { refreshAlerts: stock.refresh });
     }
-    const onHistory = () => { const id = new URL(location.href).searchParams.get('page') || 'overview'; navigate(id); };
+    const onHistory = () => { const id = new URL(location.href).searchParams.get('page') || 'overview'; if (operational.has(id)) navigate(id); else location.reload(); };
     window.addEventListener('popstate', onHistory);
     navigate(operational.has(active) || pages.some(([id]) => id === active) ? active : 'overview');
     return () => { window.removeEventListener('popstate', onHistory); dispose(); stock.stop(); controller.abort(); host.replaceChildren(); };

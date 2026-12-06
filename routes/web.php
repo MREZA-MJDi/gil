@@ -28,6 +28,9 @@ use App\Http\Controllers\Customer\AccountController as CustomerAccountController
 use App\Http\Controllers\Customer\FeedbackController as CustomerFeedbackController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/storage/site-media/{path}', [PublicHomeController::class, 'mediaFile'])
+    ->where('path', '(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.(?:jpe?g|png|webp)');
+
 Route::get('/', [PublicHomeController::class, 'home'])->name('home');
 Route::get('/reserve', [PublicReservationController::class, 'create'])->name('public.reservations.create');
 Route::post('/reserve/draft', [PublicReservationController::class, 'draft'])->middleware(['guest', 'throttle:5,1'])->name('public.reservations.draft');

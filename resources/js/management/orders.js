@@ -21,7 +21,7 @@ export async function ordersPage(root, context) {
         result.replaceChildren(el('p',{className:'mg-empty',text:'در حال دریافت سفارش‌ها…'}));
         const params = new URLSearchParams({page:String(page), per_page:'25'}); if(query) params.set('q',query); if(active==='open') params.set('active','1'); else if(active==='unsettled') params.set('unsettled','1'); else if(active!=='all') params.set('status',active);
         try {
-            const response = await request('/orders?'+params, {signal}); if(signal.aborted) return;
+            const response = await request('/orders?'+params, {signal}); if(signal.aborted || current !== revision) return;
             const items = list(response); if(!items.length) { result.replaceChildren(empty('سفارشی پیدا نشد.')); return; }
             const cards = el('div',{className:'mg-order-list'});
             for(const order of items) {
