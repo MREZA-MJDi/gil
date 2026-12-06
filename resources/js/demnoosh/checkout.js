@@ -1,7 +1,32 @@
-function add(i, delta) {
-  cart[i] = Math.min(100, (cart[i] || 0) + delta);
-  if (cart[i] <= 0) delete cart[i];
-  R();
+function cartTotal() {
+  return Object.values(cart).reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+function cartLine(item) {
+  return `<div class="row" id="line-${item.id}"><span>${esc(item.name)}<br><small data-line-total>${T(item.price * item.quantity)}</small></span><div class="st"><button aria-label="افزایش تعداد" onclick="add(${item.id},1)">+</button><b data-line-quantity>${f(item.quantity)}</b><button aria-label="کاهش تعداد" onclick="add(${item.id},-1)">−</button></div></div>`;
+}
+function add(id, delta) {
+  if (paying) return;
+  if (!cart[id]) {
+    const product = MENU.find(row => row[4] === id);
+    if (!product || delta < 1) return;
+    cart[id] = {id, name: product[0], price: product[1], quantity: 0};
+  }
+  const item = cart[id];
+  item.quantity = Math.max(0, Math.min(100, item.quantity + delta));
+  const row = $('#line-' + id);
+  if (!item.quantity) {
+    delete cart[id];
+    row?.remove();
+  } else if (row) {
+    row.querySelector('[data-line-quantity]').textContent = f(item.quantity);
+    row.querySelector('[data-line-total]').innerHTML = T(item.price * item.quantity);
+  } else {
+    $('#cart-lines').insertAdjacentHTML('beforeend', cartLine(item));
+  }
+  const badge = $('#qty-' + id);
+  if (badge) badge.textContent = item.quantity ? f(item.quantity) + '×' : '';
+  $('#cart-empty').hidden = Object.keys(cart).length > 0;
+  $('#cart-total').innerHTML = $('#cart-payable').innerHTML = T(cartTotal());
 }
 let checkoutAttempt = null,
   paying = false;
@@ -14,8 +39,8 @@ async function receipt(sum, discount) {
     restaurant_table_id: tbl || null,
     discount,
     tender: pay,
-    items: Object.entries(cart).map(([i, quantity]) => ({
-      product_id: MENU[i][4],
+    items: Object.values(cart).map(({id, quantity}) => ({
+      product_id: id,
       quantity,
     })),
   };
