@@ -54,6 +54,7 @@ if (orderingRoot) {
     }
 
     function renderCart() {
+        if (form) form.hidden = cart.size === 0;
         if (itemsEl) {
             itemsEl.innerHTML = [...cart.values()].map(item => {
                 const optionText = item.options.map(option => option.name).filter(Boolean).join('، ');
