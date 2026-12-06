@@ -15,6 +15,13 @@ use Illuminate\Validation\ValidationException;
 
 class RecipesController extends Controller
 {
+    public function alerts(): JsonResponse
+    {
+        return response()->json(['data' => Ingredient::query()
+            ->where('is_active', true)->lowStock()->orderBy('name')
+            ->get(['id', 'name', 'stock_quantity', 'low_stock_threshold', 'unit'])]);
+    }
+
     public function index(): JsonResponse
     {
         $ingredients = Ingredient::query()->withCount(['products', 'movements'])->orderBy('name')->limit(500)->get([
