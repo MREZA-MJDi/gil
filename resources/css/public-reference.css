@@ -1359,3 +1359,49 @@ body:is(.page-home,.page-reserve,.page-menu,.account-auth-page,.account-page){ba
 .page-menu .kg-qr-add,.page-menu #kg-qr-submit,.page-menu .qr-cart-shortcut:not([hidden]){background:var(--kg-accent);color:#fff}
 .page-menu .qr-category-nav a{background:var(--kg-cream);border-color:var(--kg-border)}
 body :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--kg-accent);outline-offset:3px}
+
+/* Public takeaway menu only: normal flow, consistent spacing and image frames. */
+.page-menu:not(.page-qr):not(.account-page) [data-menu-showcase]{display:flex;flex-direction:column;max-width:1180px;width:100%;padding:12px clamp(16px,3vw,32px) 32px;gap:16px;min-height:100vh}
+[data-menu-showcase] .menu-top{position:relative;display:flex;align-items:center;height:64px;gap:16px;border-bottom:1px solid var(--kg-border)}
+[data-menu-showcase] .menu-top .brand{margin:0;font-size:clamp(18px,2.4vw,25px);gap:8px;max-width:none}
+[data-menu-showcase] .menu-top .burger2{display:none}
+[data-menu-showcase] .menu-nav{gap:24px;margin-inline-start:auto;margin-inline-end:0}
+[data-menu-showcase] .kg-menu-cover{height:clamp(100px,13vw,150px);border-radius:18px}
+[data-menu-showcase] .kg-menu-cover img{width:100%;height:100%;object-fit:cover;transform:none}
+[data-menu-showcase] .menu-intro{padding:0;text-align:right}
+[data-menu-showcase] .menu-intro h1{font-size:clamp(22px,3vw,32px);margin:4px 0}
+[data-menu-showcase] .menu-intro p{margin:0;font-size:13px}
+.page-menu:not(.page-qr):not(.account-page) [data-menu-showcase] .stage{padding:clamp(12px,2.4vw,24px);min-height:0;border-radius:20px}
+[data-menu-showcase] .cats{position:static;transform:none;display:flex;flex-direction:row;gap:8px;overflow-x:auto;padding:2px 2px 12px;border-bottom:1px solid var(--kg-border);margin-bottom:16px}
+[data-menu-showcase] .cats button{writing-mode:horizontal-tb;transform:none;white-space:nowrap;opacity:1;border:1px solid var(--kg-border);border-radius:999px;background:var(--kg-paper);padding:9px 16px;font-size:13px;min-height:42px}
+[data-menu-showcase] .cats button:is(.act,.is-active){background:var(--kg-accent);color:white;border-color:var(--kg-accent)}
+[data-menu-showcase] .menu-panels{margin:0}
+.page-menu [data-menu-showcase] .stage-feature{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:clamp(16px,3vw,36px);min-height:0;padding:0;align-items:center}
+.page-menu [data-menu-showcase] .plate{width:100%;max-width:360px;aspect-ratio:4/3;border-radius:18px;transform:none;box-shadow:none;background:var(--kg-cream)}
+[data-menu-showcase] .plate img{width:100%;height:100%;object-fit:cover}
+[data-menu-showcase] .plate [data-menu-image-fallback]{color:var(--kg-muted)}
+[data-menu-showcase] .info h2{font-size:clamp(22px,3vw,34px);line-height:1.5;margin:0 0 8px}
+[data-menu-showcase] .info p{font-size:13px;line-height:1.9;margin:0}
+[data-menu-showcase] .buy{gap:10px;margin-top:16px;justify-content:flex-start}
+.page-menu [data-menu-showcase] .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:20px}
+.page-menu [data-menu-showcase] .card{height:auto;min-height:0;aspect-ratio:4/3;border-radius:14px;padding:12px}
+[data-menu-showcase] .card img{width:100%;height:100%;object-fit:cover}
+[data-menu-showcase] .card .n{font-size:14px}
+[data-menu-showcase] .card .s,[data-menu-showcase] .card .p{font-size:11px}
+[data-menu-showcase] .card .p{top:8px;left:8px}
+[data-menu-showcase] .order-cart{margin:0;padding:clamp(16px,3vw,28px)}
+[data-menu-showcase] .kg-footer{margin-top:0}
+[data-menu-showcase] [hidden]{display:none!important}
+@media(max-width:700px){
+ [data-menu-showcase] .menu-top{height:58px;gap:10px}
+ [data-menu-showcase] .menu-top .burger2{display:flex;position:static;flex-shrink:0}
+ [data-menu-showcase] .menu-top .brand{font-size:19px;min-width:0}
+ [data-menu-showcase] .menu-top .brand img{width:32px!important;height:32px!important}
+ [data-menu-showcase] .menu-nav:not(.is-open){display:none}
+ [data-menu-showcase] .menu-nav.is-open{top:58px}
+ .page-menu [data-menu-showcase] .stage-feature{grid-template-columns:1fr;gap:12px}
+ .page-menu [data-menu-showcase] .plate{max-width:100%;aspect-ratio:16/10}
+ [data-menu-showcase] .info{text-align:right}
+ .page-menu [data-menu-showcase] .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:16px}
+ [data-menu-showcase] .card .n{font-size:12px}
+}
