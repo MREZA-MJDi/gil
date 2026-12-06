@@ -1310,3 +1310,52 @@ body:is(.page-home,.page-menu,.page-reserve) button{cursor:pointer}
  .page-qr .qr-cart-shortcut:not([hidden]){display:block;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));inset-inline:16px;z-index:30;background:#781f36;color:white;border-radius:14px;padding:14px;text-align:center;font-weight:800;box-shadow:0 6px 24px #0003}
  .page-qr .kg-qr-footer{padding-bottom:85px}
 }
+
+
+/* Khaneh Gilasi — warm cream public design tokens. Photo overlays remain
+   dark enough for readable text, independently of the page surface. */
+:root{--kg-paper:#fffcf7;--kg-cream:#f5ebdd;--kg-border:#e7d8ca;--kg-text:#382923;--kg-muted:#766258;--kg-accent:#a83250}
+body:is(.page-home,.page-reserve,.page-menu,.account-auth-page,.account-page){background:var(--kg-paper);color:var(--kg-text);--cherry:var(--kg-accent);--muted:var(--kg-muted);--line:var(--kg-border);color-scheme:light}
+.page-home .frame,.page-reserve .frame{background:#fff;box-shadow:0 12px 40px #63432a12,inset 0 0 0 1px var(--kg-border)}
+.page-home .slot,.page-reserve .slot{background:var(--kg-cream)}
+.page-home .hero::after{background:linear-gradient(to top,#24150fc9,transparent 70%)}
+.page-home .home-hero-signature{color:#fffaf3}
+.page-home .nav{background:#fffcf7f5;color:var(--kg-text);border-color:var(--kg-border)}
+.page-home .nav .brand{-webkit-text-stroke:0}
+.page-home .nav .burger i{background:var(--kg-text)}
+.page-home .nav .ref-nav-links a[aria-current="page"]{color:var(--kg-accent)}
+.page-home .home-hero-actions a{background:#fffaf3;color:var(--kg-text);border-color:var(--kg-border)}
+.page-home .home-hero-actions a:first-child{background:var(--kg-accent);color:#fff;border-color:var(--kg-accent)}
+.page-home .tag{background:var(--kg-paper);color:var(--kg-text)}
+.page-home .tag i{background:var(--kg-cream);color:var(--kg-accent)}
+.wrap>.logo{background:#fff;color:var(--kg-accent);border-color:var(--kg-border);box-shadow:0 5px 20px #63432a12;-webkit-text-stroke:0}
+.page-home .best-food,.page-home .home-showcase,.page-home .home-about,.page-home .home-photo-gallery{background:var(--kg-cream);color:var(--kg-text);border:1px solid var(--kg-border);--orange:var(--kg-accent);box-shadow:none}
+.page-home .best-food__eyebrow,.page-home .home-section-label,.page-home .home-showcase>header>span,.page-home .home-photo-gallery>header>span{color:var(--kg-accent)}
+.page-home :is(.best-food__desc,.best-food__selected p,.best-food__empty,.home-about p,.home-category-counts small){color:var(--kg-muted)}
+.page-home .fc__img{background:#fff;border-color:var(--kg-border)}
+.page-home .fc__slide[data-distance="0"] .fc__img{border-color:var(--kg-accent);box-shadow:0 14px 32px #63432a20}
+.page-home .fc__caption{background:#fffcf7f5;color:var(--kg-text)}
+.page-home .fc__arrow,.page-home .home-category-counts a{background:#fff;color:var(--kg-text);border-color:var(--kg-border)}
+.page-home .fc__dot{background:#d9b8b8}
+.page-home .fc__dot.is-active{background:var(--kg-accent)}
+.page-home .best-food .home-category-counts b{color:var(--kg-text)}
+.page-home :is(.best-food__selected a,.home-about a){background:var(--kg-accent);color:#fff;border-color:var(--kg-accent)}
+.page-home .home-reservation-banner{background:var(--kg-cream);color:#fffaf3}
+.page-home .home-reservation-banner a{background:var(--kg-paper);color:var(--kg-accent)}
+.page-home .home-photo-gallery figcaption{background:#fffcf7ed;color:var(--kg-text)}
+.kg-footer{background:var(--kg-cream);color:var(--kg-text);border:1px solid var(--kg-border)}
+.kg-footer p,.kg-footer-bottom{color:var(--kg-muted)}
+.kg-footer-bottom{border-color:var(--kg-border)}
+.page-reserve .form,.account-auth-page .form,.page-reserve:not(.page-reservation-received) .form{background:#fff;color:var(--kg-text);border:1px solid var(--kg-border);box-shadow:0 12px 40px #63432a12}
+.page-reserve .form :is(h1,h2),.account-auth-page .form :is(h1,h2){color:var(--kg-text);-webkit-text-stroke:0}
+.page-reserve .form :is(label,.sub),.account-auth-page .form :is(label,.sub){color:var(--kg-muted)}
+.page-reserve .form :is(input,select,textarea,.date-trigger,.chip),.account-auth-page .form :is(input,select,textarea){background:var(--kg-paper);color:var(--kg-text);border-color:var(--kg-border);color-scheme:light}
+.page-reserve .form :is(.submit,.chip.act),.account-auth-page .form .submit{background:var(--kg-accent);color:#fff;border-color:var(--kg-accent)}
+.page-reserve :is(.reserve-message,.reservation-back,.account-eyebrow,.account-switch a,.account-back,.reservation-account-strip a){color:var(--kg-accent)}
+.page-reserve :is(.reservation-login-note,.reservation-account-strip,.reserve-success,.form-errors){background:#fff3ef;color:var(--kg-text);border-color:var(--kg-border)}
+.page-reserve :is(.received-link,.reserve-success a,.reserve-success button){color:var(--kg-accent)}
+.page-menu .qr-category-nav{background:var(--kg-paper)}
+.page-menu .kg-qr-cart,.page-menu .kg-qr-product{background:#fff;border-color:var(--kg-border)}
+.page-menu .kg-qr-add,.page-menu #kg-qr-submit,.page-menu .qr-cart-shortcut:not([hidden]){background:var(--kg-accent);color:#fff}
+.page-menu .qr-category-nav a{background:var(--kg-cream);border-color:var(--kg-border)}
+body :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--kg-accent);outline-offset:3px}
