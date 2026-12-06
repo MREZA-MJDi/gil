@@ -1,18 +1,18 @@
 V.res = function () {
-  const R = D.res;
-  return `<h1>رزرو میز</h1><div class="sub">شبکه زمانی امروز؛ ساعت ۱۰ تا ۲۴</div><div class="g c2"><div class="cd" style="overflow:auto"><div class="tl"><div class="h"></div>${Array.from({ length: 14 }, (_, i) => `<div class="h">${f(i + 10)}</div>`).join('')}${(
-    D.rows || []
-  )
-    .map(
-      (t, i) =>
-        `<div style="grid-column:1;grid-row:${i + 2}"><b>میز ${f(t)}</b></div>` +
-        R.filter((x) => x[0] == t)
-          .map(
-            (r) =>
-              `<div style="grid-column:${r[1] - 8}/span ${r[2]};grid-row:${i + 2};padding:0"><div class="rv" style="width:100%">${esc(r[3])}</div></div>`,
-          )
-          .join(''),
-    )
-    .join('')}</div></div>
-<div class="cd"><h3>رزرو جدید</h3><div class="seg" style="grid-template-columns:1fr 1fr"><input id="rn" class="chip" placeholder="نام مشتری"><input id="rp" class="chip" placeholder="شماره تماس (۰۹…)"><select id="rt" class="chip" style="grid-column:1/3">${(D.rows || []).map((t) => `<option value="${t}">میز ${f(t)}</option>`).join('')}</select></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['۱۸:۰۰', '۱۹:۰۰', '۲۰:۰۰', '۲۱:۰۰'].map((x, i) => `<button class="chip rc2 ${i + 18 == rh ? 'on' : ''}" onclick="rh=${i + 18};document.querySelectorAll('.rc2').forEach((b,j)=>b.classList.toggle('on',j==${i}))">${x}</button>`).join('')}</div><div class="st" style="margin-bottom:12px">تعداد نفرات <button onclick="rg2(1)">+</button><b id="gn">${f(rgn)}</b><button onclick="rg2(-1)">−</button></div><button class="btn" style="width:100%" onclick="book()">ثبت رزرو</button></div></div>`;
+  const format = new Intl.DateTimeFormat('fa-IR', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Tehran'});
+  const rows = D.res.map(r => {
+    const start = new Date(r.starts_at);
+    const end = new Date(start.getTime() + r.duration_minutes * 60000);
+    return `<div class="row"><span><b>${esc(r.table?.name || 'بدون میز')}</b> · ${esc(r.customer_name)} · ${f(r.party_size)} نفر</span><span>${format.format(start)} تا ${format.format(end)} · ${f(r.duration_minutes)} دقیقه</span></div>`;
+  });
+  return `<h1>رزرو میز</h1><div class="g c2"><section class="cd"><label>روز رزروها <input type="date" value="${D.resDay}" onchange="if(this.value){D.resDay=this.value;R(true)}"></label>${rows.join('') || '<p>رزروی برای این روز ثبت نشده است.</p>'}</section>
+    <form class="cd fm" onsubmit="event.preventDefault();book()"><h3>رزرو جدید</h3>
+    <label>نام مشتری<input id="rn" class="in" required></label>
+    <label>شماره تماس<input id="rp" class="in" type="tel" required></label>
+    <label>میز<select id="rt" class="in" required>${D.rows.map(t => `<option value="${t[0]}">${esc(t[9])}</option>`).join('')}</select></label>
+    <label>تاریخ<input id="rd" type="date" class="in" min="${today()}" value="${D.resDay}" required></label>
+    <label>ساعت شروع<input id="rh" type="time" class="in" required></label>
+    <label>مدت (دقیقه)<input id="duration" type="number" class="in" min="30" max="360" value="90" required></label>
+    <label>تعداد نفرات<input id="guests" type="number" class="in" min="1" max="50" value="2" required></label>
+    <button class="btn">ثبت رزرو</button></form></div>`;
 };
