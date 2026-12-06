@@ -6,7 +6,9 @@ function add(i, delta) {
 let checkoutAttempt = null,
   paying = false;
 async function receipt(sum, discount) {
-  if (!sum || paying) return;
+  if (paying) return;
+  if (!Object.keys(cart).length) return toast('ابتدا غذا انتخاب کنید');
+  if (pay !== 'card' && D.shift?.status !== 'open') return toast('ابتدا شیفت صندوق را باز کنید');
   const payload = {
     channel: tbl ? 'dine_in' : 'takeaway',
     restaurant_table_id: tbl || null,
@@ -28,15 +30,29 @@ async function receipt(sum, discount) {
     });
     checkoutAttempt = null;
     cart = {};
-    await R();
+    await R(true);
     $('#mb').innerHTML =
-      `<div class="rc"><h3>رسید ${esc(o.number)}</h3>${o.items.map((i) => `<div><span>${esc(i.name)} × ${f(i.quantity)}</span><b>${T(i.line_total)}</b></div>`).join('')}<hr><div>پرداخت <b>${T(o.total)}</b></div><button class="btn" onclick="window.print()">چاپ</button> <button class="chip" onclick="cl()">بستن</button></div>`;
+      `<div class="rc"><h3>رسید ${esc(o.number)}</h3>${o.items.map((i) => `<div><span>${esc(i.name)} × ${f(i.quantity)}</span><b>${T(i.line_total)}</b></div>`).join('')}<hr><div>پرداخت <b>${T(o.total)}</b></div><button class="btn" onclick="printReceipt()">چاپ</button> <button class="chip" onclick="cl()">بستن</button></div>`;
     $('#md').classList.add('on');
   } catch (e) {
     toast(e.message);
   } finally {
     paying = false;
   }
+}
+function printReceipt() {
+  const receipt = $('#mb .rc');
+  if (!receipt) return;
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  document.body.append(frame);
+  const doc = frame.contentDocument;
+  doc.open();
+  doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>@page{margin:3mm}body{font:12px sans-serif;width:72mm;margin:0} .rc div{display:flex;justify-content:space-between;gap:8px;margin:6px 0}button{display:none}</style></head><body>'+receipt.outerHTML+'</body></html>');
+  doc.close();
+  frame.contentWindow.addEventListener('afterprint', () => frame.remove(), {once:true});
+  frame.contentWindow.focus();
+  frame.contentWindow.print();
 }
 function shiftButton() {
   return `<button class="chip" onclick="shiftForm()">${D.shift?.status === 'open' ? 'بستن شیفت' : 'شروع شیفت صندوق'}</button>`;
