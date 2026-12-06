@@ -70,3 +70,13 @@ h1{font-size:22px;margin:0 0 4px;font-weight:800}.sub{color:var(--mut);margin-bo
 #mb .food-image-drop { display: grid; gap: 10px; padding: 18px; border: 1px dashed currentColor; border-radius: 12px; cursor: pointer; }
 
 .stock-alert:not([hidden]) { padding: 10px 18px; background: #fff0d4; color: #693906; max-height: 18vh; overflow: auto; }
+
+.home-upload-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; margin-block:12px 20px; }
+home-image-upload { display:grid; align-content:start; gap:10px; }
+.upload-preview { display:grid; place-items:center; overflow:hidden; aspect-ratio:var(--ratio); border-radius:12px; background:var(--bg); }
+.upload-preview img { width:100%; height:100%; object-fit:cover; }
+.upload-drop { position:relative; cursor:pointer; padding:14px; text-align:center; border:1px dashed var(--mut); border-radius:10px; }
+.upload-drop input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.upload-drop:focus-within,.upload-drop.over { outline:2px solid var(--ac); }
+.upload-actions:not([hidden]) { display:flex; gap:8px; }
+home-image-upload [hidden] { display:none; }
