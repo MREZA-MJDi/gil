@@ -40,16 +40,16 @@ const homeMediaSlots = [
   ['brand_logo','لوگوی برند',0,0],
 ];
 V.settings = function () {
-  return `<h1>تنظیمات سایت</h1><div class="cd"><h3>هویت برند</h3><form onsubmit="saveBrand(event)"><label for="brand-name">نام برند</label><input class="in" id="brand-name" required maxlength="150" value="${esc(D.settings.name)}"><button class="btn" type="submit">ذخیره نام</button></form></div><h3>تصاویر بخش اول صفحهٔ اصلی</h3><div class="home-upload-grid">${homeMediaSlots.filter(([slot]) => slot !== 'brand_logo').map(([slot,label,w,h]) => {
+  return `<h1>تنظیمات سایت</h1><h3>تصاویر بخش اول صفحهٔ اصلی</h3><home-layout-preview style="display:block;position:relative;overflow:hidden"><iframe src="/?preview=hero" title="پیش‌نمایش صفحهٔ اصلی" style="display:block;border:0;transform-origin:top right;position:absolute;right:0;top:0"></iframe></home-layout-preview><div class="home-upload-grid">${homeMediaSlots.filter(([slot]) => slot !== 'brand_logo').map(([slot,label,w,h]) => {
     const legacy = {home_tile_menu:'menu_cover', home_tile_reservation:'reservation_cover', home_tile_story:'story_main'};
     const asset = D.media.find(m => m.slot === slot) || D.media.find(m => m.slot === legacy[slot]);
     return `<home-image-upload class="cd" data-slot="${slot}" data-current="${esc(asset?.url || '')}" style="--ratio:${w}/${h}">
-      <h3>${esc(label)}</h3><div class="upload-preview"><img alt="پیش‌نمایش ${esc(label)}" hidden><span>تصویری انتخاب نشده</span></div>
+      <h3>${esc(label)}</h3>
       <label class="upload-drop">انتخاب عکس یا رها کردن فایل<input type="file" accept="image/jpeg,image/png,image/webp" aria-label="انتخاب عکس ${esc(label)}"></label>
       <small>JPG، PNG یا WebP · حداکثر ۸ مگابایت</small>
       <p role="status" aria-live="polite"></p><div class="upload-actions" hidden><button type="button" class="btn" data-save>ذخیره تصویر</button><button type="button" class="chip" data-cancel>انصراف</button></div>
     </home-image-upload>`;
-  }).join('')}</div><div class="cd"><h3>لوگوی برند</h3><button class="chip" onclick="editHomeMedia('brand_logo')">ویرایش لوگو</button></div>`;
+  }).join('')}</div><div class="cd"><h3>هویت برند</h3><form onsubmit="saveBrand(event)"><label for="brand-name">نام برند</label><input class="in" id="brand-name" required maxlength="150" value="${esc(D.settings.name)}"><button class="btn" type="submit">ذخیره نام</button></form></div><div class="cd"><h3>لوگوی برند</h3><button class="chip" onclick="editHomeMedia('brand_logo')">ویرایش لوگو</button></div>`;
 };
 async function saveBrand(event) {
   event.preventDefault();
@@ -99,8 +99,6 @@ if (typeof customElements !== 'undefined') customElements.define('home-image-upl
     if (this.initialized) return;
     this.initialized = true;
     const input = this.querySelector('input');
-    const image = this.querySelector('img');
-    const empty = this.querySelector('.upload-preview span');
     const actions = this.querySelector('.upload-actions');
     const status = this.querySelector('[role=status]');
     const drop = this.querySelector('.upload-drop');
@@ -108,10 +106,8 @@ if (typeof customElements !== 'undefined') customElements.define('home-image-upl
     const cancel = this.querySelector('[data-cancel]');
     let file = null, busy = false, version = 0;
     const preview = url => {
-      image.hidden = !url;
-      empty.hidden = Boolean(url);
-      if (url) image.src = url;
-      else image.removeAttribute('src');
+      this.previewSource = url;
+      document.querySelector('home-layout-preview')?.paint(this);
     };
     const reset = () => {
       version++;
@@ -153,6 +149,7 @@ if (typeof customElements !== 'undefined') customElements.define('home-image-upl
         if (token === version) status.textContent = 'خواندن عکس ممکن نشد. فایل دیگری انتخاب کن.';
       }
     };
+    this.chooseFiles = choose;
     input.onchange = () => choose(Array.from(input.files));
     drop.ondragover = event => { event.preventDefault(); drop.classList.add('over'); };
     drop.ondragleave = () => drop.classList.remove('over');
@@ -182,5 +179,59 @@ if (typeof customElements !== 'undefined') customElements.define('home-image-upl
   }
   disconnectedCallback() {
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+  }
+});
+
+
+if (typeof customElements !== 'undefined') customElements.define('home-layout-preview', class extends HTMLElement {
+  connectedCallback() {
+    const frame = this.querySelector('iframe');
+    const layout = () => {
+      const width = document.documentElement.clientWidth;
+      const scale = Math.min(1, this.clientWidth / width);
+      frame.style.width = width + 'px';
+      frame.style.height = window.innerHeight + 'px';
+      frame.style.transform = 'scale(' + scale + ')';
+      const hero = frame.contentDocument?.querySelector('.kg-reference-hero');
+      if (hero) this.style.height = Math.ceil(hero.getBoundingClientRect().bottom * scale) + 'px';
+    };
+    frame.onload = () => {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      doc.documentElement.style.overflow = 'hidden';
+      doc.querySelectorAll('a,button,input,[tabindex]').forEach(node => node.tabIndex = -1);
+      doc.querySelectorAll('[data-image-slot]').forEach(card => {
+        const editor = document.querySelector('home-image-upload[data-slot="' + card.dataset.imageSlot + '"]');
+        if (!editor) return;
+        const pick = doc.createElement('button');
+        pick.type = 'button';
+        pick.setAttribute('aria-label', editor.querySelector('input').getAttribute('aria-label'));
+        pick.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;z-index:100';
+        pick.onclick = event => { event.preventDefault(); editor.querySelector('input').click(); };
+        pick.ondragover = event => event.preventDefault();
+        pick.ondrop = event => { event.preventDefault(); editor.chooseFiles(Array.from(event.dataTransfer.files)); };
+        card.append(pick);
+        this.paint(editor);
+      });
+      layout();
+    };
+    this.observer = new ResizeObserver(layout);
+    this.observer.observe(this);
+    window.addEventListener('resize', this.resize = layout);
+    layout();
+  }
+  paint(editor) {
+    const card = this.querySelector('iframe').contentDocument?.querySelector('[data-image-slot="' + editor.dataset.slot + '"]');
+    if (!card) return;
+    let image = card.querySelector(':scope > img');
+    if (card.dataset.original === undefined) card.dataset.original = image?.getAttribute('src') || '';
+    const url = editor.previewSource || card.dataset.original;
+    if (!url) { image?.remove(); return; }
+    if (!image) { image = card.ownerDocument.createElement('img'); image.alt = ''; card.prepend(image); }
+    image.src = url;
+  }
+  disconnectedCallback() {
+    this.observer?.disconnect();
+    window.removeEventListener('resize', this.resize);
   }
 });

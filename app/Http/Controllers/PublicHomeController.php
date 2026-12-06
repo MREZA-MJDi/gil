@@ -14,7 +14,8 @@ class PublicHomeController extends Controller
     public function home(): View
     {
         $settings = RestaurantSetting::current();
-        $categories = $this->categories(countOnly: true);
+        $preview = request()->query('preview') === 'hero';
+        $categories = $preview ? collect() : $this->categories(countOnly: true);
 
         $featuredProducts = Product::query()
             ->where('status', ProductStatus::Active->value)
@@ -22,8 +23,9 @@ class PublicHomeController extends Controller
             ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->limit(7)
-            ->get();
+            ->orderBy('id')
+            ->limit($preview ? 2 : 7)
+            ->get(['id', 'category_id', 'name', 'description', 'base_price', 'image_path']);
 
         $media = $this->media();
         $homepageContent = array_replace([

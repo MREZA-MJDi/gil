@@ -25,7 +25,8 @@ class PublicSiteRenderingTest extends TestCase
             ->assertDontSee('طعم خوب')
             ->assertDontSee('حال خوب')
             ->assertSee('خوش‌آمدی به')
-            ->assertSee('class="logo"', false)
+            ->assertSee('data-kg-header', false)
+            ->assertDontSee('class="logo"', false)
             ->assertSee('home-hero-signature', false)
             ->assertSee('id="about"', false)
             ->assertSee(route('public.menu'))
@@ -184,12 +185,11 @@ class PublicSiteRenderingTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('class="logo"', false)
+            ->assertSee('class="ref-brand-logo"', false)
             ->assertSee('site-media/brand-logo.png')
             ->assertSee('نشان مجموعه آزمایشی');
 
         foreach ([
-            resource_path('views/public/home.blade.php'),
             resource_path('views/public/reserve.blade.php'),
             resource_path('views/public/reservation-received.blade.php'),
             resource_path('views/customer/auth/login.blade.php'),

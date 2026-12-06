@@ -1482,3 +1482,35 @@ body :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--k
     .page-home .kg-reference-hero .home-hero-signature p { display: block; overflow: visible; }
     .page-home .kg-reference-hero .home-hero-actions { flex-wrap: wrap; }
 }
+
+/* Homepage surfaces share the same spacing and two corner sizes. */
+body.page-home {
+    --kg-cream: #fff;
+    --kg-border: #e6e4e3;
+    --home-corner: clamp(12px, 1.2vw, 16px);
+    --home-gap: clamp(16px, 2.4vw, 32px);
+    background: #fafafa;
+}
+.page-home .wrap > section { margin-block-start: var(--home-gap); }
+.page-home .wrap > section,
+.page-home .frame.kg-reference-hero { border-radius: var(--home-corner); }
+.page-home .frame .slot,
+.page-home .home-about img,
+.page-home .home-photo-gallery figure { border-radius: 10px; }
+.page-home .best-food,
+.page-home .home-photo-gallery {
+    background-color: #fff;
+    background-image: radial-gradient(circle, rgb(154 123 105 / 13%) 0.7px, transparent 1.3px),
+                      radial-gradient(circle, rgb(158 103 126 / 9%) 0.6px, transparent 1.2px);
+    background-size: 39px 47px, 61px 53px;
+    background-position: 7px 12px, 21px 34px;
+}
+.page-home .home-category-counts {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    max-width: 100%;
+}
+.page-home .home-category-counts a { flex: none; }
+.page-home .best-food__selected p,
+.page-home .home-hero-signature { overflow-wrap: anywhere; }

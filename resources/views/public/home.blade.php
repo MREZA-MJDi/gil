@@ -10,9 +10,8 @@
 </head>
 <body class="page-home" id="top">
 <div class="wrap">
-    @include('public.partials.site-logo')
     <div class="frame kg-reference-hero" data-home-carousel>
-        <div class="slot hero">
+        <div class="slot hero" data-image-slot="hero">
             @if(!empty($media['hero']['url']))
                 <img src="{{ $media['hero']['url'] }}" alt="{{ $media['hero']['alt_text'] ?: $settings->name }}" fetchpriority="high">
             @elseif($featuredProducts->first()?->image_url)
@@ -32,7 +31,7 @@
             </div>
         </div>
         <div class="side" data-home-carousel-stage>
-            <a href="{{ route('public.menu') }}" class="slot tile" data-home-carousel-card data-home-index="0">
+            <a href="{{ route('public.menu') }}" class="slot tile" data-home-carousel-card data-home-index="0" data-image-slot="home_tile_menu">
                 @php($tile = $media['home_tile_menu'] ?? $media['menu_cover'] ?? null)
                 @if(!empty($tile['url']))
                     <img src="{{ $tile['url'] }}" alt="{{ $tile['alt_text'] ?: 'منوی '.$settings->name }}" loading="lazy">
@@ -41,7 +40,7 @@
                 @endif
                 <div class="tag"><i>←</i><span>منو و انتخاب غذا</span></div>
             </a>
-            <a href="{{ route('public.reservations.create') }}" class="slot tile" data-home-carousel-card data-home-index="1">
+            <a href="{{ route('public.reservations.create') }}" class="slot tile" data-home-carousel-card data-home-index="1" data-image-slot="home_tile_reservation">
                 @php($tile = $media['home_tile_reservation'] ?? $media['reservation_cover'] ?? null)
                 @if(!empty($tile['url']))
                     <img src="{{ $tile['url'] }}" alt="{{ $tile['alt_text'] ?: 'رزرو میز' }}" loading="lazy">
@@ -50,7 +49,7 @@
                 @endif
                 <div class="tag"><i>←</i><span>رزرو میز</span></div>
             </a>
-            <a href="#about" class="slot tile" data-home-carousel-card data-home-index="2">
+            <a href="#about" class="slot tile" data-home-carousel-card data-home-index="2" data-image-slot="home_tile_story">
                 @php($tile = $media['home_tile_story'] ?? $media['story_main'] ?? null)
                 @if(!empty($tile['url']))
                     <img src="{{ $tile['url'] }}" alt="{{ $tile['alt_text'] ?: 'رستوران ما' }}" loading="lazy">
@@ -64,6 +63,7 @@
         </div>
     </div>
 
+    @unless(request()->query('preview') === 'hero')
     <section class="best-food" id="bestFood" data-best-food-carousel aria-labelledby="bestFoodTitle">
         <header class="best-food__header">
             <span class="best-food__eyebrow">{{ $homepageContent['showcase_eyebrow'] ?? 'از منوی فعال مجموعه' }}</span>
@@ -162,6 +162,7 @@
     @endif
 
     @include('public.partials.footer')
+    @endunless
 </div>
 </body>
 </html>
