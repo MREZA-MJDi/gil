@@ -20,6 +20,9 @@ const API = {
           json?.message ||
           'دریافت پاسخ ناموفق بود؛ نشست ورود را بررسی کنید.',
       );
+    if (method !== 'GET' && (path.startsWith('/ingredients') || path === '/checkout')) {
+      refreshStockAlerts();
+    }
     return json;
   },
   get(path) {
@@ -106,7 +109,7 @@ async function load(v) {
         esc(x.unit),
         +x.stock_quantity,
         Math.max(1, +x.stock_quantity, +x.low_stock_threshold),
-        +x.low_stock_threshold,
+        x.low_stock_threshold == null ? null : Number(x.low_stock_threshold),
         x.id, x.cost_per_unit, x.is_active,
       ]));
   }
@@ -131,69 +134,31 @@ async function load(v) {
       ]);
     };
   }
-  const tables = ['floor', 'pos', 'res', 'qr'].includes(v)
+  const tables = ['floor', 'res', 'qr'].includes(v)
     ? tableRows(await list('/tables'))
     : [];
   if (v === 'res') {
-    const day = today(),
+    const day = D.resDay || today(),
       rows = await list('/reservations?from=' + day + '&to=' + day);
     return () => {
-      D.rows = tables.map((t) => t[0]);
-      D.res = rows
-        .filter((r) => r.table && !['cancelled', 'no_show'].includes(r.status))
-        .map((r) => [
-          r.table.id,
-          Number(
-            new Intl.DateTimeFormat('en-GB', {
-              timeZone: 'Asia/Tehran',
-              hour: '2-digit',
-              hourCycle: 'h23',
-            }).format(new Date(r.starts_at)),
-          ),
-          Math.ceil(r.duration_minutes / 60),
-          r.customer_name + ' · ' + f(r.party_size) + ' نفر',
-        ]);
+      D.rows = tables;
+      D.resDay = day;
+      D.res = rows.filter(r => !['cancelled', 'no_show'].includes(r.status));
     };
   }
   if (v === 'floor' || v === 'qr')
     return () => TABLES.splice(0, TABLES.length, ...tables);
-  const [products, categories, shift] = await Promise.all([
-    list('/products' + (v === 'pos' ? '?available=1' : '')),
-    list('/categories'),
+  const [applyCatalog, shift, posTables] = await Promise.all([
+    loadCatalog(v),
     v === 'pos' ? API.get('/cash-shift') : null,
+    v === 'pos' ? list('/tables').then(tableRows) : [],
   ]);
   return () => {
-    const old = Object.entries(cart).map(([index, count]) => [
-      MENU[index]?.[4],
-      count,
-    ]);
-    MENU.splice(
-      0,
-      MENU.length,
-      ...products.map((p) => [
-        p.name,
-        p.base_price,
-        'c' + p.category_id,
-        '🍽',
-        p.id,
-        p.status === 'active',
-        p.image_url,
-      ]),
-    );
-    cart = {};
-    for (const [id, count] of old) {
-      const i = MENU.findIndex((m) => m[4] === id && m[5]);
-      if (i >= 0) cart[i] = count;
-    }
-    Object.keys(CATS).forEach((k) => delete CATS[k]);
-    CATS.all = 'همه';
-    D.categories = categories;
-    categories.forEach((c) => (CATS['c' + c.id] = c.name));
-    if (!CATS[cat]) cat = 'all';
+    applyCatalog();
     if (v === 'pos') {
-      TABLES.splice(0, TABLES.length, ...tables);
+      TABLES.splice(0, TABLES.length, ...posTables);
       D.shift = shift.data;
-      if (!tables.some((t) => t[0] === tbl)) tbl = 0;
+      if (!posTables.some((t) => t[0] === tbl)) tbl = 0;
     }
   };
 }
@@ -205,4 +170,46 @@ function th() {
         : 'light')) === 'dark'
       ? 'light'
       : 'dark';
+}
+
+const catalogPages = {pos: 1, menu: 1};
+let catalogLast = 1;
+async function loadCatalog(view, page = catalogPages[view], category = cat) {
+  const params = new URLSearchParams({compact: '1', page});
+  if (view === 'pos') {
+    params.set('available', '1');
+    if (category !== 'all') params.set('category_id', category.slice(1));
+  }
+  const {data, categories} = await API.get('/menu?' + params);
+  if (data.current_page > data.last_page) {
+    return loadCatalog(view, data.last_page, category);
+  }
+  return () => {
+    if (view === 'pos') cat = category;
+    catalogPages[view] = data.current_page;
+    catalogLast = data.last_page;
+    MENU.splice(0, MENU.length, ...data.data.map(p => [
+      p.name, p.base_price, 'c' + p.category_id, '🍽', p.id, p.status === 'active', p.image_url,
+    ]));
+    Object.keys(CATS).forEach(k => delete CATS[k]);
+    CATS.all = 'همه';
+    D.categories = categories;
+    categories.forEach(c => CATS['c' + c.id] = c.name);
+  };
+}
+async function changeCatalog(view, page, category = cat) {
+  const version = ++revision;
+  try {
+    const apply = await loadCatalog(view, page, category);
+    if (version !== revision) return;
+    apply();
+    $('#m').innerHTML = V[view]();
+  } catch (error) {
+    if (version === revision) toast(error.message);
+  }
+}
+function catalogPager(view) {
+  const page = catalogPages[view];
+  if (catalogLast < 2) return '';
+  return `<nav aria-label="صفحات محصولات" class="seg"><button class="chip" ${page <= 1 ? 'disabled' : ''} onclick="changeCatalog('${view}',${page-1})">قبلی</button><span>${f(page)} / ${f(catalogLast)}</span><button class="chip" ${page >= catalogLast ? 'disabled' : ''} onclick="changeCatalog('${view}',${page+1})">بعدی</button></nav>`;
 }
