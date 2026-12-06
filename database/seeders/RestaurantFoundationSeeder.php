@@ -19,7 +19,7 @@ class RestaurantFoundationSeeder extends Seeder
     public function run(): void
     {
         RestaurantSetting::query()->firstOrCreate(['singleton_key' => 'main'], [
-            'name' => config('restaurant.name', 'نام مجموعه'),
+            'name' => config('restaurant.name', 'خانه گیلاسی'),
             'phone' => config('restaurant.phone'),
             'address' => config('restaurant.address'),
             'currency_label' => config('restaurant.currency_label', 'تومان'),
