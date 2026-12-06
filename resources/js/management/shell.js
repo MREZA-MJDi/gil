@@ -34,7 +34,7 @@ export async function mountManagement(host) {
     }
 
     const stock = watchStockAlerts(({ items, total }) => {
-        stockTotal = total; renderNav();
+        if (stockTotal !== total) { stockTotal = total; renderNav(); }
         if (!total) { banner.hidden = true; return; }
         const go = el('button', { className: 'mg-button', text: `بررسی انبار (${total})`, attrs: { type: 'button' } });
         go.onclick = () => navigate('inventory');
@@ -56,7 +56,7 @@ export async function mountManagement(host) {
             dispose = () => {};
         } else dispose = mountOperations(main, id, navigate, { refreshAlerts: stock.refresh });
     }
-    const onHistory = () => location.reload();
+    const onHistory = () => { const id = new URL(location.href).searchParams.get('page') || 'overview'; navigate(id); };
     window.addEventListener('popstate', onHistory);
     navigate(operational.has(active) || pages.some(([id]) => id === active) ? active : 'overview');
     return () => { window.removeEventListener('popstate', onHistory); dispose(); stock.stop(); controller.abort(); host.replaceChildren(); };

@@ -16,7 +16,8 @@ export async function ordersPage(root, context) {
     let debounce;
     search.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(() => { query = search.value.trim(); page = 1; load(); }, 300); });
     function renderTabs() { tabs.replaceChildren(...[['all','همه'],['open','در جریان'],['unsettled','تسویه‌نشده'],['ready','آماده تحویل']].map(([key,label]) => button(label, () => {active=key; page=1; renderTabs(); load();}, `mg-tab${active===key?' is-active':''}`))); }
-    async function load() {
+    let revision = 0;
+    async function load(){ const current = ++revision;
         result.replaceChildren(el('p',{className:'mg-empty',text:'در حال دریافت سفارش‌ها…'}));
         const params = new URLSearchParams({page:String(page), per_page:'25'}); if(query) params.set('q',query); if(active==='open') params.set('active','1'); else if(active==='unsettled') params.set('unsettled','1'); else if(active!=='all') params.set('status',active);
         try {
@@ -31,7 +32,7 @@ export async function ordersPage(root, context) {
                 cards.append(el('article',{className:'mg-order-card'},top,info,actions));
             }
             const pagination=el('div',{className:'mg-pagination'},button('قبلی',()=>{if(page>1){page--;load();}}),el('span',{text:`صفحه ${number(response.current_page)} از ${number(response.last_page)}`}),button('بعدی',()=>{if(page<response.last_page){page++;load();}})); result.replaceChildren(cards,pagination);
-        } catch(error) { if(error.name!=='AbortError') result.replaceChildren(empty(error.message)); }
+        } catch(error) { if(current === revision && !signal.aborted && error.name!=='AbortError') result.replaceChildren(empty(error.message)); }
     }
     renderTabs(); await load();
 }

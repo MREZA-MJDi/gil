@@ -12,15 +12,16 @@ export const describeAlert = item => `${item.name} (${number(item.stock_quantity
  */
 export function watchStockAlerts(onChange) {
     let busy = false;
+    const controller = new AbortController();
     const refresh = async () => {
-        if (busy || document.hidden) return;
+        if (controller.signal.aborted || busy || document.hidden) return;
         busy = true;
-        try { onChange(await fetchAlerts(3)); }
+        try { const result = await fetchAlerts(3, controller.signal); if (!controller.signal.aborted) onChange(result); }
         catch { /* keep the last known state during a transient failure */ }
         finally { busy = false; }
     };
     const timer = setInterval(refresh, POLL_MS);
     document.addEventListener('visibilitychange', refresh);
     refresh();
-    return { refresh, stop() { clearInterval(timer); document.removeEventListener('visibilitychange', refresh); } };
+    return { refresh, stop() { controller.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', refresh); } };
 }
