@@ -43,7 +43,7 @@
             <div class="stage menu-layout">
                 <nav class="cats" aria-label="دسته‌بندی‌ها">
                     @foreach($categories as $navCategory)
-                        <button type="button" class="{{ $loop->first ? 'act' : '' }}" data-menu-category-select="{{ $navCategory->id }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $navCategory->name }}</button>
+                        <button type="button" class="{{ $loop->first ? 'is-active' : '' }}" data-menu-category-select="{{ $navCategory->id }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $navCategory->name }}</button>
                     @endforeach
                 </nav>
                 <div class="menu-panels">
@@ -52,7 +52,7 @@
                 <div class="stage-feature-host" data-menu-featured aria-live="polite"><div class="stage-empty">یکی از غذاها را برای دیدن جزئیات انتخاب کن.</div></div>
                 <div class="cards">
                     @foreach($category->products as $product)
-                        <button type="button" class="card {{ $loop->first ? 'act' : '' }}" data-menu-product-select data-menu-product-id="{{ $product->id }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" @if($loop->index >= 4) hidden @endif>
+                        <button type="button" class="card {{ $loop->first ? 'is-active' : '' }}" data-menu-product-select data-menu-product-id="{{ $product->id }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" @if($loop->index >= 4) hidden @endif>
                             @if($product->image_url)<img data-menu-image src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"><span data-menu-image-fallback hidden>تصویر در دسترس نیست</span>
                             @else<span data-menu-image-fallback>تصویر ثبت نشده</span>@endif
                             <span class="p">{{ number_format($product->base_price) }} {{ $settings->currency_label }}</span>
@@ -64,7 +64,7 @@
                 @if($category->products->count() > 4)
                     <div class="dots">
                         @for($page=0; $page < (int) ceil($category->products->count()/4); $page++)
-                            <button type="button" data-menu-page-index="{{ $page }}" class="{{ $page===0 ? 'act':'' }}" aria-label="صفحه {{ $page+1 }}"></button>
+                            <button type="button" data-menu-page-index="{{ $page }}" class="{{ $page===0 ? 'is-active':'' }}" aria-label="صفحه {{ $page+1 }}"></button>
                         @endfor
                     </div>
                 @endif
@@ -86,14 +86,14 @@
                                         <div class="product-options"><b>سایز و افزودنی‌ها</b>
                                             @foreach($product->options as $option)
                                                 @php($optionType=$option->type instanceof \BackedEnum ? $option->type->value : (string)$option->type)
-                                                <label><input type="checkbox" data-online-option="{{ $option->id }}" data-option-type="{{ $optionType }}" data-option-price="{{ (int)$option->price }}" data-option-name="{{ $option->name }}"><span>{{ $option->name }}</span><small>@if($option->price>0)+{{ number_format($option->price) }}@else رایگان @endif</small></label>
+                                                <label><input type="{{ $optionType === 'size' ? 'radio' : 'checkbox' }}" @if($optionType === 'size') name="size-{{ $product->id }}" @endif data-online-option="{{ $option->id }}" data-option-type="{{ $optionType }}" data-option-price="{{ (int)$option->price }}" data-option-name="{{ $option->name }}"><span>{{ $option->name }}</span><small>@if($option->price>0)+{{ number_format($option->price) }}@else رایگان @endif</small></label>
                                             @endforeach
                                         </div>
                                     @endif
                                     <div class="buy">
                                         <div class="price">{{ number_format($product->base_price) }} <small>{{ $settings->currency_label }}</small></div>
                                         <label class="product-quantity">تعداد<input type="number" min="1" max="100" value="1" data-online-quantity aria-label="تعداد {{ $product->name }}"></label>
-                                        <button type="button" class="order" data-add-online-product data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-price="{{ (int)$product->base_price }}">سفارش دهید</button>
+                                        <button type="button" class="order" data-add-online-product data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-price="{{ (int)$product->base_price }}">افزودن به سبد</button><span data-item-status role="status"></span>
                                     </div>
                                 </div>
                             </article>
@@ -109,6 +109,7 @@
         <div class="menu-empty"><b>منوی ما به‌زودی تکمیل می‌شود.</b><p>برای اطلاعات بیشتر با مجموعه تماس بگیر.</p></div>
     @endforelse
 
+    <a href="#online-cart" class="menu-cart-shortcut" hidden>مشاهدهٔ سبد</a>
     <section class="order-cart" id="online-cart">
         <div class="cart-heading"><span>سفارش بیرون‌بر</span><h2>سبد انتخاب تو</h2><p>سفارشت را برای دریافت حضوری ثبت کن؛ پرداخت هنگام دریافت انجام می‌شود.</p></div>
         <div id="online-cart-empty" class="cart-empty">هنوز محصولی به سبد اضافه نکرده‌ای.</div>
