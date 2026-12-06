@@ -26,7 +26,7 @@ async function R(refresh = false) {
   const page = NAV.find(([id]) => id === new URL(location.href).searchParams.get('page'))?.[0] || 'dash';
   const version = ++revision;
   $('#nav').innerHTML =
-    '<b>دمنوش</b>' +
+    '<b>' + esc(document.querySelector('meta[name="restaurant-name"]').content) + '</b>' +
     NAV.map(
       ([id, icon, label]) =>
         `<a href="${esc(panelUrl(id))}" data-page="${id}" class="${id === page ? 'on' : ''}"><i>${icon}</i>${label}</a>`,
