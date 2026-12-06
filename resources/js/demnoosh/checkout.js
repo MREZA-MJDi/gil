@@ -32,7 +32,7 @@ async function receipt(sum, discount) {
     cart = {};
     await R(true);
     $('#mb').innerHTML =
-      `<div class="rc"><h3>رسید ${esc(o.number)}</h3>${o.items.map((i) => `<div><span>${esc(i.name)} × ${f(i.quantity)}</span><b>${T(i.line_total)}</b></div>`).join('')}<hr><div>پرداخت <b>${T(o.total)}</b></div><button class="btn" onclick="printReceipt()">چاپ</button> <button class="chip" onclick="cl()">بستن</button></div>`;
+      `<div class="rc"><h3>${esc($('meta[name="restaurant-name"]').content)}</h3><h3>رسید ${esc(o.number)}</h3>${o.items.map((i) => `<div><span>${esc(i.name)} × ${f(i.quantity)}</span><b>${T(i.line_total)}</b></div>`).join('')}<hr><div>پرداخت <b>${T(o.total)}</b></div><button class="btn" onclick="printReceipt()">چاپ</button> <button class="chip" onclick="cl()">بستن</button></div>`;
     $('#md').classList.add('on');
   } catch (e) {
     toast(e.message);
