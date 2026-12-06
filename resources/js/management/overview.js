@@ -20,7 +20,11 @@ function salesChart(hours, comparison) {
 }
 
 export async function overview(root, navigate, signal) {
+    let busy = false;
     const render = async quiet => {
+        if (busy || signal.aborted) return;
+        busy = true;
+        try {
         const [result, settings] = await Promise.all([request('/dashboard', { signal }), getSettings()]);
         if (signal.aborted) return;
         const info = data(result) || {};
@@ -61,9 +65,11 @@ export async function overview(root, navigate, signal) {
                 panel('فروش ساعتی (میله: امروز، خط: هفته قبل)', el('div', { className: 'mg-overview-alerts' }, salesChart(activity.hours, activity.comparison))),
                 panel('پرفروش‌های هفته', popular),
                 panel('تازه‌ترین سفارش‌ها', recent)));
+        } finally { busy = false; }
     };
     const pages = new Set(['orders', 'pos', 'reservations', 'inventory', 'tables', 'recipes', 'feedback', 'menu']);
     await render(false);
+    if (signal.aborted) return;
     const timer = setInterval(() => { if (!document.hidden) render(true).catch(() => {}); }, REFRESH_MS);
     signal.addEventListener('abort', () => clearInterval(timer), { once: true });
 }
