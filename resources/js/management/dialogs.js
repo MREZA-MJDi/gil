@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { request, data, list, newRequestKey } from './client.js';
-import { buildPrintHtml } from '../dashboard/receipt.js';
+import { buildPrintHtml } from './receipt.js';
 import { element as el, button, number, date } from './components.js';
 
 export const field=(label, input)=>el('label',{className:'mg-field'},el('span',{text:label}),input);

@@ -5,6 +5,9 @@ import { skeleton, toast } from './components.js';
 
 // Pages and dialogs are loaded on demand so the first paint only ships the shell.
 const pageLoaders = {
+    feedback: () => import('./records.js').then(m => m.feedbackPage),
+    expenses: () => import('./records.js').then(m => m.expensesPage),
+    reports: () => import('./records.js').then(m => m.reportsPage),
     orders: () => import('./orders.js').then(m => m.ordersPage),
     tables: () => import('./tables.js').then(m => m.tablesPage),
     reservations: () => import('./reservations.js').then(m => m.reservationsPage),

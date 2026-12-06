@@ -7,6 +7,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/demnoosh/panel.css',
+                'resources/js/management/main.js',
                 'resources/css/public.css',
                 'resources/css/public-reference.css',
                 'resources/js/public-site.js',
