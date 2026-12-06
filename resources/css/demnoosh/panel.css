@@ -66,3 +66,15 @@ h1{font-size:22px;margin:0 0 4px;font-weight:800}.sub{color:var(--mut);margin-bo
 @media print { .app,.toast,.modal button { display:none!important } .modal.on { display:block;position:static;background:white;color:black } .rc { margin:auto } }
 .brand-preview{width:60px;height:60px;object-fit:contain}
 @media(max-width:640px){.brand-preview{width:52px;height:52px;}}
+
+/* Brand theme: preserve the approved panel layout. */
+:root:not([data-theme="dark"]){--bg:#f8f2e9;--pn:#fffcf8;--ink:#382923;--mut:#766258;--ln:#e7d8ca;--ac:#a83250;--ac2:#a83250;--sb:#f0e2d3;--sbi:#65483e;color-scheme:light}
+:root:not([data-theme="dark"]) nav a.on,:root:not([data-theme="dark"]) .btn:not(.g2){color:#fff}
+:root:not([data-theme="dark"]) .hero,:root:not([data-theme="dark"]) .ph .hd{color:var(--ink)}
+nav b{font-size:12px;text-align:center;padding:0 4px;line-height:1.6}
+nav a:hover{background:color-mix(in srgb,var(--ac) 12%,var(--pn))}
+nav a.on:hover{background:var(--ac)}
+.cd{box-shadow:0 4px 16px #38292308}
+button:disabled{opacity:.55;cursor:not-allowed}
+:where(button,a,input,select,textarea):focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.fm{max-height:85dvh;overflow:auto}
