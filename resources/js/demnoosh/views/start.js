@@ -20,10 +20,12 @@ const area = (a, b) => {
 const donut = (d, cols) => {
   let o = 0,
     t = d.reduce((s, x) => s + x[1], 0) || 1;
+  if (!d.some(([, count]) => count > 0)) return '<p>امروز سفارشی ثبت نشده است.</p>';
   return `<svg viewBox="0 0 42 42" style="width:150px;transform:rotate(-90deg)">${d
     .map((x, i) => {
+      if (!x[1]) return '';
       const v = (x[1] / t) * 100,
-        e = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${cols[i]}" stroke-width="6" stroke-dasharray="${v - 1} ${101 - v}" stroke-dashoffset="${-o}"/>`;
+        e = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${cols[i]}" stroke-width="6" stroke-dasharray="${v} ${100 - v}" stroke-dashoffset="${-o}"/>`;
       o += v;
       return e;
     })
