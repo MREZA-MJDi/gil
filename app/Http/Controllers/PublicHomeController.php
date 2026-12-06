@@ -45,6 +45,16 @@ class PublicHomeController extends Controller
         return view('public.home', compact('settings', 'categories', 'featuredProducts', 'media', 'homepageContent'));
     }
 
+    public function mediaFile(string $path): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $key = 'site-media/'.$path;
+        abort_unless(SiteMediaAsset::where('path', $key)->exists(), 404);
+        $file = \Illuminate\Support\Facades\Storage::disk('public')->path($key);
+        abort_unless(is_file($file), 404);
+
+        return response()->file($file, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function menu(): View
     {
         $settings = RestaurantSetting::current();
