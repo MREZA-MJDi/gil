@@ -43,6 +43,28 @@ class RestaurantTableController extends Controller
         return response()->json(['message' => 'میز حذف شد.']);
     }
 
+    public function saveLayout(Request $request, RestaurantTableService $tables): JsonResponse
+    {
+        $data = $request->validate([
+            'tables' => ['required', 'array', 'min:1', 'max:100'],
+            'tables.*.id' => ['required', 'integer', 'distinct', 'exists:restaurant_tables,id'],
+            'tables.*.pos_x' => ['required', 'integer', 'between:0,100'],
+            'tables.*.pos_y' => ['required', 'integer', 'between:0,100'],
+            'tables.*.seats' => ['required', 'integer', 'between:1,30'],
+            'tables.*.shape' => ['required', 'in:round,square,long'],
+        ]);
+
+        $saved = $tables->saveLayout($data['tables'], (int) $request->user()->id);
+
+        return response()->json(['data' => [
+            'saved' => count($saved),
+            'tables' => collect($saved)->map(fn (RestaurantTable $table) => [
+                'id' => $table->id, 'pos_x' => $table->pos_x, 'pos_y' => $table->pos_y,
+                'seats' => $table->seats, 'shape' => $table->shape,
+            ])->values(),
+        ]]);
+    }
+
     public function rotateToken(Request $request, RestaurantTable $table, RestaurantTableService $tables): JsonResponse
     {
         $updated = $tables->rotateToken($table->id, $request->user()->id);
