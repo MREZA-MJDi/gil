@@ -74,7 +74,7 @@ async function pollPanelNotifications(){
   knownLow=currentLow;lowInitialized=true;
  }catch(error){console.debug('GIL notification polling failed',error)}
 }
-if(!preview){
+if(!preview && typeof window !== 'undefined'){
  pollPanelNotifications();
  const notificationTimer=window.setInterval(pollPanelNotifications,7000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollPanelNotifications()});
