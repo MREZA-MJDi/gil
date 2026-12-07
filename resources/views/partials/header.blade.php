@@ -1,11 +1,17 @@
 @php
   $links = ['/' => 'خانه', '/menu' => 'منو', '/reserve' => 'رزرو میز'];
   $current = request()->path();
+  $brandLogo = $media['brand_logo']['url'] ?? null;
+  $brandLogoAlt = $media['brand_logo']['alt_text'] ?? $settings->name;
 @endphp
 <header class="site-header">
   <div class="container">
     <a href="{{ route('home') }}" class="brand">
-      <x-cherry width="40" height="40" />
+      @if($brandLogo)
+        <img class="ref-brand-logo" src="{{ $brandLogo }}" alt="{{ $brandLogoAlt }}" width="42" height="42" loading="eager">
+      @else
+        <x-cherry width="40" height="40" />
+      @endif
       <span>{{ $site['brand']['name'] }}</span>
     </a>
     <nav class="nav" aria-label="منوی اصلی">

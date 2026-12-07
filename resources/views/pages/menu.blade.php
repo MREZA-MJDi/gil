@@ -4,6 +4,9 @@
 <section class="section">
   <div class="container" data-menu data-public-ordering data-order-endpoint="{{ route('public.orders.store') }}">
     <div class="head"><div><h1 style="font-size:clamp(30px,5vw,48px)">منوی {{ $settings->name }}</h1><p>محصولات فعال، قیمت‌ها و تصاویر ثبت‌شده در پنل مجموعه.</p></div></div>
+    @if(!empty($media['menu_cover']['url']))
+      <div class="menu-cover"><img src="{{ $media['menu_cover']['url'] }}" alt="{{ $media['menu_cover']['alt_text'] ?: 'منوی '.$settings->name }}" loading="eager"></div>
+    @endif
     <div class="tools">
       <div class="chips" data-filters>
         <button class="chip" data-filter="all" aria-pressed="true">همه</button>

@@ -16,7 +16,11 @@ class PublicHomeController extends Controller
     public function home(): View
     {
         $settings = RestaurantSetting::current();
-        $categories = Category::query()->active()->ordered()->get(['id', 'name']);
+        $categories = Category::query()->active()->ordered()->withCount([
+            'products as available_products_count' => fn ($query) => $query
+                ->where('status', ProductStatus::Active->value)
+                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0)),
+        ])->get(['id', 'name']);
         $products = Product::query()->onMenu()
             ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
             ->with('category:id,name')
@@ -32,7 +36,11 @@ class PublicHomeController extends Controller
     public function menu(): View
     {
         $settings = RestaurantSetting::current();
-        $categories = Category::query()->active()->ordered()->with([
+        $categories = Category::query()->active()->ordered()->withCount([
+            'products as available_products_count' => fn ($query) => $query
+                ->where('status', ProductStatus::Active->value)
+                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0)),
+        ])->with([
             'products' => fn ($query) => $query
                 ->where('status', ProductStatus::Active->value)
                 ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))

@@ -9,6 +9,11 @@
     @else
       <p class="muted">پس از تکمیل فرم، برای ادامه وارد حساب کاربری شو؛ اطلاعات فرم حفظ می‌شود.</p>
     @endauth
+    @if(!empty($media['reservation_cover']['url']) || !empty($media['gallery_1']['url']))
+      <div class="reservation-cover">
+        <img src="{{ $media['reservation_cover']['url'] ?? $media['gallery_1']['url'] }}" alt="{{ $media['reservation_cover']['alt_text'] ?? $media['gallery_1']['alt_text'] ?? $settings->name }}" loading="lazy">
+      </div>
+    @endif
     <form class="reservation-form" method="POST" action="{{ auth()->check() ? route('public.reservations.store') : route('public.reservations.draft') }}" data-public-reservation data-guest="{{ auth()->guest() ? '1' : '0' }}">
       @csrf
       <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', \Illuminate\Support\Str::random(40)) }}">
