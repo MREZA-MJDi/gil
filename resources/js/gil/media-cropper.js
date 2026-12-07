@@ -78,7 +78,7 @@ export async function openImageCropper(file, slot) {
             out.width = Math.max(1, Math.round(c.width));
             out.height = Math.max(1, Math.round(c.height));
             out.getContext('2d').drawImage(image, c.x, c.y, c.width, c.height, 0, 0, out.width, out.height);
-            out.toBlob(blob => resolve(blob ? new File([blob], file.name.replace(/\\.[^.]+$/, '') + '-cropped.jpg', { type: 'image/jpeg', lastModified: Date.now() }) : null), 'image/jpeg', .94);
+            out.toBlob(blob => resolve(blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', { type: 'image/jpeg', lastModified: Date.now() }) : null), 'image/jpeg', .94);
         }, { once: true });
     });
     // The crop result keeps the source crop's native pixel dimensions.
