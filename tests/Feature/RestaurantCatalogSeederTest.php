@@ -51,7 +51,7 @@ class RestaurantCatalogSeederTest extends TestCase
         $this->assertGreaterThan(0, $espresso->base_price);
 
         $espresso->forceFill(['stock_quantity' => 0])->save();
-        $payload = app(\\App\\Services\\GilPanelDataService::class)->payload();
+        $payload = app(\App\Services\\GilPanelDataService::class)->payload();
         $index = collect($payload['productIds'])->search($espresso->id);
 
         $this->assertNotFalse($index);
