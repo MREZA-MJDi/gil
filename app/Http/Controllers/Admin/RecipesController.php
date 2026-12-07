@@ -123,6 +123,10 @@ class RecipesController extends Controller
                         'idempotency_key' => 'این کلید قبلاً برای اصلاح موجودی دیگری استفاده شده است.',
                     ]);
                 }
+                if ($existing) {
+                    // A replay must never overwrite inventory movements made after the original request.
+                    $stockAfterMilli = $stockBeforeMilli;
+                }
                 if (!$existing && $stockAfterMilli !== $stockBeforeMilli) {
                     $deltaMilli = $stockAfterMilli - $stockBeforeMilli;
                     $movement = IngredientInventoryMovement::query()->create([
