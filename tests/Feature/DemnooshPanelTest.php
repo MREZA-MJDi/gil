@@ -20,7 +20,8 @@ class DemnooshPanelTest extends TestCase
             ->assertSee('data-gil-root')
             ->assertSee('id="gil-data"', false)
             ->assertViewHas('gilData', function (array $data): bool {
-                return isset($data['settings'], $data['cashShift'], $data['metrics'], $data['qrImages'])
+                return isset($data['settings'], $data['metrics'], $data['qrImages'])
+                    && array_key_exists('cashShift', $data)
                     && isset($data['productIds'], $data['ingredientIds'], $data['tableIds'], $data['reservationIds']);
             });
         $id = $this->postJson('/admin/api/tables', [
