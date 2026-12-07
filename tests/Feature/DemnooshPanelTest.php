@@ -15,7 +15,7 @@ class DemnooshPanelTest extends TestCase
         $this->withoutVite();
         $this->get('/admin')->assertRedirect();
         $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->get('/admin')->assertOk()->assertViewIs('demnoosh.panel');
+        $this->get('/admin')->assertOk()->assertViewIs('gil.index')->assertSee('data-gil-root')->assertSee('id="gil-data"', false);
         $id = $this->postJson('/admin/api/tables', [
             'name' => 'تراس', 'seats' => 6, 'shape' => 'round', 'pos_x' => 10, 'pos_y' => 20,
         ])->assertCreated()->json('data.id');

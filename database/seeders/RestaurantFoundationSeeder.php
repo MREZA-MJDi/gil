@@ -28,6 +28,7 @@ class RestaurantFoundationSeeder extends Seeder
             'receipt_footer' => config('restaurant.receipt_footer', 'از خرید شما سپاسگزاریم'),
             'paper_width' => (int) config('restaurant.paper_width', 80),
             'customer_menu_enabled' => (bool) config('restaurant.customer_menu_enabled', true),
+            'online_orders_enabled' => (bool) config('restaurant.online_orders_enabled', true),
             'homepage_content' => [
                 'hero_eyebrow' => 'به مجموعه خوش آمدید',
                 'hero_title_line1' => 'طعم خوب،',

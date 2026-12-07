@@ -120,8 +120,13 @@ class RestaurantOperationsTest extends TestCase
     {
         $this->withoutVite();
         $this->actingAs($this->admin)->get('/admin?page=settings')->assertOk()
-            ->assertSee('لوگوی اصلی سایت')->assertSee('brand_logo')->assertSee('brand-preview');
-        $styles = file_get_contents(resource_path('css/demnoosh/panel.css'));
+            ->assertSee('id="gil-data"', false)
+            ->assertSee('brand_logo_url');
+        $settingsPage = file_get_contents(resource_path('js/gil/pages/settings.js'));
+        $this->assertIsString($settingsPage);
+        $this->assertStringContainsString('لوگوی اصلی سایت', $settingsPage);
+        $this->assertStringContainsString('brand-preview', $settingsPage);
+        $styles = file_get_contents(resource_path('css/gil/settings.css'));
         $compactStyles = preg_replace('/\\s+/', '', $styles);
         $this->assertStringContainsString('width:60px;height:60px;', $compactStyles);
         $this->assertStringContainsString('width:52px;height:52px;', $compactStyles);
@@ -191,6 +196,24 @@ class RestaurantOperationsTest extends TestCase
         $this->assertTrue(auth()->user()->is_admin);
     }
 
+    public function test_online_order_acceptance_is_persisted_and_controls_public_checkout(): void
+    {
+        $settings = RestaurantSetting::current();
+        $this->assertTrue($settings->online_orders_enabled);
+
+        $this->actingAs($this->admin)
+            ->patchJson('/admin/api/settings', ['online_orders_enabled' => false])
+            ->assertOk()
+            ->assertJsonPath('data.online_orders_enabled', false);
+
+        $this->postJson(route('public.orders.store'), [])
+            ->assertStatus(409);
+
+        $this->patchJson('/admin/api/settings', ['online_orders_enabled' => true])
+            ->assertOk()
+            ->assertJsonPath('data.online_orders_enabled', true);
+    }
+
     public function test_dashboard_endpoint_returns_operational_metrics_from_database(): void
     {
         $this->actingAs($this->admin)
@@ -227,7 +250,7 @@ class RestaurantOperationsTest extends TestCase
     {
         $this->withoutVite();
         $this->actingAs($this->admin)->get('/admin')->assertOk()
-            ->assertSee('id="management"', false);
+            ->assertSee('data-gil-root', false);
         $response = $this->getJson('/admin/api/dashboard')->assertOk();
         $response->assertJsonStructure(['data' => [
             'pending_reservations_count', 'low_stock_count', 'recent_orders',

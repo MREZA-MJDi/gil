@@ -32,6 +32,7 @@ class SettingsController extends Controller
             'receipt_footer' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'paper_width' => ['sometimes', 'required', 'integer', 'in:58,80'],
             'customer_menu_enabled' => ['sometimes', 'required', 'boolean'],
+            'online_orders_enabled' => ['sometimes', 'required', 'boolean'],
             'homepage_content' => ['sometimes', 'array'],
             'homepage_content.hero_eyebrow' => ['sometimes', 'required', 'string', 'max:100'],
             'homepage_content.hero_title_line1' => ['sometimes', 'required', 'string', 'max:80'],
