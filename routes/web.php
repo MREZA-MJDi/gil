@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PanelNotificationController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PrintController;
 use App\Http\Controllers\Admin\ReservationController;
@@ -76,6 +77,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/notifications', PanelNotificationController::class)->name('notifications.index');
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}/status', [OrderController::class, 'transition'])->name('orders.transition');
