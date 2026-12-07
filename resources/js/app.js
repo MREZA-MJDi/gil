@@ -80,7 +80,7 @@ let mCat='all',mQ='';
 $('#mChips').innerHTML=CATS.map(([k,v])=>`<button class="chip ${k==='all'?'on':''}" data-mcat="${k}">${v}</button>`).join('');
 function renderMenu(){
   const q=mQ.trim();
-  const list=ALL.filter(m=>(mCat==='all'||m.cat===mCat)&&(!q||(m.name+m.desc+m.tags.join(' ')).includes(q)));
+  const list=ALL.filter(m=>(mCat==='all'||(mCat==='special'?m.special:m.cat===mCat))&&(!q||(m.name+m.desc+m.tags.join(' ')).includes(q)));
   $('#menuGrid').innerHTML=list.length?list.map(card).join(''):`<div class="empty" style="grid-column:1/-1"><div>🥲</div>چیزی پیدا نشد؛ یه کلمه‌ی دیگه امتحان کن</div>`;
   observe();
 }
@@ -163,7 +163,7 @@ async function initTable(){
     const payload=await response.json(), data=payload.data||{};
     MENU.splice(0,MENU.length,...(data.categories||[]).flatMap(category=>(category.products||[]).map(product=>({id:Number(product.id),cat:String(category.id),name:product.name,desc:product.description||'',price:Number(product.base_price||0),e:'🍽️',tags:[],image_url:product.image_url||null,options:product.options||[],stock_quantity:product.stock_quantity??null,special:String(category.name||'').includes('ویژه')}))));
     SPECIAL=MENU.find(item=>item.special)||null;
-    CATS.splice(0,CATS.length,['all','همه'],...(data.categories||[]).map(category=>[String(category.id),category.name]));
+    CATS.splice(0,CATS.length,['all','همه'],['special','🔥 ویژه امروز'],...(data.categories||[]).filter(category=>!String(category.name||'').includes('ویژه')).map(category=>[String(category.id),category.name]));
     if(globalThis.window?.GIL_QR_TABLE){globalThis.window.GIL_QR_TABLE.id=Number(data.table?.id||qr.id);globalThis.window.GIL_QR_TABLE.name=data.table?.name||qr.name;}
     if(data.settings?.currency_label && globalThis.window) globalThis.window.GIL_CURRENCY=data.settings.currency_label;
     $('#tTabs').innerHTML=CATS.map(([k,v])=>'<button class="chip '+(k===tCat?'on':'')+'" data-tcat="'+k+'">'+v+'</button>').join('');
@@ -175,7 +175,7 @@ async function initTable(){
 function qtyHTML(id){const q=cart[id]||0;return q?`<div class="qty"><button data-sub="${id}">−</button><b>${P(q)}</b><button data-add="${id}">+</button></div>`:`<button class="addb" data-add="${id}">+ افزودن</button>`}
 function renderTList(){
   const groups=CATS.filter(c=>c[0]!=='all'&&(tCat==='all'||c[0]===tCat));
-  $('#tList').innerHTML=groups.map(([k,v])=>`<div class="tgroup"><h3>${v}</h3>${ALL.filter(m=>m.cat===k).map(m=>`<div class="titem ${cart[m.id]?'has':''}"><div class="ti-e" style="--bg:${hueOf(m)}">${m.e}</div><div class="ti-b"><h4>${m.name}</h4><p>${m.desc}</p><b>${T(m.price)}</b></div>${qtyHTML(m.id)}</div>`).join('')}</div>`).join('');
+  $('#tList').innerHTML=groups.map(([k,v])=>`<div class="tgroup"><h3>${v}</h3>${ALL.filter(m=>k==='special'?m.special:m.cat===k).map(m=>`<div class="titem ${cart[m.id]?'has':''}"><div class="ti-e" style="--bg:${hueOf(m)}">${m.e}</div><div class="ti-b"><h4>${m.name}</h4><p>${m.desc}</p><b>${T(m.price)}</b></div>${qtyHTML(m.id)}</div>`).join('')}</div>`).join('');
   const specialBlock=$('.t-special');if(specialBlock)specialBlock.hidden=!SPECIAL;else if(!SPECIAL){}
 }
 function cartItems(){return Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({...ALL.find(m=>m.id==id),q,options:cartOptions[id]||[]})).filter(item=>item.id)}

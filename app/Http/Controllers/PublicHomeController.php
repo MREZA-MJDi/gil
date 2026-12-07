@@ -82,6 +82,18 @@ class PublicHomeController extends Controller
         return (int) $hour + ((int) $minute / 60);
     }
 
+    private function categoryLabel(string $name): string
+    {
+        return match (true) {
+            str_contains($name, 'صبح') => 'صبحونه',
+            str_contains($name, 'برانچ') => 'برانچ',
+            str_contains($name, 'کیک'), str_contains($name, 'دسر') => 'کیک و دسر',
+            str_contains($name, 'نوشیدنی') => 'نوشیدنی',
+            str_contains($name, 'ناهار'), str_contains($name, 'همکار') => 'ناهار همکار',
+            default => $name,
+        };
+    }
+
     private function productEmoji(string $categoryName): string
     {
         return match (true) {
@@ -138,7 +150,12 @@ class PublicHomeController extends Controller
                 'address' => $settings->address,
                 'currency_label' => $settings->currency_label,
             ],
-            'cats' => $categories->mapWithKeys(fn (Category $category) => [(string) $category->id => $category->name])->all(),
+            'cats' => array_merge(
+                ['special' => '🔥 ویژه امروز'],
+                $categories->reject(fn (Category $category) => str_contains($category->name, 'ویژه'))
+                    ->mapWithKeys(fn (Category $category) => [(string) $category->id => $this->categoryLabel($category->name)])
+                    ->all(),
+            ),
             'special_product_id' => $specialProduct?->id ? (int) $specialProduct->id : null,
             'special' => $specialProduct ? [
                 'id' => (int) $specialProduct->id,
@@ -155,7 +172,7 @@ class PublicHomeController extends Controller
             })->map(fn (Product $product) => ['id' => (int) $product->id, 'name' => $product->name, 'price' => (int) $product->base_price])->values()->all(),
             'menu' => $products->map(fn (Product $product) => [
                 'id' => (int) $product->id,
-                'cat' => (string) $product->category_id,
+                'cat' => $specialProduct && (int) $specialProduct->id === (int) $product->id ? 'special' : (string) $product->category_id,
                 'category_name' => $categoryNames->get((int) $product->category_id),
                 'name' => $product->name,
                 'desc' => $product->description,
