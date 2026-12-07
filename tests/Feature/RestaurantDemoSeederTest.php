@@ -113,7 +113,7 @@ class RestaurantDemoSeederTest extends TestCase
         $this->assertSame('مجموعه آزمایشی ویرایش‌شده', RestaurantSetting::current()->name);
     }
 
-    public function test_demo_seeder_respects_rial_as_the_chosen_currency_unit(): void
+    public function test_demo_seeder_uses_toman_for_all_sample_financial_records(): void
     {
         $this->app->detectEnvironment(fn () => 'local');
         config(['app.env' => 'local', 'restaurant.currency_label' => 'ریال']);
@@ -125,18 +125,18 @@ class RestaurantDemoSeederTest extends TestCase
         ]);
 
         $settings = RestaurantSetting::current();
-        $this->assertSame('ریال', $settings->currency_label);
+        $this->assertSame('تومان', $settings->currency_label);
 
         Artisan::call('db:seed', [
             '--class' => \Database\Seeders\RestaurantDemoSeeder::class,
             '--force' => true,
         ]);
 
-        $this->assertSame('ریال', RestaurantSetting::current()->currency_label);
-        $this->assertSame(1450000, (int) Product::query()->where('name', 'لاته کلاسیک')->value('base_price'));
-        $this->assertSame(4000, (int) Ingredient::query()->where('name', 'دانه قهوه')->value('cost_per_unit'));
-        $this->assertSame(18500000, (int) Expense::query()->where('title', 'DEMO · خرید مواد اولیه هفتگی')->value('amount'));
-        $this->assertSame(80000000, (int) Reservation::query()->where('reference', 'DEMO-RSV-BDAY')->value('estimated_budget'));
+        $this->assertSame('تومان', RestaurantSetting::current()->currency_label);
+        $this->assertSame(145000, (int) Product::query()->where('name', 'لاته کلاسیک')->value('base_price'));
+        $this->assertSame(400, (int) Ingredient::query()->where('name', 'دانه قهوه')->value('cost_per_unit'));
+        $this->assertSame(1850000, (int) Expense::query()->where('title', 'DEMO · خرید مواد اولیه هفتگی')->value('amount'));
+        $this->assertSame(8000000, (int) Reservation::query()->where('reference', 'DEMO-RSV-BDAY')->value('estimated_budget'));
     }
 
 
