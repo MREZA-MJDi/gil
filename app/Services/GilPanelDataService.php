@@ -136,6 +136,15 @@ class GilPanelDataService
             'opening_cash' => (int) $cashShift->opening_cash,
             'cash_in_total' => (int) $cashShift->movements()->where('direction', 'in')->sum('amount'),
             'cash_out_total' => (int) $cashShift->movements()->where('direction', 'out')->sum('amount'),
+            'movements' => $cashShift->movements()->latest('occurred_at')->limit(6)->get([
+                'direction', 'type', 'amount', 'reason', 'occurred_at',
+            ])->map(fn ($movement) => [
+                'direction' => (string) $movement->direction,
+                'type' => (string) $movement->type,
+                'amount' => (int) $movement->amount,
+                'reason' => (string) ($movement->reason ?? ''),
+                'occurred_at' => $movement->occurred_at?->toIso8601String(),
+            ])->values()->all(),
         ] : null;
         if ($cashShiftData) {
             $cashShiftData['expected_cash'] = $cashShiftData['opening_cash'] + $cashShiftData['cash_in_total'] - $cashShiftData['cash_out_total'];
