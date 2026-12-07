@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ReservationStatus;
-use App\Models\Reservation;
 use App\Models\RestaurantSetting;
 use App\Models\SiteMediaAsset;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use App\Enums\ReservationStatus;
+use App\Models\Reservation;
 use App\Services\AuditLogger;
 use App\Support\PhoneNumber;
 use Closure;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class PublicReservationController extends Controller
 {
@@ -26,7 +26,13 @@ class PublicReservationController extends Controller
         if ($request->session()->has('reservation_draft') && ! $request->session()->hasOldInput()) {
             $request->session()->flashInput($request->session()->get('reservation_draft'));
         }
-        return view('public.reserve', ['settings' => RestaurantSetting::current(), 'media' => $this->media()]);
+        $settings = RestaurantSetting::current();
+        $site = ['brand' => ['name' => $settings->name]];
+        $media = SiteMediaAsset::query()->get()->mapWithKeys(fn (SiteMediaAsset $asset) => [
+            $asset->slot => ['url' => $asset->url, 'alt_text' => $asset->alt_text],
+        ])->all();
+
+        return view('pages.reserve', compact('settings', 'site', 'media'));
     }
 
     public function draft(Request $request): RedirectResponse
@@ -114,7 +120,7 @@ class PublicReservationController extends Controller
         ];
         $hash = hash('sha256', json_encode($canonical, JSON_THROW_ON_ERROR));
 
-        $result = DB::transaction(function () use ($data, $startsAt, $endsAt, $duration, $hash, $canonical, $request, $audit, $customer) {
+        $result = DB::transaction(function () use ($data, $startsAt, $endsAt, $duration, $hash, $canonical, $audit, $customer) {
             $existing = Reservation::query()->where('idempotency_key', $data['idempotency_key'])->first();
             if ($existing) {
                 if (!hash_equals((string) $existing->idempotency_hash, $hash)) {

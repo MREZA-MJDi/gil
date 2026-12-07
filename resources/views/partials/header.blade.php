@@ -1,23 +1,23 @@
 @php
-  $links = ['/' => 'خانه', 'menu' => 'منو', 'reserve' => 'رزرو میز', 'about' => 'درباره ما'];
-  $on = fn ($p) => request()->is($p === '/' ? '/' : $p.'*') ? 'page' : null;
+  $links = ['/' => 'خانه', '/menu' => 'منو', '/reserve' => 'رزرو میز'];
+  $current = request()->path();
 @endphp
 <header class="site-header">
   <div class="container">
-    <a href="{{ url('/') }}" class="brand">
+    <a href="{{ route('home') }}" class="brand">
       <x-cherry width="40" height="40" />
-      <span>{{ $site['brand']['name'] }}<small>{{ $site['brand']['tagline'] }}</small></span>
+      <span>{{ $site['brand']['name'] }}</span>
     </a>
     <nav class="nav" aria-label="منوی اصلی">
       @foreach ($links as $path => $label)
-        <a href="{{ url($path) }}" @if ($on($path)) aria-current="page" @endif>{{ $label }}</a>
+        <a href="{{ $path }}" @if(($path === '/' && $current === '/') || ($path !== '/' && request()->is(ltrim($path,'/').'*'))) aria-current="page" @endif>{{ $label }}</a>
       @endforeach
     </nav>
-    <a href="{{ url('reserve') }}" class="btn btn-primary">رزرو میز</a>
+    <a href="{{ route('public.reservations.create') }}" class="btn btn-primary">رزرو میز</a>
   </div>
 </header>
 <nav class="dock" aria-label="ناوبری موبایل">
   @foreach ($links as $path => $label)
-    <a href="{{ url($path) }}" @if ($on($path)) aria-current="page" @endif>{{ $label }}</a>
+    <a href="{{ $path }}" @if(($path === '/' && $current === '/') || ($path !== '/' && request()->is(ltrim($path,'/').'*'))) aria-current="page" @endif>{{ $label }}</a>
   @endforeach
 </nav>
