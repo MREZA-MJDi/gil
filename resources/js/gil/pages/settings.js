@@ -45,11 +45,11 @@ export function renderPage(context) {
         const hours = businessHours[index] || { open: '08:00', close: '22:00', closed: false };
         return `<div class=\"wide settings-hours-row\"><b>${day}</b><label>شروع<input class=\"in\" type=\"time\" value=\"${hours.open || '08:00'}\" data-hours-open=\"${index}\"></label><label>پایان<input class=\"in\" type=\"time\" value=\"${hours.close || '22:00'}\" data-hours-close=\"${index}\"></label><label class=\"settings-switch\"><span>تعطیل</span><input type=\"checkbox\" data-hours-closed=\"${index}\" ${hours.closed ? 'checked' : ''}></label></div>`;
     }).join('');
+    const esc = escapeText;
     const weeklyRows = dayNames.map((day, index) => {
         const item = weeklyMenu[index] || { dish: '', e: '🍽️', price: 0, closed: false };
         return `<div class="wide settings-hours-row settings-week-row"><b>${day}</b><label>غذای روز<input class="in" maxlength="120" value="${esc(item.dish || '')}" data-week-dish="${index}"></label><label>ایموجی<input class="in" maxlength="16" value="${esc(item.e || '🍽️')}" data-week-emoji="${index}"></label><label>قیمت<input class="in" type="number" min="0" value="${Number(item.price || 0)}" data-week-price="${index}"></label><label class="settings-switch"><span>تعطیل</span><input type="checkbox" data-week-closed="${index}" ${item.closed ? 'checked' : ''}></label></div>`;
     }).join('');
-    const esc = escapeText;
 
     return bar('تنظیمات مجموعه', 'اطلاعات پایه، دریافت سفارش و تنظیمات رسید')
         + `<div class="settings-grid">
