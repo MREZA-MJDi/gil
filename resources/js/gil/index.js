@@ -144,6 +144,14 @@ function render(){const context={fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CA
 function go(p){page=p;location.hash=p;render();scrollTo(0,0)}
 function theme(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark'}
 $('#rail').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;V[b.dataset.p]?go(b.dataset.p):toast('این بخش هم با همین اجزا ساخته می‌شود')};
+$('#main').addEventListener('input',e=>{
+ if(!e.target.matches('[data-pos-search]'))return;
+ const query=String(e.target.value||'').trim().toLocaleLowerCase('fa-IR');
+ document.querySelectorAll('[data-pos-item]').forEach(card=>{
+  const name=String(card.dataset.posName||'');
+  card.hidden=Boolean(query)&&!name.includes(query);
+ });
+});
 $('#main').onclick=e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-adv]')){const o=orders.find(v=>v.id==x.dataset.adv);if(o.s==2)orders=orders.filter(v=>v!=o);else{o.s++;o.m=0}}
  else if(x=g('[data-cat]'))cat=+x.dataset.cat;
