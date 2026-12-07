@@ -90,6 +90,8 @@ class RecipesController extends Controller
             'use_ratio' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
             'pack_label' => ['nullable', 'string', 'max:80'],
             'low_stock_threshold' => ['nullable', 'numeric', 'min:0', 'max:99999999999.999'],
+            'stock_quantity' => ['sometimes', 'numeric', 'min:0', 'max:99999999999.999'],
+            'idempotency_key' => ['required_with:stock_quantity', 'string', 'min:16', 'max:64', 'regex:/^[A-Za-z0-9._:-]+$/'],
             'cost_per_unit' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'is_active' => ['required', 'boolean'],
         ]);
@@ -102,9 +104,48 @@ class RecipesController extends Controller
                 ]);
             }
 
-            $before = $locked->only(['name', 'unit', 'low_stock_threshold', 'cost_per_unit', 'is_active']);
+            $before = $locked->only(['name', 'unit', 'low_stock_threshold', 'cost_per_unit', 'is_active', 'stock_quantity']);
+            $stockBeforeMilli = (int) round((float) $locked->stock_quantity * 1000);
+            $stockAfterMilli = array_key_exists('stock_quantity', $data)
+                ? (int) round((float) $data['stock_quantity'] * 1000)
+                : $stockBeforeMilli;
+            $movement = null;
+
+            if (array_key_exists('stock_quantity', $data)) {
+                $existing = IngredientInventoryMovement::query()
+                    ->where('idempotency_key', $data['idempotency_key'])->first();
+                $stockHash = hash('sha256', json_encode([
+                    'ingredient_id' => $locked->id,
+                    'stock_quantity' => number_format($stockAfterMilli / 1000, 3, '.', ''),
+                ], JSON_THROW_ON_ERROR));
+                if ($existing && !hash_equals((string) $existing->idempotency_hash, $stockHash)) {
+                    throw ValidationException::withMessages([
+                        'idempotency_key' => 'این کلید قبلاً برای اصلاح موجودی دیگری استفاده شده است.',
+                    ]);
+                }
+                if ($existing) {
+                    // A replay must never overwrite inventory movements made after the original request.
+                    $stockAfterMilli = $stockBeforeMilli;
+                }
+                if (!$existing && $stockAfterMilli !== $stockBeforeMilli) {
+                    $deltaMilli = $stockAfterMilli - $stockBeforeMilli;
+                    $movement = IngredientInventoryMovement::query()->create([
+                        'ingredient_id' => $locked->id,
+                        'user_id' => $request->user()->id,
+                        'movement_type' => $deltaMilli > 0 ? 'inbound' : 'outbound',
+                        'quantity_delta' => number_format($deltaMilli / 1000, 3, '.', ''),
+                        'stock_before' => number_format($stockBeforeMilli / 1000, 3, '.', ''),
+                        'stock_after' => number_format($stockAfterMilli / 1000, 3, '.', ''),
+                        'reason' => 'اصلاح موجودی همراه با ویرایش ماده اولیه',
+                        'idempotency_key' => $data['idempotency_key'],
+                        'idempotency_hash' => $stockHash,
+                    ]);
+                }
+            }
+
             $locked->fill([
                 ...$data,
+                'stock_quantity' => number_format($stockAfterMilli / 1000, 3, '.', ''),
                 'low_stock_threshold' => isset($data['low_stock_threshold'])
                     ? number_format((float) $data['low_stock_threshold'], 3, '.', '') : null,
                 'use_ratio' => $data['use_ratio'] ?? 1,
@@ -114,7 +155,8 @@ class RecipesController extends Controller
                 'name' => $locked->name, 'unit' => $locked->unit,
                 'low_stock_threshold' => $locked->low_stock_threshold,
                 'cost_per_unit' => $locked->cost_per_unit, 'is_active' => $locked->is_active,
-            ], null, $request->user()->id);
+                'stock_quantity' => $locked->stock_quantity,
+            ], $movement?->reason, $request->user()->id);
 
             return $locked;
         }, attempts: 3);

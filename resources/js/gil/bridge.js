@@ -85,19 +85,11 @@ async function persistCrud(data, payload) {
             return api('/ingredients', 'POST', { ...body, stock_quantity: num(fields.quantity) });
         }
 
-        const before = num(data.INV[index]?.[2]);
-        const after = num(fields.quantity);
-        const updated = await api(`/ingredients/${ingredientId}`, 'PATCH', body);
-        const delta = after - before;
-        if (delta !== 0) {
-            await api(`/ingredients/${ingredientId}/movements`, 'POST', {
-                direction: delta > 0 ? 'in' : 'out',
-                quantity: Math.abs(delta),
-                reason: 'اصلاح موجودی از پنل گیلاس',
-                idempotency_key: key(),
-            });
-        }
-        return updated;
+        return api(`/ingredients/${ingredientId}`, 'PATCH', {
+            ...body,
+            stock_quantity: num(fields.quantity),
+            idempotency_key: key(),
+        });
     }
 
     if (entity === 'table') {
@@ -178,7 +170,7 @@ export function bindGilActions(root, data) {
                         return sum + num(data.M[productIndex]?.[2]) * item.quantity;
                     }, 0);
                     const tender = payload.payment === 'cash' ? 'cash' : 'card';
-                    await api('/checkout', 'POST', {
+                    const createdOrder = await api('/checkout', 'POST', {
                         channel: payload.table ? 'dine_in' : 'takeaway',
                         payment_preference: tender === 'cash' ? 'cash' : 'card_terminal',
                         tender,
@@ -187,6 +179,7 @@ export function bindGilActions(root, data) {
                         discount: Math.round(subtotal * num(payload.discount) / 100),
                         idempotency_key: key(),
                     });
+                    window.dispatchEvent(new CustomEvent('gil:order-created', { detail: { order: createdOrder } }));
                     toast('سفارش و پرداخت ثبت شد.');
                     window.location.reload();
                     return;
@@ -253,18 +246,20 @@ export function bindGilActions(root, data) {
                     return;
                 }
 
-                case 'layout-save':
-                    for (const table of payload.tables || []) {
-                        const id = idAt(data.tableIds, Number(table.n) - 1);
-                        if (id) await api(`/tables/${id}`, 'PATCH', {
-                            pos_x: Math.round(table.x),
-                            pos_y: Math.round(table.y),
-                            seats: Math.max(1, Math.min(30, Math.round(num(table.k)))),
-                            shape: ['round', 'square', 'long'][Number(table.s)] || 'square',
-                        });
-                    }
+                case 'layout-save': {
+                    const tables = (payload.tables || []).map(table => ({
+                        id: idAt(data.tableIds, Number(table.n) - 1),
+                        pos_x: Math.max(0, Math.min(100, Math.round(num(table.x)))),
+                        pos_y: Math.max(0, Math.min(100, Math.round(num(table.y)))),
+                        seats: Math.max(1, Math.min(30, Math.round(num(table.k)))),
+                        shape: ['round', 'square', 'long'][Number(table.s)] || 'square',
+                    })).filter(table => table.id > 0);
+                    if (!tables.length) throw new Error('میزی برای ذخیره چیدمان وجود ندارد.');
+                    const result = await api('/tables/layout', 'PUT', { tables });
+                    toast(`چیدمان ${num(result.saved)} میز به‌صورت یکپارچه ذخیره شد.`);
                     window.location.reload();
                     return;
+                }
 
                 case 'pr': {
                     const label = latin(payload.value);
@@ -353,7 +348,17 @@ export function bindGilActions(root, data) {
                 }
 
                 case 'notifications':
+                    try {
+                        localStorage.setItem('gil-alert-sound-enabled', '1');
+                    } catch (_) {}
+                    window.dispatchEvent(new CustomEvent('gil:alerts-enabled'));
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        await Notification.requestPermission();
+                    }
                     window.location.hash = 'ord';
+                    toast(('Notification' in window && Notification.permission === 'granted')
+                        ? 'اعلان مرورگر فعال شد؛ صدای هشدار هم فعال است.'
+                        : 'صدای هشدار فعال شد؛ برای اعلان دسکتاپ مجوز مرورگر را بده.');
                     return;
 
                 case 'shift-open':

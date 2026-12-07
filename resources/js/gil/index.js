@@ -27,6 +27,64 @@ const NAV=[['home','امروز'],['pos','صندوق'],['ord','سفارش‌ها'
 const STG=[['جدید','var(--blue)','شروع کنید'],['در آشپزخانه','var(--amber)','آماده است'],['آماده سرو','var(--leaf)','تحویل شد']];
 let page='home',cat=0,cart={},table=0,disc=0,pay='card',oid=1042;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1900)};
+let notificationCursor=Math.max(0,Number(metrics.nextNumber||1)-1),knownLow=new Set(),lowInitialized=false,alertAudio=null;
+function playAlert(){
+ try{
+  if(localStorage.getItem('gil-alert-sound-enabled')!=='1')return;
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  alertAudio=alertAudio||new Audio();if(alertAudio.state==='suspended')alertAudio.resume();
+  const oscillator=alertAudio.createOscillator(),gain=alertAudio.createGain();
+  oscillator.type='sine';oscillator.frequency.setValueAtTime(880,alertAudio.currentTime);
+  gain.gain.setValueAtTime(0.0001,alertAudio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.18,alertAudio.currentTime+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,alertAudio.currentTime+0.42);
+  oscillator.connect(gain);gain.connect(alertAudio.destination);oscillator.start();oscillator.stop(alertAudio.currentTime+0.44);
+ }catch(error){console.debug('GIL alert audio unavailable',error)}
+}
+function browserNotice(title,body,tag){
+ if('Notification'in window&&Notification.permission==='granted'){
+  const notice=new Notification(title,{body,tag,renotify:false});
+  notice.onclick=()=>{window.focus();window.location.hash='ord';notice.close()};
+ }else toast(body);
+}
+async function pollPanelNotifications(){
+ if(preview)return;
+ try{
+  const response=await fetch('/admin/api/notifications?after_order_id='+notificationCursor,{credentials:'same-origin',headers:{Accept:'application/json'}});
+  if(!response.ok)return;
+  const payload=await response.json(),result=payload?.data||payload;
+  const newOrders=Array.isArray(result.orders)?result.orders:[];
+  const lowRows=Array.isArray(result.low_stock)?result.low_stock:[];
+  if(newOrders.length){
+   notificationCursor=Math.max(notificationCursor,...newOrders.map(order=>Number(order.id)||0));
+   playAlert();
+   for(const order of newOrders.slice(0,8)){
+    const label=order.table||order.customer_name||'سفارش جدید';
+    browserNotice('سفارش جدید · #'+(order.number||order.id),label+' · '+(order.items||'')+' · '+Number(order.total||0).toLocaleString('fa-IR')+' تومان','gil-order-'+order.id);
+   }
+  }else notificationCursor=Math.max(notificationCursor,Number(result.next_order_id)||0);
+  const currentLow=new Set(lowRows.map(item=>String(item.id)));
+  const newlyLow=lowInitialized?lowRows.filter(item=>!knownLow.has(String(item.id))):[];
+  if(newlyLow.length){
+   playAlert();
+   for(const item of newlyLow.slice(0,8)){
+    browserNotice('هشدار کمبود موجودی',item.name+' · موجودی '+item.stock_quantity+' '+item.unit+' (حداقل '+item.low_stock_threshold+')','gil-stock-'+item.id);
+   }
+  }
+  knownLow=currentLow;lowInitialized=true;
+ }catch(error){console.debug('GIL notification polling failed',error)}
+}
+if(!preview && typeof window !== 'undefined'){
+ pollPanelNotifications();
+ const notificationTimer=window.setInterval(pollPanelNotifications,7000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollPanelNotifications()});
+ window.addEventListener('gil:alerts-enabled',playAlert);
+ window.addEventListener('gil:order-created',event=>{
+  const order=event.detail?.order||{};
+  playAlert();
+  browserNotice('سفارش جدید · #'+(order.number||order.id||''),(order.items||[]).map(item=>(item.quantity||1)+'× '+(item.name||'')).join('، ')+' · '+Number(order.total||0).toLocaleString('fa-IR')+' تومان','gil-order-'+(order.id||'checkout'));
+ });
+}
 const bar=(t,s,x='')=>`<div class="bar"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="grow"></div>${x}<input class="find" placeholder="جستجوی شماره سفارش، موبایل یا میز" aria-label="جستجو"><button class="ib" data-notifications="1" aria-label="اعلان‌ها">${svg('bell')}<b>${fa(LOW.length)}</b></button><button class="ib" data-theme-toggle="1" aria-label="تغییر تم">${svg('moon')}</button></div>`;
 function area(){const w=100,h=40,mx=Math.max(1,...HRS),p=HRS.map((v,i)=>[i/Math.max(1,HRS.length-1)*w,h-4-v/mx*(h-12)]),l=p.map(a=>a.join(',')).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${h} ${l} ${w},${h}" fill="rgba(255,255,255,.14)"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const tk=o=>{const c=o.m>15?'var(--cherry)':STG[o.s][1];return `<button class="tk" style="--c:${c}" data-adv="${o.id}"><div class="t">${o.t}<span>#${fa(o.id)}</span></div><div class="it">${o.i}</div><span class="go">${fa(o.m)} دقیقه · ${STG[o.s][2]}</span></button>`};
