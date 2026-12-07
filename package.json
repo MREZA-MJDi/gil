@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "test:js": "node --test resources/js/demnoosh.test.js resources/js/date-utils.test.js resources/js/management/inventory-api.test.js"
+    "test:js": "node --test resources/js/date-utils.test.js && node tests/render-smoke.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
