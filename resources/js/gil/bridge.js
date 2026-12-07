@@ -381,6 +381,21 @@ export function bindGilActions(root, data) {
                     window.location.reload();
                     return;
 
+                case 'settings-media': {
+                    const file = payload.media?.image;
+                    const slot = String(payload.media?.slot || '');
+                    if (!/^(hero|home_tile_menu|home_tile_reservation|home_tile_story|menu_cover|brand_logo|story_main|story_small|gallery_[123]|home_showcase_background|home_reservation_banner|reservation_cover)$/.test(slot)) throw new Error('جایگاه تصویر معتبر نیست.');
+                    if (!(file instanceof File) || !file.type.startsWith('image/')) throw new Error('ابتدا یک تصویر معتبر انتخاب یا رها کنید.');
+                    const body = new FormData();
+                    body.set('slot', slot);
+                    body.set('image', file);
+                    body.set('alt_text', String(payload.media?.alt_text || '').trim());
+                    await api('/media', 'POST', body);
+                    toast('تصویر این بخش به‌روزرسانی شد.');
+                    window.location.reload();
+                    return;
+                }
+
                 case 'settings-logo': {
                     const file = payload.logo?.image;
                     if (!(file instanceof File)) throw new Error('ابتدا فایل لوگو را انتخاب کنید.');
