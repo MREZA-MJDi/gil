@@ -79,6 +79,11 @@ if(!preview){
  const notificationTimer=window.setInterval(pollPanelNotifications,7000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollPanelNotifications()});
  window.addEventListener('gil:alerts-enabled',playAlert);
+ window.addEventListener('gil:order-created',event=>{
+  const order=event.detail?.order||{};
+  playAlert();
+  browserNotice('سفارش جدید · #'+(order.number||order.id||''),(order.items||[]).map(item=>(item.quantity||1)+'× '+(item.name||'')).join('، ')+' · '+Number(order.total||0).toLocaleString('fa-IR')+' تومان','gil-order-'+(order.id||'checkout'));
+ });
 }
 const bar=(t,s,x='')=>`<div class="bar"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="grow"></div>${x}<input class="find" placeholder="جستجوی شماره سفارش، موبایل یا میز" aria-label="جستجو"><button class="ib" data-notifications="1" aria-label="اعلان‌ها">${svg('bell')}<b>${fa(LOW.length)}</b></button><button class="ib" data-theme-toggle="1" aria-label="تغییر تم">${svg('moon')}</button></div>`;
 function area(){const w=100,h=40,mx=Math.max(1,...HRS),p=HRS.map((v,i)=>[i/Math.max(1,HRS.length-1)*w,h-4-v/mx*(h-12)]),l=p.map(a=>a.join(',')).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${h} ${l} ${w},${h}" fill="rgba(255,255,255,.14)"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
