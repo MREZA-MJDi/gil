@@ -170,7 +170,7 @@ export function bindGilActions(root, data) {
                         return sum + num(data.M[productIndex]?.[2]) * item.quantity;
                     }, 0);
                     const tender = payload.payment === 'cash' ? 'cash' : 'card';
-                    await api('/checkout', 'POST', {
+                    const createdOrder = await api('/checkout', 'POST', {
                         channel: payload.table ? 'dine_in' : 'takeaway',
                         payment_preference: tender === 'cash' ? 'cash' : 'card_terminal',
                         tender,
@@ -179,6 +179,7 @@ export function bindGilActions(root, data) {
                         discount: Math.round(subtotal * num(payload.discount) / 100),
                         idempotency_key: key(),
                     });
+                    window.dispatchEvent(new CustomEvent('gil:order-created', { detail: { order: createdOrder } }));
                     toast('سفارش و پرداخت ثبت شد.');
                     window.location.reload();
                     return;
