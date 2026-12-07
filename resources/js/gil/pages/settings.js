@@ -12,7 +12,22 @@ export function renderPage(context) {
         ['story_small', 'تصویر مکمل معرفی'], ['gallery_1', 'گالری تصویر ۱'],
         ['gallery_2', 'گالری تصویر ۲'], ['gallery_3', 'گالری تصویر ۳'],
         ['home_showcase_background', 'پس‌زمینه پیشنهادها'], ['home_reservation_banner', 'بنر رزرو صفحه خانه'],
-        ['reservation_cover', 'کاور رزرو']
+        ['reservation_cover', 'کاور رزرو'],
+        ['home_hero', 'تصویر اصلی کارت قهرمان خانه'],
+        ['home_special', 'تصویر کارت ویژه امروز'],
+        ['home_colleague', 'تصویر کارت ناهار همکار'],
+        ['home_bento_qr', 'تصویر کارت منوی هوشمند QR'],
+        ['home_bento_reservation', 'تصویر کارت رزرو آنلاین'],
+        ['home_bento_homemade', 'تصویر کارت محصولات خانگی'],
+        ['home_bento_colleague', 'تصویر کارت ناهار همکاران'],
+        ['specials_loyalty', 'تصویر کارت باشگاه و وفاداری همکاران'],
+        ['specials_weekly', 'تصویر کارت برنامه هفتگی ناهار'],
+        ['about_story', 'تصویر کارت داستان مجموعه'],
+        ['about_gallery_1', 'تصویر کارت گالری پنجره'],
+        ['about_gallery_2', 'تصویر کارت گالری ویترین صبح'],
+        ['about_gallery_3', 'تصویر کارت گالری بالکن سبز'],
+        ['about_gallery_4', 'تصویر کارت گالری چای عصرانه'],
+        ['table_special', 'تصویر کارت پیشنهاد ویژه منوی میز']
     ];
     const assets = settings.media_assets || {};
     const esc = escapeText;
