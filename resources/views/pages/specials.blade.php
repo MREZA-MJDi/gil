@@ -1,36 +1,39 @@
-@extends('layouts.app')
-@section('title', 'ناهار همکار | '.$site['brand']['name'])
-@section('content')
-<section class="section" data-colleague>
-  <div class="container">
-    <div class="head"><div><h1 style="font-size:clamp(30px,5vw,48px)">همکار جان، ناهارت با ما</h1>
-      <p>هر روز یک غذای خانگی با ۱۵٪ تخفیف تا دم واحد. خرید نهم، دهمی مهمان ما.</p></div></div>
+<section class="page" data-page="specials">
+  <div class="wrap">
+    <div class="phead"><span class="kicker" style="color:var(--leaf)">🛍️ باشگاه همکاران پاساژ</span><h1>همکار جان، ناهارت با ما!</h1><p>هر روز یه غذای خونگی مخصوص همکارای پاساژ، با تخفیف ۱۵٪ و تحویل تا دم واحد. ۹ تا بخری، دهمی مهمون ما 🍒</p></div>
 
-    <div class="week" data-week>
-      @foreach ($site['week'] as $i => $w)
-        <div class="day" data-day="{{ $i }}"><small>{{ $w['d'] }}</small><b>{{ $w['dish'] }}</b>
-          <span>{{ $w['price'] ? number_format($w['price'] * .85).' تومان' : 'تعطیل' }}</span></div>
-      @endforeach
+    <div class="club">
+      <div>
+        <div class="steps3">
+          <div class="st3 rv"><b>۱</b><h4>شماره واحدت رو بزن</h4><p>یه بار ثبت کنی، دفعه‌های بعد یادمون می‌مونه.</p></div>
+          <div class="st3 rv d1"><b>۲</b><h4>غذای امروز رو بردار</h4><p>منوی همکار هر روز عوض میشه.</p></div>
+          <div class="st3 rv d2"><b>۳</b><h4>داغ‌داغ میاریم دم مغازه</h4><p>سر ساعتی که خودت گفتی.</p></div>
+        </div>
+      </div>
+      <div class="rv d1">
+        <div class="lcard">
+          <div class="lt"><div><small>کارت همکار</small><h4>خانه گیلاسی</h4><small id="stampTxt">۶ از ۱۰ مهر</small></div><svg width="54" height="54"><use href="#ch"/></svg></div>
+          <div class="stamps" id="stamps"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="split" style="margin-top:28px">
-      <form class="panel" style="display:grid;gap:14px" onsubmit="return false" data-colform>
-        <h2>سفارش ناهار</h2>
-        <label class="field">شماره واحد یا نام مغازه<input class="input" name="unit" required></label>
-        <label class="field">نام شما<input class="input" name="name" required autocomplete="name"></label>
-        <div><b>ساعت تحویل</b>
-          <div class="options" data-hours-pick>
-            @foreach (['۱۲:۰۰', '۱۲:۳۰', '۱۳:۰۰', '۱۳:۳۰'] as $t) <button type="button" class="opt" aria-pressed="false">{{ $t }}</button> @endforeach
-          </div></div>
-        <button class="btn btn-primary" data-colsubmit>ثبت سفارش</button>
-        <small class="muted">سفارش‌ها تا ساعت ۱۲ ظهر ثبت می‌شوند.</small>
+    <div class="sec" style="padding-bottom:30px">
+      <div class="sh rv"><div><span class="kicker" style="color:var(--leaf)">📅 برنامه‌ی هفته</span><h2>منوی ناهار همکار</h2></div><p class="muted">امروز هایلایت شده</p></div>
+      <div class="week rv" id="week"></div>
+    </div>
+
+    <div class="card rv" style="margin-bottom:60px">
+      <h3 class="h2" style="font-size:24px;margin-bottom:6px">سفارش ناهار همکار</h3>
+      <p class="muted" style="margin-bottom:18px">سفارش‌ها تا ساعت ۱۲ ظهر ثبت میشن.</p>
+      <form class="form" id="colForm">
+        <label class="f">شماره واحد / نام مغازه<input class="inp" name="unit" placeholder="مثلاً واحد ۱۸ – پوشاک نیلی" required></label>
+        <label class="f">نام شما<input class="inp" name="name" placeholder="مثلاً سارا" required></label>
+        <label class="f">غذا<select class="inp" name="dish" id="colDishSel"></select></label>
+        <label class="f">تعداد<select class="inp" name="cnt"><option>۱</option><option>۲</option><option>۳</option><option>۴</option><option>۵</option></select></label>
+        <label class="f full">ساعت تحویل<div class="times" id="colTimes"></div></label>
+        <button class="btn btn-l full" type="submit">ثبت سفارش و ارسال تا دم واحد 🛵</button>
       </form>
-      <div class="panel card-stamp">
-        <small>کارت همکار</small><h3>{{ $site['brand']['name'] }}</h3>
-        <div class="stamps" data-stamps data-count="6">@for ($i = 0; $i < 10; $i++) <i></i> @endfor</div>
-        <small data-stamp-txt></small>
-      </div>
     </div>
   </div>
 </section>
-@endsection

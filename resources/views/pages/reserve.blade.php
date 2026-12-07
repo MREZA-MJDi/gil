@@ -1,46 +1,29 @@
-@extends('layouts.app')
-@section('title', 'رزرو میز | '.$site['brand']['name'])
-@section('content')
-<section class="section">
-  <div class="container" data-reserve>
-    <div class="head"><div><h1 style="font-size:clamp(30px,5vw,48px)">میزتان را از قبل نگه دارید</h1><p>چهار انتخاب ساده؛ تأیید با پیامک می‌آید.</p></div></div>
-    <div class="split">
+<section class="page" data-page="reserve">
+  <div class="wrap">
+    <div class="phead"><span class="kicker">🗓️ رزرو آنلاین</span><h1>میزت رو از قبل نگه دار</h1><p>چهار قدم ساده؛ تأییدش با پیامک برات میاد.</p></div>
+    <div class="rz" style="padding-bottom:60px">
       <div>
-        <div class="panel"><h3>کدام روز؟</h3>
-          <div class="options" data-pick="date">
-            @foreach (['امروز', 'فردا', 'پس‌فردا'] as $d) <button type="button" class="opt" aria-pressed="false">{{ $d }}</button> @endforeach
-          </div></div>
-        <div class="panel"><h3>چه ساعتی؟</h3>
-          <div class="options" data-pick="time">
-            @foreach (['۹:۰۰', '۱۱:۳۰', '۱۴:۰۰', '۱۷:۰۰', '۲۰:۳۰'] as $t) <button type="button" class="opt" aria-pressed="false">{{ $t }}</button> @endforeach
-          </div></div>
-        <div class="panel"><h3>چند نفر و کجا؟</h3>
-          <div class="options">
-            <button type="button" class="opt" data-ppl="-1" aria-label="کمتر">−</button>
-            <b class="opt" data-ppl-out>۲ نفر</b>
-            <button type="button" class="opt" data-ppl="1" aria-label="بیشتر">+</button>
-          </div>
-          <div class="options" data-pick="area">
-            @foreach (['کنار پنجره', 'بالکن', 'داخل سالن'] as $a) <button type="button" class="opt" aria-pressed="false">{{ $a }}</button> @endforeach
-          </div></div>
-        <div class="panel"><h3>مشخصات</h3>
-          <div style="display:grid;gap:14px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-            <label class="field">نام و نام خانوادگی<input class="input" name="name" autocomplete="name"></label>
-            <label class="field">شماره موبایل<input class="input" name="phone" inputmode="tel" autocomplete="tel"></label>
+        <div class="rstep rv"><h3><i>۱</i>کدوم روز؟</h3><div class="dates" id="rDates"></div></div>
+        <div class="rstep rv"><h3><i>۲</i>چه ساعتی؟</h3><div class="times" id="rTimes"></div></div>
+        <div class="rstep rv"><h3><i>۳</i>چند نفر و کجا بشینید؟</h3>
+          <div class="stepper" style="margin-bottom:16px"><button type="button" data-ppl="-1">−</button><b id="rPpl">۲ نفر</b><button type="button" data-ppl="1">+</button></div>
+          <div class="areas" id="rAreas"></div></div>
+        <div class="rstep rv"><h3><i>۴</i>مشخصات</h3>
+          <div class="form">
+            <label class="f">نام و نام خانوادگی<input class="inp" id="rName" placeholder="مثلاً مریم احمدی"></label>
+            <label class="f">شماره موبایل<input class="inp" id="rPhone" inputmode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰"></label>
+            <label class="f full">مناسبت یا توضیح (اختیاری)<select class="inp" id="rOcc"><option>بدون مناسبت</option><option>🎂 تولد</option><option>💍 سالگرد</option><option>💼 جلسه کاری</option><option>👨‍👩‍👧 دورهمی خانوادگی</option></select></label>
           </div></div>
       </div>
-      <aside class="panel summary">
-        <h3>خلاصه‌ی رزرو</h3>
-        <dl>
-          <dt>روز</dt><dd data-out="date">انتخاب نشده</dd>
-          <dt>ساعت</dt><dd data-out="time">انتخاب نشده</dd>
-          <dt>تعداد</dt><dd data-ppl-out>۲ نفر</dd>
-          <dt>محل</dt><dd data-out="area">فرقی ندارد</dd>
-        </dl>
-        <button class="btn btn-primary" style="width:100%" data-submit>ثبت درخواست رزرو</button>
-        <p class="muted" style="font-size:13px;margin-top:12px">تا ۱۵ دقیقه بعد از ساعت رزرو، میزتان نگه داشته می‌شود.</p>
+      <aside class="summary rv d1">
+        <h3>خلاصه‌ی رزرو 🍒</h3>
+        <div class="ln"><span>روز</span><b id="sDate" class="e">انتخاب نشده</b></div>
+        <div class="ln"><span>ساعت</span><b id="sTime" class="e">انتخاب نشده</b></div>
+        <div class="ln"><span>تعداد</span><b id="sPpl">۲ نفر</b></div>
+        <div class="ln"><span>محل نشستن</span><b id="sArea">فرقی نمی‌کنه</b></div>
+        <button class="btn btn-p" id="rSubmit">تأیید و ثبت رزرو</button>
+        <div class="note">تا ۱۵ دقیقه بعد از ساعت رزرو، میزت منتظرته.</div>
       </aside>
     </div>
   </div>
 </section>
-@endsection

@@ -1,10 +1,11 @@
-<footer class="site-footer">
-  <div class="container">
-    <div class="cols">
-      <div><h4>{{ $site['brand']['name'] }}</h4><p>گوشه‌ای دنج و گیلاسی میان پاساژ. منتظرتان هستیم.</p></div>
-      <div><h4>ساعت کاری</h4><ul><li>شنبه تا پنجشنبه: ۸ تا ۲۲</li><li>جمعه: ۹ تا ۲۳</li></ul></div>
-      <div><h4>تماس</h4><ul><li>{{ $site['brand']['phone'] }}</li><li>{{ $site['brand']['address'] }}</li></ul></div>
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a href="#home" class="brand"><svg width="42" height="42"><use href="#ch"/></svg><div>خانه گیلاسی<small>صبحونه و عصرونه سرا</small></div></a><p style="font-size:14px;opacity:.7;margin-top:12px;max-width:280px">یه گوشه‌ی دنج و گیلاسی وسط پاساژ. منتظرتیم!</p></div>
+      <div><h5>صفحه‌ها</h5><ul><li><a href="#menu">منو</a></li><li><a href="#specials">ناهار همکار</a></li><li><a href="#reserve">رزرو میز</a></li><li><a href="#about">درباره ما</a></li></ul></div>
+      <div><h5>ساعت کاری</h5><ul><li>شنبه تا پنج‌شنبه: ۸ تا ۲۲</li><li>جمعه: ۹ تا ۲۳</li><li>ناهار همکار: ۱۲ تا ۱۴</li></ul></div>
+      <div><h5>ارتباط</h5><ul><li>☎️ ۰۲۱-۰۰۰۰۰۰۰۰</li><li>📍 پاساژ [نام]، واحد [شماره]</li><li>📷 اینستاگرام: [آیدی]</li></ul></div>
     </div>
-    <small>© {{ $site['brand']['name'] }}</small>
+    <div class="fbot"><span>© خانه گیلاسی · همه‌ی حقوق محفوظه</span><span>ساخته‌شده با 🍒 و لاراول</span></div>
   </div>
 </footer>

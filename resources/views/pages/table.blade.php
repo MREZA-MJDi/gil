@@ -1,19 +1,13 @@
-@extends('layouts.app')
-@section('title', 'میز '.$table.' | '.$site['brand']['name'])
-@section('bare', true)
-@section('content')
-<section class="section" style="padding-top:32px">
-  <div class="container" data-table>
-    <div class="head">
-      <div><span class="status"><i></i> وصل به آشپزخانه</span>
-        <h1 style="font-size:clamp(28px,5vw,44px);margin-top:12px">میز {{ $table }}</h1>
-        <p>انتخاب کنید و ثبت کنید؛ سفارش مستقیم به آشپزخانه می‌رود.</p></div>
+<section class="page" data-page="table">
+  <div class="wrap">
+    <div class="demo-note">🧪 دمو: این صفحه بعد از اسکن QR روی میز باز میشه (لینک: <code>#table?t=شماره</code>) · تغییر میز: <select id="tSel"></select></div>
+    <div class="t-head">
+      <div><span class="pill"><i class="dot"></i> وصل به آشپزخونه</span><h1>سلام! خوش اومدی به <b>میز <span id="tNo">۷</span></b></h1><p>انتخاب کن، ثبت کن؛ سفارش مستقیم میره آشپزخونه.</p></div>
+      <div class="t-actions"><button data-act="waiter">🙋‍♀️ صدا زدن گارسون</button><button data-act="bill">🧾 درخواست صورتحساب</button></div>
     </div>
-    <div class="grid">@foreach ($site['menu'] as $item) <x-menu-card :item="$item" order /> @endforeach</div>
+    <div class="t-special"><span class="e">🍲</span><div><b>امروز استثنائاً آش با قلم داریم!</b><small data-portion-txt>۱۴ پرس مونده</small></div><button class="addb" data-add="99">+ افزودن</button></div>
+    <div class="tabs" id="tTabs"></div>
+    <div class="tlist" id="tList"></div>
   </div>
+  <div class="cartbar" id="cartbar"><div class="cnt"><i id="cbCount">۰</i><div>آیتم · <b id="cbTotal">۰ تومان</b></div></div><button data-open="mCart">مشاهده سبد ←</button></div>
 </section>
-<div class="cartbar" id="cartbar">
-  <span><span data-cart-count>۰</span> آیتم · <span data-cart-total>۰ تومان</span></span>
-  <button class="btn btn-light" style="min-height:40px">ثبت سفارش</button>
-</div>
-@endsection

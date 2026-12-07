@@ -1,19 +1,10 @@
-@extends('layouts.app')
-@section('title', 'منو | '.$site['brand']['name'])
-@section('content')
-<section class="section">
-  <div class="container" data-menu>
-    <div class="head"><div><h1 style="font-size:clamp(30px,5vw,48px)">منوی کامل</h1><p>از صبحانه‌ی سنتی تا برانچ، کیک و نوشیدنی‌های گیلاسی.</p></div></div>
-    <div class="tools">
-      <div class="chips" data-filters>
-        <button class="chip" data-filter="all" aria-pressed="true">همه</button>
-        @foreach ($site['cats'] as $key => $label)
-          <button class="chip" data-filter="{{ $key }}" aria-pressed="false">{{ $label }}</button>
-        @endforeach
-      </div>
-      <input class="search" type="search" data-search placeholder="جستجو: پنکیک، لاته، گیاهی" aria-label="جستجو در منو">
+<section class="page" data-page="menu">
+  <div class="wrap">
+    <div class="phead"><span class="kicker">🍽️ منوی کامل</span><h1>هرچی دلت بخواد، خونگی</h1><p>از صبحونه‌ی سنتی تا برانچ و کیک و نوشیدنی‌های گیلاسی. قیمت‌ها به‌روزه و مستقیم از داشبورد میاد.</p></div>
+    <div class="mtools">
+      <div class="search"><span>🔍</span><input class="" id="mSearch" placeholder="جستجو… مثلاً پنکیک، لاته، گیاهی"></div>
+      <div class="chips" id="mChips"></div>
     </div>
-    <div class="grid">@foreach ($site['menu'] as $item) <x-menu-card :item="$item" /> @endforeach</div>
+    <div class="grid" id="menuGrid" style="padding-bottom:40px"></div>
   </div>
 </section>
-@endsection

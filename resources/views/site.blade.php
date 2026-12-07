@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('content')
+  @include('pages.home')
+  @include('pages.menu')
+  @include('pages.specials')
+  @include('pages.reserve')
+  @include('pages.table')
+  @include('pages.about')
+@endsection
