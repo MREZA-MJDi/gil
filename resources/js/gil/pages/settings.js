@@ -1,4 +1,4 @@
-import { escapeText } from './data.js';
+import { escapeText } from '../data.js';
 export function renderPage(context) {
     const { bar, settings = {} } = context;
     const percent = value => (Number(value || 0) / 100).toFixed(2).replace(/\.00$/, '');
