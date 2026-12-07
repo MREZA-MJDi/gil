@@ -69,6 +69,7 @@ export async function openImageCropper(file, slot) {
     dialog.querySelector('.gil-crop-close').addEventListener('click', () => dialog.close('cancel'));
     draw();
     dialog.showModal();
+    dialog.querySelector('.gil-crop-save').addEventListener('click', () => dialog.close('save'));
     const result = await new Promise(resolve => {
         dialog.addEventListener('close', async () => {
             if (dialog.returnValue !== 'save') { resolve(null); return; }
@@ -80,8 +81,7 @@ export async function openImageCropper(file, slot) {
             out.toBlob(blob => resolve(blob ? new File([blob], file.name.replace(/\\.[^.]+$/, '') + '-cropped.jpg', { type: 'image/jpeg', lastModified: Date.now() }) : null), 'image/jpeg', .94);
         }, { once: true });
     });
-    dialog.querySelector('.gil-crop-save').addEventListener('click', () => dialog.close('save'));
-    // The save handler must be bound before the dialog is submitted.
+    // The crop result keeps the source crop's native pixel dimensions.
     URL.revokeObjectURL(url);
     dialog.remove();
     if (!result) return null;
