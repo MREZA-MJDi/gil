@@ -94,6 +94,7 @@ class SettingsController extends Controller
     private function settingsData(RestaurantSetting $settings): array
     {
         $data = $settings->toArray();
+        $data['currency_label'] = 'تومان';
         $logo = SiteMediaAsset::query()->where('slot', 'brand_logo')->first();
         $data['brand_logo_url'] = $logo?->url
             ?? ($settings->logo_path ? Storage::disk('public')->url($settings->logo_path) : null);
