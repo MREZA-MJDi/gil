@@ -85,19 +85,11 @@ async function persistCrud(data, payload) {
             return api('/ingredients', 'POST', { ...body, stock_quantity: num(fields.quantity) });
         }
 
-        const before = num(data.INV[index]?.[2]);
-        const after = num(fields.quantity);
-        const updated = await api(`/ingredients/${ingredientId}`, 'PATCH', body);
-        const delta = after - before;
-        if (delta !== 0) {
-            await api(`/ingredients/${ingredientId}/movements`, 'POST', {
-                direction: delta > 0 ? 'in' : 'out',
-                quantity: Math.abs(delta),
-                reason: 'اصلاح موجودی از پنل گیلاس',
-                idempotency_key: key(),
-            });
-        }
-        return updated;
+        return api(`/ingredients/${ingredientId}`, 'PATCH', {
+            ...body,
+            stock_quantity: num(fields.quantity),
+            idempotency_key: key(),
+        });
     }
 
     if (entity === 'table') {
