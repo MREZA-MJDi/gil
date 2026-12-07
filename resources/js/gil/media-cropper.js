@@ -46,7 +46,7 @@ export async function openImageCropper(file, slot) {
         const c = crop();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(image, c.x, c.y, c.width, c.height, 0, 0, canvas.width, canvas.height);
-        output.value = zoom.toFixed(2).replace(/\\.?0+$/, '') + '×';
+        output.value = zoom.toFixed(2).replace(/\.?0+$/, '') + '×';
     };
     let pointer = null;
     stage.addEventListener('pointerdown', event => {
