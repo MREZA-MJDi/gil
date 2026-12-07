@@ -269,7 +269,7 @@ class GilPanelDataService
                 'name' => (string) $settings->name,
                 'phone' => (string) ($settings->phone ?? ''),
                 'address' => (string) ($settings->address ?? ''),
-                'currency_label' => (string) $settings->currency_label,
+                'currency_label' => 'تومان',
                 'currency_locked' => Product::query()->exists() || Order::query()->exists(),
                 'tax_basis_points' => (int) $settings->tax_basis_points,
                 'service_basis_points' => (int) $settings->service_basis_points,
