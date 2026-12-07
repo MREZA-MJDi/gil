@@ -1601,3 +1601,43 @@ body.page-home {
 @media(prefers-reduced-motion:reduce){.page-home .best-food .fc__slide,.page-home .best-food .fc__img img,.page-home .home-photo-gallery figure img,.page-qr .kg-qr-product,.page-qr .kg-qr-product-photo img{transition:none!important}}
 
 .page-home .best-food[style*="--best-food-image"]{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,48px);border:1px solid #ffffff20;border-radius:26px;background:linear-gradient(180deg,#0d0f11d9,#0d0f11f2),var(--best-food-image) center/cover no-repeat;box-shadow:0 24px 70px #0005}
+
+
+/* Unified food-card media: image is the card surface, content stays readable above it. */
+.page-menu .cards .card{isolation:isolate;min-height:clamp(190px,22vw,260px);height:auto;aspect-ratio:4/5;padding:16px;justify-content:flex-end;background:#211b19}
+.page-menu .cards .card>img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.page-menu .cards .card:hover>img{transform:scale(1.045)}
+.page-menu .cards .card::after{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.06) 20%,rgba(0,0,0,.12) 42%,rgba(0,0,0,.78) 100%)}
+.page-menu .cards .card .p{z-index:3;left:auto;right:14px;top:14px;background:rgba(20,16,16,.68);backdrop-filter:blur(8px)}
+.page-menu .cards .card .n,.page-menu .cards .card .s{z-index:3;text-shadow:0 1px 8px #0008}
+.page-menu .cards .card [data-menu-image-fallback]{z-index:0;background:linear-gradient(135deg,#3b2927,#171313);color:#fff}
+.page-menu .stage-feature .plate{background:#211b19}
+.page-menu .stage-feature .plate img{width:100%;height:100%;object-fit:cover;object-position:center}
+.page-qr .kg-qr-products{align-items:stretch}
+.page-qr .kg-qr-product{position:relative;isolation:isolate;min-height:clamp(250px,28vw,340px);aspect-ratio:4/5;overflow:hidden;background:#211b19}
+.page-qr .kg-qr-product-photo{position:absolute;inset:0;height:100%;aspect-ratio:auto;background:#211b19;z-index:0}
+.page-qr .kg-qr-product-photo img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.page-qr .kg-qr-product-photo>span{z-index:0;color:#fff;background:linear-gradient(135deg,#493331,#211b19)}
+.page-qr .kg-qr-product::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.02) 24%,rgba(0,0,0,.18) 48%,rgba(0,0,0,.88) 100%)}
+.page-qr .kg-qr-product-body{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:8px;min-height:100%;padding:16px;color:#fff;background:transparent}
+.page-qr .kg-qr-product-body h3,.page-qr .kg-qr-product-body p{color:#fff;text-shadow:0 1px 8px #0008}
+.page-qr .kg-qr-product-body p{min-height:0;opacity:.88}
+.page-qr .kg-qr-product-price{color:#fff;font-size:15px;font-weight:900}
+.page-qr .kg-qr-options{max-height:92px;overflow:auto;padding:2px 0;scrollbar-width:thin}
+.page-qr .kg-qr-options label{background:rgba(18,14,14,.62);border-color:#ffffff30;color:#fff;backdrop-filter:blur(8px)}
+.page-qr .kg-qr-options small{color:#fff}
+.page-qr .kg-qr-add{min-height:42px;margin-top:2px;background:#a83249;border:1px solid #ffffff30;box-shadow:0 8px 20px #0003}
+.page-qr .kg-qr-add:hover{background:#85263a}
+.page-qr .kg-qr-product:hover .kg-qr-product-photo img{transform:scale(1.045)}
+@media(max-width:520px){
+ .page-menu .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .page-menu .cards .card{min-height:0;aspect-ratio:4/5;padding:12px}
+ .page-menu .cards .card .n{font-size:13px}
+ .page-qr .kg-qr-products{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-qr .kg-qr-product{min-height:0;aspect-ratio:4/5;border-radius:15px}
+ .page-qr .kg-qr-product-body{padding:11px;gap:6px}
+ .page-qr .kg-qr-product-body h3{font-size:12px}
+ .page-qr .kg-qr-product-body p{font-size:10px}
+ .page-qr .kg-qr-options{max-height:76px}
+}
+@media(max-width:360px){.page-qr .kg-qr-products{grid-template-columns:1fr}.page-qr .kg-qr-product{aspect-ratio:5/4}}
