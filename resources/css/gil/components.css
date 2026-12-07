@@ -14,3 +14,36 @@
 .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.mc{border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--surf)}.mc.off{opacity:.55}.mc .art{height:78px;display:grid;place-items:center;background:var(--s);color:var(--f);font-size:34px;font-weight:800}.mc .bd{padding:12px 14px;display:flex;flex-direction:column;gap:8px}.mc .row{display:flex;align-items:center;gap:10px}
 .ring{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--rc,var(--leaf)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}.ring b{width:36px;height:36px;border-radius:50%;background:var(--surf);display:grid;place-items:center;font-size:12px}
 @media(max-width:700px){.oc{grid-template-columns:1fr auto}}
+
+
+/* Menu manager product cards — photo-led without changing CRUD controls */
+.mg .mc { position: relative; }
+.mg .mc .art {
+    position: relative;
+    height: 174px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #302725;
+    color: #fff;
+}
+.mg .mc .art img {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .4s ease;
+}
+.mg .mc:hover .art img { transform: scale(1.04); }
+.mg .mc .art::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15,12,11,.02), rgba(15,12,11,.6));
+}
+.mg .mc .art span { align-self: end; justify-self: start; padding: 0 13px 12px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.mg .mc .bd { background: var(--surf); }
+@media(max-width:560px) { .mg { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; } .mg .mc .art { height: 145px; } }
