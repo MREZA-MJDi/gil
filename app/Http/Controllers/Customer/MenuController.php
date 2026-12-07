@@ -41,7 +41,6 @@ class MenuController extends Controller
                 'dataEndpoint' => route('customer.menu.data', ['token' => $token]),
                 'orderEndpoint' => route('customer.menu.orders.store', ['token' => $token]),
                 'serviceRequestEndpoint' => route('customer.menu.requests.store', ['token' => $token]),
-                'serviceRequestEndpoint' => route('customer.menu.requests.store', ['token' => $token]),
             ],
         ]);
     }
