@@ -39,7 +39,7 @@
       <a href="{{ route('public.menu') }}" class="btn btn-ghost">مشاهده همه</a>
     </div>
     <div class="grid">@foreach($products as $product)
-      <x-menu-card :item="$site['menu'][$loop->index]" />
+      <x-menu-card :item="$site['menu'][$loop->index]" :currency-label="$settings->currency_label" />
     @endforeach</div>
   </div>
 </section>
