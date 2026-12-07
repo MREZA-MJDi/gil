@@ -116,7 +116,7 @@ $('#main').addEventListener('click',e=>{
  if(b.hasAttribute('data-notifications')){emit('notifications',{});return;}
  if(b.hasAttribute('data-table-pos')){table=Number(b.dataset.tablePos);go('pos');return;}
  if(b.hasAttribute('data-recipe')){dish=Number(b.dataset.recipe);it=1;go('box');return;}
- if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');emit(action,{value,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined,
+ if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');if(action==='go')b.disabled=true;emit(action,{value,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined,
 settings:action==='settings-save'?{
  name:$('#setting-name')?.value?.trim(),phone:$('#setting-phone')?.value?.trim()||null,address:$('#setting-address')?.value?.trim()||null,
  currency_label:$('#setting-currency')?.value,tax_basis_points:Math.round(Number($('#setting-tax')?.value||0)*100),
@@ -140,7 +140,20 @@ $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-of]'))of=+x.dataset.of;else if(x=g('[data-sel]'))sel=+x.dataset.sel;else if(x=g('[data-it]'))it=+x.dataset.it;else if(x=g('[data-dish]'))dish=+x.dataset.dish;else if(x=g('[data-av]'))AV[x.dataset.av]=!AV[x.dataset.av];else if(x=g('[data-rs]'))RES[x.dataset.rs][4]=1;else if(x=g('[data-pr]')){toast(x.dataset.pr);return}
  else if(g('[data-addi]')){const v=k=>$('#'+k).value;if(!v('fn').trim()||['fq','fm','fp'].some(k=>!Number.isFinite(Number(v(k)))||Number(v(k))<0))return toast('نام ماده را وارد کنید');INV.push([escapeText(v('fn')),escapeText(v('fu')),+v('fq')||0,+v('fm')||0,+v('fp')||0,0,0]);toast('ماده به انبار اضافه شد')}else return;render()});
 function nav(){$('#rail').innerHTML='<div class="logo">گ</div>'+NAV.map(n=>`<button data-p="${n[0]}" ${n[0]==page?'aria-current="page"':''}>${svg(n[0])}${n[1]}</button>`).join('')}
-function render(){const context={fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,settings:data.settings,cashShift:data.cashShift,preview};$('#main').innerHTML=V[page](context);nav();}
+function pageContext(){return {fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,settings:data.settings,cashShift:data.cashShift,preview};}
+function render(){$('#main').innerHTML=V[page](pageContext());nav();}
+function refreshPosPanels(){
+ if(page!=='pos')return render();
+ const search=document.querySelector('[data-pos-search]')?.value||'';
+ const holder=document.createElement('div');holder.innerHTML=V.pos(pageContext());
+ const fresh=holder.querySelector('.pos-register'),current=document.querySelector('.pos-register');
+ if(!fresh||!current)return render();
+ const catalog=fresh.querySelector('.pos-catalog-panel'),checkout=fresh.querySelector('.pos-checkout-panel');
+ current.querySelector('.pos-catalog-panel')?.replaceWith(catalog);
+ current.querySelector('.pos-checkout-panel')?.replaceWith(checkout);
+ const input=document.querySelector('[data-pos-search]');
+ if(input){input.value=search;const query=search.trim().toLocaleLowerCase('fa-IR');const cards=[...document.querySelectorAll('[data-pos-item]')];cards.forEach(card=>{card.hidden=Boolean(query)&&!String(card.dataset.posName||'').includes(query)});const empty=document.querySelector('[data-pos-no-results]');if(empty)empty.hidden=!query||cards.some(card=>!card.hidden);}
+}
 function go(p){page=p;location.hash=p;render();scrollTo(0,0)}
 function theme(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark'}
 $('#rail').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;V[b.dataset.p]?go(b.dataset.p):toast('این بخش هم با همین اجزا ساخته می‌شود')};
@@ -165,7 +178,7 @@ $('#main').onclick=e=>{const g=s=>e.target.closest(s);let x;
  else if(x=g('[data-pay]'))pay=x.dataset.pay;
  else if(x=g('[data-clr]'))cart={};
  else if(x=g('[data-go]')){const k=Object.keys(cart);if(!k.length){toast('سفارش خالی است');return}orders.unshift({id:++oid,t:table?'میز '+fa(table):'بیرون‌بر',m:0,s:0,i:k.map(i=>fa(cart[i])+'× '+M[i][0]).join('، ')});cart={};disc=0;toast('سفارش ثبت شد و به آشپزخانه رفت')}
- else return;render()};
+ else return;if(page==='pos')refreshPosPanels();else render()};
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(Object.hasOwn(V,p)&&p!=page){page=p;render()}});
 if(Object.hasOwn(V,location.hash.slice(1)))page=location.hash.slice(1);
 $('#main').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-dr]');if(!ed||!el)return;dg={n:+el.dataset.dr,el,r:$('#cv').getBoundingClientRect()};el.setPointerCapture(e.pointerId)});
@@ -176,6 +189,15 @@ $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s),T=FL.find
 $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s);let x,o;
  if(g('[data-open]'))acc=!acc;else if(x=g('[data-oacc]')){const[i,m]=x.dataset.oacc.split(':');if(!acc)return toast('پذیرش سفارش آنلاین بسته است');o=ONL.find(v=>v.id==i);o.st=1;toast('پذیرفته شد · آماده در '+fa(m)+' دقیقه')}else if(x=g('[data-orej]'))ONL.splice(ONL.findIndex(v=>v.id==x.dataset.orej),1);else if(x=g('[data-onx]')){o=ONL.find(v=>v.id==x.dataset.onx);if(o.st==3||(o.st==2&&o.tp!='پیک'))ONL.splice(ONL.indexOf(o),1);else o.st++}else return;render()});
 if(preview)setInterval(()=>{ONL.forEach(o=>{if(!o.st&&acc&&o.t>0)o.t--});document.querySelectorAll('[data-cd]').forEach(e=>{const o=ONL.find(v=>v.id==e.dataset.cd);if(o){e.textContent=fa(o.t);e.parentElement.style.setProperty('--p',o.t/90*100)}})},1000);
+
+window.addEventListener('gil:checkout-complete',event=>{
+ const order=event.detail?.order||{};
+ const items=Array.isArray(order.items)?order.items:[];
+ const label=items.map(item=>fa(item.quantity||1)+'× '+(item.product?.name||item.name||'محصول')).join('، ');
+ orders.unshift({id:Number(order.id||order.number||++oid),t:order.table?.name||order.table_name||(table?'میز '+fa(table):'بیرون‌بر'),m:0,s:0,i:label||'سفارش جدید'});
+ cart={};disc=0;
+ if(page==='pos')refreshPosPanels();
+});
 
 render();
 }
