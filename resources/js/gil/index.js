@@ -48,7 +48,7 @@ const lowv=()=>`<section class="sec"><h2 class="h">رو به اتمام<small>${
 let acc=preview || Boolean(data.accepting);const OS=['جدید','در حال آماده‌سازی','آماده ارسال','در مسیر'],ON=['شروع آماده‌سازی','آماده است','ارسال با پیک','تحویل شد'];
 const ocard=o=>{const n=o.st==0;return `<article class="oc2 ${n?'new':''} ${n&&!acc?'off':''}"><div class="row"><b>#${fa(o.id)}</b><span class="chip b">${o.ch}</span><span class="chip ${o.tp=='پیک'?'a':''}">${o.tp}</span><span style="flex:1"></span>${n?`<div class="ring" style="--p:${o.t/90*100};--rc:var(--cherry)"><b data-cd="${o.id}">${fa(o.t)}</b></div>`:`<b>${fa(o.amt)}</b>`}</div><div class="m">${o.a}${o.d?' · '+fa(o.d)+' کیلومتر':''}</div><div>${o.i}</div>${n?`<div class="row" style="flex-wrap:wrap"><span class="m">پذیرش با زمان آماده‌سازی:</span>${[15,25,35].map(x=>`<button class="btn sm pri" data-oacc="${o.id}:${x}">${fa(x)} دقیقه</button>`).join('')}<button class="btn sm" data-orej="${o.id}">رد</button></div>`:`<div class="stp">${[1,2,3].map(i=>`<i class="${i<=o.st?'on':''}" style="--c:var(--amber)"></i>`).join('')}<span class="m">${OS[o.st]}</span><span style="flex:1"></span><button class="btn sm pri" data-onx="${o.id}">${ON[o.st]}</button></div>`}</article>`};
 
-const actions=['adv','av','rs','pr','addi','go','open','oacc','orej','onx','product-new','settings-save','settings-logo','shift-open','shift-close'];
+const actions=['adv','av','rs','pr','addi','go','open','oacc','orej','onx','product-new','settings-save','settings-logo','settings-media','shift-open','shift-close'];
 function emit(action,payload){root.dispatchEvent(new CustomEvent('gil:action',{bubbles:true,detail:{action,payload}}));}
 $('#main').addEventListener('click',e=>{
  const b=e.target.closest('button,[data-rs]');if(!b)return;
@@ -66,10 +66,15 @@ settings:action==='settings-save'?{
  online_orders_enabled:!!$('#setting-online-orders')?.checked
 }:undefined,
 logo:action==='settings-logo'?{image:$('#setting-logo-file')?.files?.[0],alt_text:$('#setting-logo-alt')?.value||''}:undefined,
+media:action==='settings-media'?{slot:b.getAttribute('data-settings-media'),image:document.querySelector(`[data-media-file="${b.getAttribute('data-settings-media')}"]`)?.files?.[0],alt_text:document.querySelector(`[data-media-alt="${b.getAttribute('data-settings-media')}"]`)?.value||''}:undefined,
 shift:action==='shift-open'?{opening_cash:$('#shift-opening-cash')?.value,cashier_name:$('#shift-cashier-name')?.value}:action==='shift-close'?{counted_cash:$('#shift-counted-cash')?.value}:undefined,selectedTable:sel});return;}}
  if(b.hasAttribute('data-ed')&&ed&&!preview)emit('layout-save',{tables:FL.map(t=>({...t}))});
  if(b.hasAttribute('data-product-new'))emit('product-new',{});
 },true);
+$('#main').addEventListener('change',e=>{const input=e.target.closest('[data-media-file]');if(!input?.files?.[0])return;const file=input.files[0];if(!file.type.startsWith('image/'))return toast('فقط فایل تصویر انتخاب کن');const preview=document.querySelector('[data-media-preview="'+input.dataset.mediaFile+'"]');if(preview){const url=URL.createObjectURL(file);preview.innerHTML='<img alt="پیش‌نمایش تصویر انتخاب‌شده" src="'+url+'">';}});
+$('#main').addEventListener('dragover',e=>{const zone=e.target.closest('[data-media-dropzone]');if(!zone)return;e.preventDefault();zone.classList.add('is-dragging');});
+$('#main').addEventListener('dragleave',e=>{const zone=e.target.closest('[data-media-dropzone]');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('is-dragging');});
+$('#main').addEventListener('drop',e=>{const zone=e.target.closest('[data-media-dropzone]');if(!zone)return;e.preventDefault();zone.classList.remove('is-dragging');const file=e.dataTransfer?.files?.[0];if(!file||!file.type.startsWith('image/'))return toast('یک فایل تصویر معتبر رها کن');const input=zone.querySelector('[data-media-file]');if(!input)return;const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));});
 $('#main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.find'))emit('search',{query:e.target.value});});
 $('#main').addEventListener('pointercancel',()=>{dg=null;render()});
 $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
