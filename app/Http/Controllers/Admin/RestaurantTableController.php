@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\RestaurantTable;
+use App\Models\RestaurantTableRequest as TableServiceRequest;
+use App\Services\AuditLogger;
 use App\Services\RestaurantTableService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,6 +13,24 @@ use App\Http\Requests\RestaurantTableRequest;
 
 class RestaurantTableController extends Controller
 {
+    public function serviceRequests(Request $request): JsonResponse
+    {
+        $perPage = min(100, max(10, (int) $request->input('per_page', 25)));
+        $requests = TableServiceRequest::query()->with('table:id,name')
+            ->orderByRaw("CASE status WHEN 'new' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END")
+            ->orderByDesc('created_at')->paginate($perPage);
+        return response()->json($requests);
+    }
+
+    public function updateServiceRequest(Request $request, TableServiceRequest $tableRequest, AuditLogger $audit): JsonResponse
+    {
+        $data = $request->validate(['status' => ['required', 'string', 'in:in_progress,completed,rejected']]);
+        $before = $tableRequest->only(['status', 'handled_by', 'handled_at']);
+        $tableRequest->forceFill(['status' => $data['status'], 'handled_by' => $request->user()->id, 'handled_at' => now()])->save();
+        $audit->record('table.service_request_updated', $tableRequest, $before, $tableRequest->only(['status', 'handled_by', 'handled_at']), null, $request->user()->id);
+        return response()->json(['data' => $tableRequest->fresh('table')]);
+    }
+
     public function index(Request $request, RestaurantTableService $tables): JsonResponse
     {
         $perPage = min(100, max(10, (int) $request->input('per_page', 25)));

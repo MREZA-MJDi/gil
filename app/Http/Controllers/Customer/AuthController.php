@@ -17,8 +17,8 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function login(): View { return view('customer.auth.login', $this->viewData()); }
-    public function register(): View { return view('customer.auth.register', $this->viewData()); }
+    public function login(): View { return view('site', $this->viewData() + ['initialPage' => 'auth', 'authMode' => 'login']); }
+    public function register(): View { return view('site', $this->viewData() + ['initialPage' => 'auth', 'authMode' => 'register']); }
 
     private function viewData(): array
     {
@@ -26,7 +26,9 @@ class AuthController extends Controller
             $asset->slot => ['url' => $asset->url, 'alt_text' => $asset->alt_text],
         ])->all();
 
-        return ['settings' => RestaurantSetting::current(), 'media' => $media];
+        $settings = RestaurantSetting::current();
+
+        return ['settings' => $settings, 'media' => $media, 'site' => ['brand' => ['name' => $settings->name, 'currency_label' => $settings->currency_label]]];
     }
 
     public function store(Request $request): RedirectResponse

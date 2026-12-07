@@ -14,6 +14,7 @@ use App\Models\Reservation;
 use App\Models\RestaurantSetting;
 use App\Models\SiteMediaAsset;
 use App\Models\RestaurantTable;
+use App\Models\RestaurantTableRequest;
 use Illuminate\Support\Facades\DB;
 
 class GilPanelDataService
@@ -149,6 +150,7 @@ class GilPanelDataService
         if ($cashShiftData) {
             $cashShiftData['expected_cash'] = $cashShiftData['opening_cash'] + $cashShiftData['cash_in_total'] - $cashShiftData['cash_out_total'];
         }
+        $tableRequests = RestaurantTableRequest::query()->with('table:id,name')->whereIn('status', ['new', 'in_progress'])->orderByRaw("CASE status WHEN 'new' THEN 0 ELSE 1 END")->orderByDesc('created_at')->limit(20)->get();
         $brandLogo = SiteMediaAsset::query()->where('slot', 'brand_logo')->first();
         $feedbackAverage = (float) CustomerFeedback::query()->whereNotNull('rating')->avg('rating');
 
@@ -274,6 +276,7 @@ class GilPanelDataService
                 'taxRate' => $settings->tax_basis_points / 100,
                 'heatmap' => $heatmap,
             ],
+            'tableRequests' => $tableRequests->map(fn ($request) => ['id' => (int) $request->id, 'table' => (string) ($request->table?->name ?? 'میز حذف‌شده'), 'type' => $request->type, 'status' => $request->status, 'created_at' => $request->created_at?->toIso8601String()])->values()->all(),
             'qrImages' => $tables->values()->mapWithKeys(fn ($table, $index) => [
                 $index + 1 => 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='.urlencode($table->menuUrl()),
             ])->all(),
@@ -293,7 +296,9 @@ class GilPanelDataService
                 'customer_menu_enabled' => (bool) $settings->customer_menu_enabled,
                 'online_orders_enabled' => (bool) $settings->online_orders_enabled,
                 'brand_logo_url' => $brandLogo?->url,
+                'brand_logo_id' => $brandLogo?->id ? (int) $brandLogo->id : null,
                 'media_assets' => SiteMediaAsset::query()->get()->keyBy('slot')->map(fn ($asset) => [
+                    'id' => (int) $asset->id,
                     'url' => $asset->url,
                     'alt_text' => (string) ($asset->alt_text ?? ''),
                 ])->all(),

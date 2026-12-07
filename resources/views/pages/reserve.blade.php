@@ -1,4 +1,5 @@
 <section class="page" data-page="reserve">
+  @if(!empty($reservationReceived))<div class="wrap"><div class="card" role="status" style="padding:18px;margin-top:24px">درخواست رزرو با موفقیت ثبت شد؛ پس از بررسی ظرفیت با تو تماس می‌گیریم.</div></div>@endif
   <div class="wrap">
     <div class="phead"><span class="kicker">🗓️ رزرو آنلاین</span><h1>میزت رو از قبل نگه دار</h1><p>چهار قدم ساده؛ تأییدش با پیامک برات میاد.</p></div>
     <div class="rz" style="padding-bottom:60px">

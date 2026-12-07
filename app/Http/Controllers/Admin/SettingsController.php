@@ -34,6 +34,10 @@ class SettingsController extends Controller
             'customer_menu_enabled' => ['sometimes', 'required', 'boolean'],
             'online_orders_enabled' => ['sometimes', 'required', 'boolean'],
             'homepage_content' => ['sometimes', 'array'],
+            'homepage_content.business_hours' => ['sometimes', 'array', 'size:7'],
+            'homepage_content.business_hours.*.open' => ['required_with:homepage_content.business_hours', 'date_format:H:i'],
+            'homepage_content.business_hours.*.close' => ['required_with:homepage_content.business_hours', 'date_format:H:i'],
+            'homepage_content.business_hours.*.closed' => ['required_with:homepage_content.business_hours', 'boolean'],
             'homepage_content.hero_eyebrow' => ['sometimes', 'required', 'string', 'max:100'],
             'homepage_content.hero_title_line1' => ['sometimes', 'required', 'string', 'max:80'],
             'homepage_content.hero_title_line2' => ['sometimes', 'required', 'string', 'max:80'],
@@ -49,6 +53,10 @@ class SettingsController extends Controller
         if ($data === []) throw ValidationException::withMessages(['settings' => 'هیچ تغییری ارسال نشده است.']);
 
         $settings = RestaurantSetting::current();
+        if (isset($data['homepage_content'])) {
+            $existingContent = is_array($settings->homepage_content) ? $settings->homepage_content : [];
+            $data['homepage_content'] = array_replace_recursive($existingContent, $data['homepage_content']);
+        }
         if (isset($data['name']) && trim((string) $data['name']) !== (string) $settings->name) {
             $previousName = (string) $settings->name;
             $nextName = trim((string) $data['name']);

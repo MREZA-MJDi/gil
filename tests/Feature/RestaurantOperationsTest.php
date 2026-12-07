@@ -94,11 +94,11 @@ class RestaurantOperationsTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('home-hero-signature', false)
-            ->assertSee('id="about"', false)
-            ->assertSee('data-best-food-carousel', false)
+            ->assertSee('data-initial-page="home"', false)
+            ->assertSee('data-page="home"', false)
+            ->assertSee('صبحونه‌ی دلبر،')
             ->assertSee('لاته تست')
-            ->assertDontSee('طعم خوب')
+            ->assertDontSee('data-kg-header', false)
             ->assertDontSee('ورود کارکنان');
 
         $this->actingAs($this->admin)->get('/')
@@ -108,7 +108,9 @@ class RestaurantOperationsTest extends TestCase
             ->assertDontSee('پنل مدیریت')
             ->assertDontSee('خروج');
 
-        $this->get('/menu')->assertOk()->assertSee('طعم دلخواهت')->assertSee('لاته تست');
+        $this->get('/menu')->assertOk()
+            ->assertSee('data-initial-page="menu"', false)
+            ->assertSee('لاته تست');
     }
 
     public function test_public_home_and_reservation_use_dashboard_managed_media_assets(): void
@@ -152,6 +154,41 @@ class RestaurantOperationsTest extends TestCase
         $this->assertStringContainsString('width:60px;height:60px;', $compactStyles);
         $this->assertStringContainsString('width:52px;height:52px;', $compactStyles);
         $this->assertStringContainsString('object-fit:contain', $compactStyles);
+    }
+
+    public function test_admin_can_save_business_hours_and_public_homepage_uses_them(): void
+    {
+        $admin = \App\Models\User::factory()->create(['is_admin' => true]);
+        $hours = array_fill(0, 7, ['open' => '09:30', 'close' => '21:15', 'closed' => false]);
+        $hours[6]['closed'] = true;
+
+        $this->actingAs($admin)->patchJson(route('admin.api.settings.update'), [
+            'homepage_content' => ['business_hours' => $hours],
+        ])->assertOk();
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('"hours":[[9.5,21.25]', false)
+            ->assertSee('"closed":true', false);
+    }
+
+    public function test_admin_can_upload_and_delete_a_demo_storefront_media_slot(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $admin = \App\Models\User::factory()->create(['is_admin' => true]);
+
+        $upload = $this->actingAs($admin)->postJson(route('admin.api.media.store'), [
+            'slot' => 'home_bento_qr',
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('qr-card.webp'),
+            'alt_text' => 'تصویر کارت QR',
+        ])->assertCreated()->assertJsonPath('data.slot', 'home_bento_qr');
+
+        $assetId = $upload->json('data.id');
+        $this->get('/')->assertOk()->assertSee('تصویر کارت QR')->assertSee('site-media/home_bento_qr');
+
+        $this->deleteJson(route('admin.api.media.destroy', ['media' => $assetId]))
+            ->assertOk();
+        $this->assertDatabaseMissing('site_media_assets', ['id' => $assetId]);
+        $this->get('/')->assertOk()->assertDontSee('site-media/home_bento_qr');
     }
 
     public function test_admin_can_upload_brand_logo_and_public_homepage_uses_the_saved_asset(): void

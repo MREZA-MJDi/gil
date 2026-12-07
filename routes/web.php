@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\GilPanelController;
 use App\Http\Controllers\PublicHomeController;
+use App\Http\Controllers\PublicContactController;
 use App\Http\Controllers\PublicOrderController;
 use App\Http\Controllers\PublicReservationController;
 use App\Http\Controllers\Integrations\OrderWebhookController;
@@ -35,6 +36,7 @@ Route::get('/storage/site-media/{path}', [PublicHomeController::class, 'mediaFil
 
 Route::get('/', [PublicHomeController::class, 'home'])->name('home');
 Route::get('/reserve', [PublicReservationController::class, 'create'])->name('public.reservations.create');
+Route::post('/contact', [PublicContactController::class, 'store'])->middleware('throttle:5,1')->name('public.contact.store');
 Route::post('/reserve/draft', [PublicReservationController::class, 'draft'])->middleware(['guest', 'throttle:5,1'])->name('public.reservations.draft');
 
 Route::prefix('customer')->name('customer.')->middleware('guest')->group(function (): void {
@@ -122,6 +124,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
         Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
         Route::get('/tables', [RestaurantTableController::class, 'index'])->name('tables.index');
+        Route::get('/table-requests', [RestaurantTableController::class, 'serviceRequests'])->name('table-requests.index');
+        Route::patch('/table-requests/{tableRequest}', [RestaurantTableController::class, 'updateServiceRequest'])->name('table-requests.update');
         Route::put('/tables/layout', [RestaurantTableController::class, 'saveLayout'])->name('tables.layout.update');
         Route::post('/tables', [RestaurantTableController::class, 'store'])->name('tables.store');
         Route::delete('/tables/{table}', [RestaurantTableController::class, 'destroy'])->name('tables.destroy');
@@ -152,6 +156,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
 
 // QR tokens are random capabilities scoped to a single table's menu.
 Route::prefix('menu/{token}')->name('customer.menu.')->middleware('throttle:60,1')->group(function () {
+    Route::post('/requests', [CustomerMenuController::class, 'serviceRequest'])->middleware('throttle:10,1')->name('requests.store');
     Route::get('/', [CustomerMenuController::class, 'show'])->name('show');
     Route::get('/data', [CustomerMenuController::class, 'data'])->name('data');
     Route::post('/orders', [CustomerMenuController::class, 'placeOrder'])->middleware('throttle:10,1')->name('orders.store');

@@ -39,7 +39,7 @@ class CustomerAccountTest extends TestCase
     public function test_guest_can_open_reservation_but_must_sign_in_to_submit_it(): void
     {
         $this->get(route('public.reservations.create'))
-            ->assertOk()->assertSee('ادامه و ورود به حساب');
+            ->assertOk()->assertSee('data-initial-page="reserve"', false)->assertSee('تأیید و ثبت رزرو');
 
         $this->post(route('public.reservations.store'), [])
             ->assertRedirect(route('customer.login'));

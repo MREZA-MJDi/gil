@@ -97,7 +97,7 @@
     <div class="sh rv"><div><span class="kicker">📍 سر بزن</span><h2>کجا و کِی پیدامون کنی</h2></div></div>
     <div class="visit">
       <div class="card rv"><h3 style="font-weight:900;margin-bottom:10px">ساعت کاری</h3><ul class="hours" id="hours"></ul>
-        <p class="muted" style="font-size:14px;margin-top:12px">📍 پاساژ [نام پاساژ]، طبقه همکف، واحد [شماره]<br>☎️ ۰۲۱-۰۰۰۰۰۰۰۰</p></div>
+        <p class="muted" style="font-size:14px;margin-top:12px">📍 {{ $settings->address ?: 'پاساژ [نام پاساژ]، طبقه همکف، واحد [شماره]' }}<br>☎️ {{ $settings->phone ?: '۰۲۱-۰۰۰۰۰۰۰۰' }}</p></div>
       <div class="map rv d1">
         <div class="blk" style="top:12%;right:8%;width:22%;height:22%"></div><div class="blk" style="top:56%;right:14%;width:26%;height:30%"></div><div class="blk" style="top:10%;left:8%;width:30%;height:16%"></div><div class="blk" style="bottom:10%;left:12%;width:20%;height:24%"></div>
         <div class="pin"><div class="p"><svg width="30" height="30"><use href="#ch"/></svg></div><div class="lbl">خانه گیلاسی اینجاست!</div></div>

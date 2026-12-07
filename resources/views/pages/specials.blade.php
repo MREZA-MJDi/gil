@@ -29,6 +29,7 @@
       <form class="form" id="colForm">
         <label class="f">شماره واحد / نام مغازه<input class="inp" name="unit" placeholder="مثلاً واحد ۱۸ – پوشاک نیلی" required></label>
         <label class="f">نام شما<input class="inp" name="name" placeholder="مثلاً سارا" required></label>
+        <label class="f">شماره موبایل<input class="inp" name="phone" inputmode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" required></label>
         <label class="f">غذا<select class="inp" name="dish" id="colDishSel"></select></label>
         <label class="f">تعداد<select class="inp" name="cnt"><option>۱</option><option>۲</option><option>۳</option><option>۴</option><option>۵</option></select></label>
         <label class="f full">ساعت تحویل<div class="times" id="colTimes"></div></label>

@@ -7,9 +7,6 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/js/app.js',
-                'resources/css/public.css',
-                'resources/css/public-reference.css',
-                'resources/js/public-site.js',
                 'resources/js/panel-jalali-day.js',
                 'resources/css/auth-entry.css',
                 'resources/css/gil/index.css',

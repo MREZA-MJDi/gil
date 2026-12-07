@@ -24,9 +24,9 @@
     <div class="card rv" style="margin:60px 0">
       <h3 class="h2" style="font-size:24px;margin-bottom:16px">پیام بده 💌</h3>
       <form class="form" id="contactForm">
-        <label class="f">نام<input class="inp" required placeholder="اسمت"></label>
-        <label class="f">موبایل یا ایمیل<input class="inp" required placeholder="راه ارتباطی"></label>
-        <label class="f full">پیام<textarea class="inp" required placeholder="پیشنهاد، انتقاد، سفارش مراسم…"></textarea></label>
+        <label class="f">نام<input class="inp" name="name" required maxlength="150" placeholder="اسمت"></label>
+        <label class="f">موبایل یا ایمیل<input class="inp" name="contact" required maxlength="190" placeholder="راه ارتباطی"></label>
+        <label class="f full">پیام<textarea class="inp" name="message" required minlength="5" maxlength="5000" placeholder="پیشنهاد، انتقاد، سفارش مراسم…"></textarea></label>
         <button class="btn btn-p full" type="submit">ارسال پیام</button>
       </form>
     </div>

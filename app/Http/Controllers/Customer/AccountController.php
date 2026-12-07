@@ -43,8 +43,11 @@ class AccountController extends Controller
             ->orderByDesc('id')
             ->paginate(10, ['*'], 'feedback_page');
 
-        return view('customer.account', [
+        return view('site', [
             'customer' => $customer,
+            'site' => ['brand' => ['name' => RestaurantSetting::current()->name, 'currency_label' => RestaurantSetting::current()->currency_label]],
+            'media' => [],
+            'initialPage' => 'account',
             'settings' => RestaurantSetting::current(),
             'reservations' => $reservations,
             'orders' => $orders,

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\RestaurantTableRequest;
 use Illuminate\Support\Facades\DB;
 
 class DashboardSummaryService
@@ -102,6 +103,9 @@ class DashboardSummaryService
             ->where('status', 'pending')
             ->count();
 
+        $pendingTableRequestsCount = RestaurantTableRequest::query()->where('status', 'new')->count();
+        $recentTableRequests = RestaurantTableRequest::query()->with('table:id,name')->where('status', 'new')->orderByDesc('created_at')->limit(8)->get();
+
         $pendingFeedbackCount = CustomerFeedback::query()
             ->whereIn('status', ['new', 'in_progress'])
             ->count();
@@ -170,6 +174,8 @@ class DashboardSummaryService
             'pending_orders_count' => $pendingOrdersCount,
             'pending_reservations_count' => $pendingReservationsCount,
             'pending_feedback_count' => $pendingFeedbackCount,
+            'pending_table_requests_count' => $pendingTableRequestsCount,
+            'recent_table_requests' => $recentTableRequests,
             'recent_reservations' => $recentReservations,
             'today_reservations_count' => Reservation::query()
                 ->whereIn('status', ['pending', 'confirmed'])

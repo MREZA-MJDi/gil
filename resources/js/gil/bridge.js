@@ -405,7 +405,7 @@ export function bindGilActions(root, data) {
                 case 'settings-media': {
                     const file = payload.media?.image;
                     const slot = String(payload.media?.slot || '');
-                    if (!/^(hero|home_tile_menu|home_tile_reservation|home_tile_story|menu_cover|brand_logo|story_main|story_small|gallery_[123]|home_showcase_background|home_reservation_banner|reservation_cover)$/.test(slot)) throw new Error('جایگاه تصویر معتبر نیست.');
+                    if (!/^(hero|home_tile_menu|home_tile_reservation|home_tile_story|menu_cover|brand_logo|story_main|story_small|gallery_[123]|home_showcase_background|home_reservation_banner|reservation_cover|login_background|home_hero|home_special|home_colleague|home_bento_qr|home_bento_reservation|home_bento_homemade|home_bento_colleague|specials_loyalty|specials_weekly|about_story|about_gallery_[1-4]|table_special)$/.test(slot)) throw new Error('جایگاه تصویر معتبر نیست.');
                     if (!(file instanceof File) || !file.type.startsWith('image/')) throw new Error('ابتدا یک تصویر معتبر انتخاب یا رها کنید.');
                     const body = new FormData();
                     body.set('slot', slot);
@@ -413,6 +413,24 @@ export function bindGilActions(root, data) {
                     body.set('alt_text', String(payload.media?.alt_text || '').trim());
                     await api('/media', 'POST', body);
                     toast('تصویر این بخش به‌روزرسانی شد.');
+                    window.location.reload();
+                    return;
+                }
+
+                case 'settings-media-delete': {
+                    const id = num(payload.media?.id);
+                    if (!id) throw new Error('تصویر انتخاب‌شده برای حذف معتبر نیست.');
+                    await api('/media/' + id, 'DELETE');
+                    toast('تصویر این بخش حذف شد.');
+                    window.location.reload();
+                    return;
+                }
+
+                case 'settings-logo-delete': {
+                    const id = num(payload.logo?.id);
+                    if (!id) throw new Error('لوگوی انتخاب‌شده برای حذف معتبر نیست.');
+                    await api('/media/' + id, 'DELETE');
+                    toast('لوگوی اصلی سایت حذف شد.');
                     window.location.reload();
                     return;
                 }

@@ -32,7 +32,7 @@ class PublicReservationController extends Controller
             $asset->slot => ['url' => $asset->url, 'alt_text' => $asset->alt_text],
         ])->all();
 
-        return view('pages.reserve', compact('settings', 'site', 'media'));
+        return view('site', compact('settings', 'site', 'media'))->with('initialPage', 'reserve');
     }
 
     public function draft(Request $request): RedirectResponse
@@ -56,7 +56,7 @@ class PublicReservationController extends Controller
 
     public function received(): View
     {
-        return view('public.reservation-received', ['settings' => RestaurantSetting::current(), 'media' => $this->media()]);
+        return view('site', ['settings' => RestaurantSetting::current(), 'site' => ['brand' => ['name' => RestaurantSetting::current()->name]], 'media' => $this->media(), 'initialPage' => 'reserve', 'reservationReceived' => true]);
     }
 
     private function media(): array

@@ -15,6 +15,11 @@ class RestaurantTable extends Model
         return ['is_active' => 'boolean'];
     }
 
+    public function serviceRequests(): HasMany
+    {
+        return $this->hasMany(RestaurantTableRequest::class);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'restaurant_table_id');

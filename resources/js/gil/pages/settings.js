@@ -30,6 +30,12 @@ export function renderPage(context) {
         ['table_special', 'تصویر کارت پیشنهاد ویژه منوی میز']
     ];
     const assets = settings.media_assets || {};
+    const dayNames = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+    const businessHours = Array.isArray(settings.homepage_content?.business_hours) ? settings.homepage_content.business_hours : [];
+    const hoursRows = dayNames.map((day, index) => {
+        const hours = businessHours[index] || { open: '08:00', close: '22:00', closed: false };
+        return `<div class=\"wide settings-hours-row\"><b>${day}</b><label>شروع<input class=\"in\" type=\"time\" value=\"${hours.open || '08:00'}\" data-hours-open=\"${index}\"></label><label>پایان<input class=\"in\" type=\"time\" value=\"${hours.close || '22:00'}\" data-hours-close=\"${index}\"></label><label class=\"settings-switch\"><span>تعطیل</span><input type=\"checkbox\" data-hours-closed=\"${index}\" ${hours.closed ? 'checked' : ''}></label></div>`;
+    }).join('');
     const esc = escapeText;
 
     return bar('تنظیمات مجموعه', 'اطلاعات پایه، دریافت سفارش و تنظیمات رسید')
@@ -69,6 +75,12 @@ export function renderPage(context) {
                 <div class="settings-note">تغییر وضعیت سفارش آنلاین از صفحه «آنلاین» نیز به همین تنظیم ذخیره‌شده متصل است.</div>
             </section>
 
+
+            <section class="sec settings-section">
+                <h2 class="h">ساعت کاری مجموعه<small>برنامه واقعی نمایش‌داده‌شده در صفحه عمومی</small></h2>
+                <div class="settings-fields">${hoursRows}</div>
+            </section>
+
             <section class="sec settings-section settings-brand">
                 <h2 class="h">هویت بصری مجموعه<small>لوگوی اصلی سایت و منوی عمومی</small></h2>
                 <div class="brand-preview" id="brand-preview" data-slot="brand_logo">${logo}</div>
@@ -77,7 +89,7 @@ export function renderPage(context) {
                     <label class="wide">متن جایگزین تصویر<input class="in" id="setting-logo-alt" maxlength="180" value="${settings.name || 'لوگوی مجموعه'}"></label>
                 </div>
                 <div class="settings-actions">
-                    <button class="btn" type="button" data-settings-logo>بارگذاری لوگو</button>
+                    <div class="settings-actions"><button class="btn" type="button" data-settings-logo>بارگذاری لوگو</button>${settings.brand_logo_id ? `<button class="btn sm" type="button" data-settings-logo-delete="${settings.brand_logo_id}">حذف لوگو</button>` : ''} </div>
                     <span class="settings-hint">JPG / PNG / WebP · حداکثر ۸ مگابایت</span>
                 </div>
             </section>
@@ -92,7 +104,7 @@ export function renderPage(context) {
                             <input type="file" accept="image/jpeg,image/png,image/webp" data-media-file="${slot}">
                         </label>
                         <input class="in" type="text" maxlength="180" placeholder="متن جایگزین تصویر" value="${esc(asset.alt_text || '')}" data-media-alt="${slot}">
-                        <button class="btn sm" type="button" data-settings-media="${slot}">بارگذاری تصویر</button>
+                        <div class="row" style="gap:8px"><button class="btn sm" type="button" data-settings-media="${slot}">بارگذاری تصویر</button>${asset.id ? `<button class="btn sm" type="button" data-settings-media-delete="${slot}" data-settings-media-id="${asset.id}">حذف تصویر</button>` : ''} </div>
                     </article>`;
                 }).join('')}</div>
             </section>
