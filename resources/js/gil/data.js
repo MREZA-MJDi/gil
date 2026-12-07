@@ -5,7 +5,7 @@ const list=v=>Array.isArray(v)?v.slice(0,5000):[];
 const text=escapeText;
 export function readData(raw={}){
  const CATS=list(raw.CATS).map(text);if(!CATS.length)CATS.push('همه');
- const M=list(raw.M).map(v=>[text(v[0]),integer(v[1],CATS.length-1),num(v[2])]);
+ const M=list(raw.M).map(v=>[text(v[0]),integer(v[1],CATS.length-1),num(v[2]),typeof v[3]==='string'&&/^https?:\/\//i.test(v[3])?text(v[3]):'']);
  const INV=list(raw.INV).map(v=>[text(v[0]),text(v[1]),...Array.from({length:5},(_,i)=>num(v[i+2]))]);
  const RC=M.map((_,i)=>list(raw.RC?.[i]).filter(v=>Number.isInteger(v[0])&&v[0]>=0&&v[0]<INV.length).map(v=>[v[0],num(v[1])]));
  const metrics={};const m=raw.metrics||{};
@@ -29,6 +29,7 @@ export function readData(raw={}){
   receipt_footer:text(rawSettings.receipt_footer),paper_width:integer(rawSettings.paper_width,80),
   customer_menu_enabled:rawSettings.customer_menu_enabled===true,online_orders_enabled:rawSettings.online_orders_enabled===true,
   brand_logo_url:typeof rawSettings.brand_logo_url==='string'&&/^\/(?![\/\\])[^\s<>"'\\]*$/.test(rawSettings.brand_logo_url)?text(rawSettings.brand_logo_url):'',
+  media_assets:rawSettings.media_assets&&typeof rawSettings.media_assets==='object'?rawSettings.media_assets:{},
  };
  const rawShift=raw.cashShift&&typeof raw.cashShift==='object'?raw.cashShift:null;
  const cashShift=rawShift?{id:integer(rawShift.id,Number.MAX_SAFE_INTEGER),cashier_name:text(rawShift.cashier_name),opening_cash:integer(rawShift.opening_cash,Number.MAX_SAFE_INTEGER),cash_in_total:integer(rawShift.cash_in_total,Number.MAX_SAFE_INTEGER),cash_out_total:integer(rawShift.cash_out_total,Number.MAX_SAFE_INTEGER),expected_cash:integer(rawShift.expected_cash,Number.MAX_SAFE_INTEGER)}:null;

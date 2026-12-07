@@ -64,7 +64,7 @@
     </div>
 
     @unless(request()->query('preview') === 'hero')
-    <section class="best-food" id="bestFood" data-best-food-carousel aria-labelledby="bestFoodTitle">
+    <section class="best-food" id="bestFood" data-best-food-carousel aria-labelledby="bestFoodTitle" @if(!empty($media['home_showcase_background']['url'])) style="--best-food-image: url('{{ $media['home_showcase_background']['url'] }}')" @endif>
         <header class="best-food__header">
             <span class="best-food__eyebrow">{{ $homepageContent['showcase_eyebrow'] ?? 'از منوی فعال مجموعه' }}</span>
             <h2 class="best-food__title" id="bestFoodTitle">

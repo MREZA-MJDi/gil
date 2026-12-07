@@ -26,7 +26,7 @@ class SettingsController extends Controller
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
             'address' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'currency_label' => ['sometimes', 'required', 'in:تومان,ریال'],
+            'currency_label' => ['sometimes', 'required', 'in:تومان'],
             'tax_basis_points' => ['sometimes', 'required', 'integer', 'min:0', 'max:10000'],
             'service_basis_points' => ['sometimes', 'required', 'integer', 'min:0', 'max:10000'],
             'receipt_footer' => ['sometimes', 'nullable', 'string', 'max:1000'],
@@ -74,13 +74,15 @@ class SettingsController extends Controller
             }
         }
 
-        if (isset($data['currency_label']) && $data['currency_label'] !== $settings->currency_label) {
+        if (isset($data['currency_label']) && $data['currency_label'] !== 'تومان') {
             if (Product::query()->exists() || Order::query()->exists()) {
                 throw ValidationException::withMessages([
                     'currency_label' => 'برای جلوگیری از اشتباه در فاکتورهای قبلی، واحد پول را فقط قبل از ثبت محصول و سفارش انتخاب کنید؛ مبلغ‌های قبلی خودکار تبدیل نمی‌شوند.',
                 ]);
             }
         }
+
+        $data['currency_label'] = 'تومان';
 
         $old = $settings->only(array_keys($data));
         $settings->fill($data)->save();
@@ -92,6 +94,7 @@ class SettingsController extends Controller
     private function settingsData(RestaurantSetting $settings): array
     {
         $data = $settings->toArray();
+        $data['currency_label'] = 'تومان';
         $logo = SiteMediaAsset::query()->where('slot', 'brand_logo')->first();
         $data['brand_logo_url'] = $logo?->url
             ?? ($settings->logo_path ? Storage::disk('public')->url($settings->logo_path) : null);

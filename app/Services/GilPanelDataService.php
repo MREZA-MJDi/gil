@@ -30,7 +30,7 @@ class GilPanelDataService
         $products = Product::query()
             ->with(['recipeIngredients:id,name,unit,cost_per_unit,is_active'])
             ->orderBy('sort_order')->orderBy('name')->limit(500)->get([
-                'id', 'category_id', 'name', 'base_price', 'status', 'stock_quantity', 'low_stock_threshold',
+                'id', 'category_id', 'name', 'base_price', 'status', 'stock_quantity', 'low_stock_threshold', 'image_path',
             ]);
 
         $ingredients = Ingredient::query()->where('is_active', true)->orderBy('name')->limit(500)->get([
@@ -189,9 +189,13 @@ class GilPanelDataService
                 $product->name,
                 (int) ($categoryIndex[$product->category_id] ?? 0),
                 (int) $product->base_price,
+                $product->image_url,
             ])->values()->all(),
             'productIds' => $products->pluck('id')->map(fn ($id) => (int) $id)->all(),
-            'AV' => $products->map(fn ($product) => $product->status->value === 'active')->values()->all(),
+            'AV' => $products->map(fn ($product) => $product->status->value === 'active'
+                && (bool) ($categories->firstWhere('id', $product->category_id)?->is_active)
+                && ($product->stock_quantity === null || (int) $product->stock_quantity > 0)
+            )->values()->all(),
             'TB' => $tables->map(function ($table) use ($reservationsByTable) {
                 $reservation = $reservationsByTable->get($table->id);
                 $status = ! $table->is_active ? 'inactive' : ($table->open_orders_count > 0 ? 'busy' : ($reservation ? 'res' : 'free'));
@@ -265,7 +269,7 @@ class GilPanelDataService
                 'name' => (string) $settings->name,
                 'phone' => (string) ($settings->phone ?? ''),
                 'address' => (string) ($settings->address ?? ''),
-                'currency_label' => (string) $settings->currency_label,
+                'currency_label' => 'تومان',
                 'currency_locked' => Product::query()->exists() || Order::query()->exists(),
                 'tax_basis_points' => (int) $settings->tax_basis_points,
                 'service_basis_points' => (int) $settings->service_basis_points,
@@ -274,6 +278,10 @@ class GilPanelDataService
                 'customer_menu_enabled' => (bool) $settings->customer_menu_enabled,
                 'online_orders_enabled' => (bool) $settings->online_orders_enabled,
                 'brand_logo_url' => $brandLogo?->url,
+                'media_assets' => SiteMediaAsset::query()->get()->keyBy('slot')->map(fn ($asset) => [
+                    'url' => $asset->url,
+                    'alt_text' => (string) ($asset->alt_text ?? ''),
+                ])->all(),
             ],
         ];
     }

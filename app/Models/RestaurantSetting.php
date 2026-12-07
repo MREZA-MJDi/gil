@@ -29,7 +29,7 @@ class RestaurantSetting extends Model
         // Uniqueness is guaranteed by restaurant_settings.singleton_key, not by cache.
         return static::query()->firstOrCreate(['singleton_key' => 'main'], [
             'name' => config('restaurant.name', 'خانه گیلاسی'),
-            'currency_label' => config('restaurant.currency_label', 'تومان'),
+            'currency_label' => 'تومان',
             'paper_width' => 80,
             'online_orders_enabled' => true,
         ]);

@@ -1,9 +1,21 @@
+import { escapeText } from '../data.js';
 export function renderPage(context) {
     const { bar, settings = {} } = context;
     const percent = value => (Number(value || 0) / 100).toFixed(2).replace(/\.00$/, '');
     const logo = settings.brand_logo_url
         ? `<img src="${settings.brand_logo_url}" alt="لوگوی اصلی سایت">`
         : '<span aria-hidden="true">گ</span>';
+    const mediaSlots = [
+        ['hero', 'تصویر اصلی صفحه خانه'], ['home_tile_menu', 'کارت ورود به منو'],
+        ['home_tile_reservation', 'کارت رزرو میز'], ['home_tile_story', 'کارت معرفی مجموعه'],
+        ['menu_cover', 'کاور صفحه منو'], ['story_main', 'تصویر معرفی مجموعه'],
+        ['story_small', 'تصویر مکمل معرفی'], ['gallery_1', 'گالری تصویر ۱'],
+        ['gallery_2', 'گالری تصویر ۲'], ['gallery_3', 'گالری تصویر ۳'],
+        ['home_showcase_background', 'پس‌زمینه پیشنهادها'], ['home_reservation_banner', 'بنر رزرو صفحه خانه'],
+        ['reservation_cover', 'کاور رزرو']
+    ];
+    const assets = settings.media_assets || {};
+    const esc = escapeText;
 
     return bar('تنظیمات مجموعه', 'اطلاعات پایه، دریافت سفارش و تنظیمات رسید')
         + `<div class="settings-grid">
@@ -14,11 +26,8 @@ export function renderPage(context) {
                     <label>شماره تماس<input class="in" id="setting-phone" maxlength="30" value="${settings.phone || ''}" dir="ltr"></label>
                     <label class="wide">نشانی<textarea class="in" id="setting-address" rows="3" maxlength="2000">${settings.address || ''}</textarea></label>
                     <label>واحد پول
-                        <select class="in" id="setting-currency" ${settings.currency_locked ? 'disabled' : ''}>
-                            <option value="تومان" ${settings.currency_label === 'تومان' ? 'selected' : ''}>تومان</option>
-                            <option value="ریال" ${settings.currency_label === 'ریال' ? 'selected' : ''}>ریال</option>
-                        </select>
-                        ${settings.currency_locked ? '<small class="settings-hint">به دلیل وجود سوابق مالی، واحد پول قابل تغییر نیست.</small>' : ''}
+                        <input class="in" id="setting-currency" value="تومان" readonly aria-readonly="true">
+                        <small class="settings-hint">واحد ثابت سامانه؛ همه مبالغ بدون تبدیل بر مبنای تومان هستند.</small>
                     </label>
                     <label>عرض رسید
                         <select class="in" id="setting-paper">
@@ -56,6 +65,21 @@ export function renderPage(context) {
                     <button class="btn" type="button" data-settings-logo>بارگذاری لوگو</button>
                     <span class="settings-hint">JPG / PNG / WebP · حداکثر ۸ مگابایت</span>
                 </div>
+            </section>
+
+            <section class="sec settings-section settings-media-library">
+                <h2 class="h">مدیریت تصاویر صفحات اصلی<small>برای هر بخش تصویر جداگانه انتخاب یا فایل را روی کادر رها کن</small></h2>
+                <div class="media-slot-grid">${mediaSlots.map(([slot, label]) => {
+                    const asset = assets[slot] || {};
+                    return `<article class="media-slot-card"><b>${label}</b>
+                        <div class="media-slot-preview" data-media-preview="${slot}">${asset.url ? `<img src="${esc(asset.url)}" alt="${esc(asset.alt_text || label)}">` : '<span>بدون تصویر</span>'}</div>
+                        <label class="media-dropzone" data-media-dropzone="${slot}">انتخاب تصویر یا کشیدن و رها کردن
+                            <input type="file" accept="image/jpeg,image/png,image/webp" data-media-file="${slot}">
+                        </label>
+                        <input class="in" type="text" maxlength="180" placeholder="متن جایگزین تصویر" value="${esc(asset.alt_text || '')}" data-media-alt="${slot}">
+                        <button class="btn sm" type="button" data-settings-media="${slot}">بارگذاری تصویر</button>
+                    </article>`;
+                }).join('')}</div>
             </section>
 
             <div class="settings-save-row">
