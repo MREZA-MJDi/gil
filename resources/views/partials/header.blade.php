@@ -8,5 +8,7 @@
     <a href="#about" data-nav="about">درباره ما</a>
     <a href="#table?t=7" data-nav="table">منوی میز (QR)</a>
   </nav>
+  @php($profileUrl = auth()->check() ? (auth()->user()->is_admin ? route('admin.dashboard') : route('customer.dashboard')) : route('customer.login'))
+  <a href="{{ $profileUrl }}" class="profile-link" aria-hidden="true" tabindex="-1" hidden>حساب کاربری</a>
   <a href="#reserve" class="btn btn-p">🗓️ رزرو میز</a>
 </div></header>
