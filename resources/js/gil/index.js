@@ -147,10 +147,13 @@ $('#rail').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;V[b.dat
 $('#main').addEventListener('input',e=>{
  if(!e.target.matches('[data-pos-search]'))return;
  const query=String(e.target.value||'').trim().toLocaleLowerCase('fa-IR');
- document.querySelectorAll('[data-pos-item]').forEach(card=>{
+ const cards=[...document.querySelectorAll('[data-pos-item]')];
+ cards.forEach(card=>{
   const name=String(card.dataset.posName||'');
   card.hidden=Boolean(query)&&!name.includes(query);
  });
+ const empty=document.querySelector('[data-pos-no-results]');
+ if(empty)empty.hidden=!query||cards.some(card=>!card.hidden);
 });
 $('#main').onclick=e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-adv]')){const o=orders.find(v=>v.id==x.dataset.adv);if(o.s==2)orders=orders.filter(v=>v!=o);else{o.s++;o.m=0}}
