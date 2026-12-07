@@ -1,3 +1,4 @@
+import { escapeText } from './data.js';
 export function renderPage(context) {
     const { bar, settings = {} } = context;
     const percent = value => (Number(value || 0) / 100).toFixed(2).replace(/\.00$/, '');
@@ -14,6 +15,7 @@ export function renderPage(context) {
         ['reservation_cover', 'کاور رزرو']
     ];
     const assets = settings.media_assets || {};
+    const esc = escapeText;
 
     return bar('تنظیمات مجموعه', 'اطلاعات پایه، دریافت سفارش و تنظیمات رسید')
         + `<div class="settings-grid">
@@ -73,11 +75,11 @@ export function renderPage(context) {
                 <div class="media-slot-grid">${mediaSlots.map(([slot, label]) => {
                     const asset = assets[slot] || {};
                     return `<article class="media-slot-card"><b>${label}</b>
-                        <div class="media-slot-preview" data-media-preview="${slot}">${asset.url ? `<img src="${asset.url}" alt="${asset.alt_text || label}">` : '<span>بدون تصویر</span>'}</div>
+                        <div class="media-slot-preview" data-media-preview="${slot}">${asset.url ? `<img src="${esc(asset.url)}" alt="${esc(asset.alt_text || label)}">` : '<span>بدون تصویر</span>'}</div>
                         <label class="media-dropzone" data-media-dropzone="${slot}">انتخاب تصویر یا کشیدن و رها کردن
                             <input type="file" accept="image/jpeg,image/png,image/webp" data-media-file="${slot}">
                         </label>
-                        <input class="in" type="text" maxlength="180" placeholder="متن جایگزین تصویر" value="${asset.alt_text || ''}" data-media-alt="${slot}">
+                        <input class="in" type="text" maxlength="180" placeholder="متن جایگزین تصویر" value="${esc(asset.alt_text || '')}" data-media-alt="${slot}">
                         <button class="btn sm" type="button" data-settings-media="${slot}">بارگذاری تصویر</button>
                     </article>`;
                 }).join('')}</div>
