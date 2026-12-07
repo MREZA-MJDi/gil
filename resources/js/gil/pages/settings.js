@@ -26,11 +26,8 @@ export function renderPage(context) {
                     <label>شماره تماس<input class="in" id="setting-phone" maxlength="30" value="${settings.phone || ''}" dir="ltr"></label>
                     <label class="wide">نشانی<textarea class="in" id="setting-address" rows="3" maxlength="2000">${settings.address || ''}</textarea></label>
                     <label>واحد پول
-                        <select class="in" id="setting-currency" ${settings.currency_locked ? 'disabled' : ''}>
-                            <option value="تومان" ${settings.currency_label === 'تومان' ? 'selected' : ''}>تومان</option>
-                            <option value="ریال" ${settings.currency_label === 'ریال' ? 'selected' : ''}>ریال</option>
-                        </select>
-                        ${settings.currency_locked ? '<small class="settings-hint">به دلیل وجود سوابق مالی، واحد پول قابل تغییر نیست.</small>' : ''}
+                        <input class="in" id="setting-currency" value="تومان" readonly aria-readonly="true">
+                        <small class="settings-hint">واحد ثابت سامانه؛ همه مبالغ بدون تبدیل بر مبنای تومان هستند.</small>
                     </label>
                     <label>عرض رسید
                         <select class="in" id="setting-paper">
