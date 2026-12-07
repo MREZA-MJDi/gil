@@ -128,3 +128,44 @@
 .pos-cash-movements b{font-size:9.5px;color:var(--ink);white-space:nowrap}
 .cash-in{color:var(--leaf);font-weight:850}.cash-out{color:var(--cherry);font-weight:850}
 .pos-cash-no-movements{display:block;color:var(--muted);font-size:10px;margin-top:10px}
+
+
+/* GIL POS — light glass / soft cherry, RTL-first */
+.pos-register{
+ --pos-red:#d94b63;
+ --pos-red-dark:#bd344f;
+ --pos-red-soft:rgba(217,75,99,.10);
+ --pos-glass:rgba(255,255,255,.78);
+ direction:rtl;
+ grid-template-columns:minmax(0,1fr) minmax(330px,390px);
+ gap:20px;
+}
+.pos-catalog-panel{padding:18px;border:1px solid rgba(217,75,99,.10);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,247,248,.72));box-shadow:0 12px 36px rgba(106,45,58,.055);backdrop-filter:blur(16px)}
+.pos-checkout-panel{background:rgba(255,255,255,.84);border:1px solid rgba(217,75,99,.16);border-radius:22px;box-shadow:0 16px 42px rgba(106,45,58,.09);backdrop-filter:blur(18px)}
+.pos-search{background:rgba(255,255,255,.82);border-color:rgba(217,75,99,.16);border-radius:14px}
+.pos-search:focus-within{border-color:var(--pos-red);box-shadow:0 0 0 4px var(--pos-red-soft)}
+.pos-category{border-color:rgba(217,75,99,.12);background:rgba(255,255,255,.72);color:var(--ink);border-radius:14px;padding:10px 17px}
+.pos-category[aria-pressed=true]{background:var(--pos-red-soft);border-color:rgba(217,75,99,.34);color:var(--pos-red-dark)}
+.pos-product{border-color:rgba(217,75,99,.10);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 5px 18px rgba(60,30,38,.035)}
+.pos-product:not(:disabled):hover{border-color:var(--pos-red);box-shadow:0 12px 28px rgba(217,75,99,.13)}
+.pos-product.is-selected{border-color:var(--pos-red);box-shadow:inset 0 0 0 1px var(--pos-red),0 8px 22px rgba(217,75,99,.08)}
+.pos-product-quantity,.pos-submit{background:linear-gradient(135deg,#e96b7e,#cc3d59)}
+.pos-product-info{gap:7px}
+.pos-product-stock{color:var(--muted)}
+.pos-empty{border-color:rgba(217,75,99,.24);background:rgba(255,255,255,.7);border-radius:20px}
+.pos-empty-icon{background:var(--pos-red-soft);color:var(--pos-red-dark)}
+.pos-shift-card{background:rgba(255,248,249,.88);border-color:rgba(217,75,99,.13);border-radius:16px}
+.pos-ticket-heading h2{font-size:20px}
+.pos-clear,.pos-cash-operations summary{color:var(--pos-red-dark)}
+.pos-type-chip,.pos-table-chip{background:rgba(255,255,255,.76);border-color:rgba(217,75,99,.13)}
+.pos-type-chip[aria-pressed=true],.pos-table-chip[aria-pressed=true]{background:var(--pos-red-soft);border-color:rgba(217,75,99,.35);color:var(--pos-red-dark)}
+.pos-quantity-control button{border-color:rgba(217,75,99,.18);background:var(--pos-red-soft);color:var(--pos-red-dark)}
+.pos-discount-options button[aria-pressed=true],.pos-payment-options button[aria-pressed=true]{background:var(--pos-red-soft);border-color:rgba(217,75,99,.36);color:var(--pos-red-dark)}
+.pos-totals .discount,.cash-out{color:var(--pos-red-dark)}
+.pos-submit{border-radius:15px;box-shadow:0 8px 18px rgba(217,75,99,.20)}
+.pos-submit:hover:not(:disabled){filter:saturate(1.08);transform:translateY(-1px)}
+.pos-product:focus-visible,.pos-category:focus-visible,.pos-payment-options button:focus-visible{outline-color:var(--pos-red)}
+.pos-shift-indicator.open{background:var(--pos-red);box-shadow:0 0 0 4px var(--pos-red-soft)}
+@media(max-width:1100px){.pos-register{grid-template-columns:minmax(0,1fr) 350px}}
+@media(max-width:850px){.pos-catalog-panel{padding:14px}.pos-checkout-panel{order:2}.pos-catalog-panel{order:1}}
+@media(max-width:560px){.pos-catalog-panel,.pos-checkout-panel{border-radius:17px}.pos-product-image{height:118px}}
