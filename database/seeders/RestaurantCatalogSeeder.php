@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Product;
 use App\Models\RestaurantTable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,17 +16,39 @@ class RestaurantCatalogSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
+            // Optional starter catalogue for a fresh/demo installation. These are
+            // editable examples, not operator sales or real inventory transactions.
             $catalog = [
-                'نوشیدنی گرم' => ['اسپرسو', 'لاته', 'چای سیاه'],
-                'دمنوش' => ['دمنوش به‌لیمو', 'دمنوش گل‌گاوزبان'],
-                'غذای گیلانی' => ['میرزاقاسمی', 'باقلاقاتق', 'کته گیلانی'],
+                'نوشیدنی گرم' => [
+                    ['name' => 'اسپرسو', 'price' => 85000],
+                    ['name' => 'لاته', 'price' => 145000],
+                    ['name' => 'چای سیاه', 'price' => 55000],
+                ],
+                'دمنوش' => [
+                    ['name' => 'دمنوش به‌لیمو', 'price' => 75000],
+                    ['name' => 'دمنوش گل‌گاوزبان', 'price' => 85000],
+                ],
+                'غذای گیلانی' => [
+                    ['name' => 'میرزاقاسمی', 'price' => 235000],
+                    ['name' => 'باقلاقاتق', 'price' => 245000],
+                    ['name' => 'کته گیلانی', 'price' => 95000],
+                ],
             ];
-            foreach ($catalog as $name => $products) {
-                $category = $this->insert(Category::class, ['name' => $name], ['is_active' => true]);
-                foreach ($products as $product) {
-                    $this->insert(Product::class, ['category_id' => $category->id, 'name' => $product], [
-                        'status' => 'inactive', 'base_price' => 0,
-                    ]);
+
+            foreach ($catalog as $categoryName => $products) {
+                $category = $this->insert(Category::class, ['name' => $categoryName], ['is_active' => true]);
+                foreach ($products as $index => $product) {
+                    $identity = ['category_id' => $category->id, 'name' => $product['name']];
+                    $defaults = [
+                        'status' => 'active',
+                        'base_price' => $product['price'],
+                        'unit' => 'عدد',
+                        'sort_order' => $index + 1,
+                        // Null means the operator has not enabled per-product stock tracking.
+                        'stock_quantity' => null,
+                        'low_stock_threshold' => null,
+                    ];
+                    $this->insert(Product::class, $identity, $defaults);
                 }
             }
 
@@ -46,13 +69,21 @@ class RestaurantCatalogSeeder extends Seeder
         });
     }
 
-    private function insert(string $model, array $identity, array $defaults): \Illuminate\Database\Eloquent\Model
+    private function insert(string $model, array $identity, array $defaults): Model
     {
         $key = 'catalog:'.sha1($model.serialize($identity));
         $existing = $model::where('seed_key', $key)->first() ?? $model::where($identity)->first();
         if ($existing) {
+            if ($model === Product::class
+                && (int) $existing->base_price === 0
+                && $existing->status->value === 'inactive') {
+                $existing->forceFill($defaults + ['seed_key' => $key])->save();
+            } elseif (! $existing->seed_key) {
+                $existing->forceFill(['seed_key' => $key])->save();
+            }
             return $existing;
         }
+
         return $model::create($identity + $defaults + ['seed_key' => $key]);
     }
 }

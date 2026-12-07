@@ -370,6 +370,22 @@ export function bindGilActions(root, data) {
                     window.location.reload();
                     return;
 
+                case 'cash-movement': {
+                    if (!data.cashShift?.id) throw new Error('برای ثبت گردش نقدی ابتدا شیفت صندوق را باز کنید.');
+                    const movement = payload.shift || {};
+                    const reason = String(movement.reason || '').trim();
+                    if (reason.length < 3) throw new Error('علت واریز یا برداشت را حداقل با ۳ حرف وارد کنید.');
+                    await api(`/cash-shift/${data.cashShift.id}/movements`, 'POST', {
+                        direction: movement.direction === 'out' ? 'out' : 'in',
+                        amount: num(movement.amount),
+                        reason,
+                        idempotency_key: key(),
+                    });
+                    toast('گردش وجه نقد ثبت شد.');
+                    window.location.reload();
+                    return;
+                }
+
                 case 'shift-close':
                     if (!data.cashShift?.id) throw new Error('شیفت بازی برای بستن وجود ندارد.');
                     if (payload.shift?.counted_cash === '' || payload.shift?.counted_cash == null) throw new Error('وجه شمارش‌شده صندوق را وارد کنید.');

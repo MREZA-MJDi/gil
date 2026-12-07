@@ -1,19 +1,201 @@
 export function renderPage(context) {
-const {fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,cashShift,preview}=context;
-const V={};
-V.pos=()=>{const c=calc(),L=M.map((m,i)=>[...m,i]).filter(m=>AV[m[4]] && (!cat||m[1]==cat)),ks=Object.keys(cart);
-return bar('صندوق','نوبت بعدی: '+fa(metrics.nextNumber),`<span class="chip b">${fa(orders.filter(o=>o.s==2).length)} سفارش آماده تحویل</span>`)+`
-<div class="pos"><div><div class="shift-panel">
-${cashShift ? `<div><b>شیفت صندوق باز است</b><small>${cashShift.cashier_name} · موجودی مورد انتظار ${fa(cashShift.expected_cash)} تومان</small></div><div class="shift-controls"><input class="in" id="shift-counted-cash" type="number" min="0" placeholder="وجه شمارش‌شده"><button class="btn sm" data-shift-close>بستن شیفت</button></div>` : `<div><b>شیفت صندوق بسته است</b><small>برای ثبت پرداخت نقدی ابتدا شیفت را باز کنید.</small></div><div class="shift-controls"><input class="in" id="shift-opening-cash" type="number" min="0" value="0" placeholder="موجودی اولیه"><input class="in" id="shift-cashier-name" maxlength="150" value="صندوق" placeholder="نام صندوق‌دار"><button class="btn pri sm" data-shift-open>باز کردن شیفت</button></div>`}
-</div><div class="tabs">${CATS.map((c,i)=>`<button class="pill" data-cat="${i}" aria-pressed="${i==cat}">${c}</button>`).join('')}</div>
-<div class="pg">${L.map(m=>`<button class="pt k${m[1]}" data-add="${m[4]}"><div class="art">${m[3]?`<img src="${m[3]}" alt="${m[0]}" loading="lazy">`:`<i>${m[0][0]}</i>`}</div>${cart[m[4]]?`<span class="q">${fa(cart[m[4]])}</span>`:''}<div class="b"><strong>${m[0]}</strong><span>${fa(m[2])}</span></div></button>`).join('')}</div></div>
-<div class="slipw"><div class="slip"><h2 class="h" style="margin:0">سفارش جدید<small>${table?'میز '+fa(table):'بیرون‌بر'}</small></h2>
-<div class="chips"><button class="pill" data-tb="0" aria-pressed="${!table}">بیرون‌بر</button>${TB.map((t,i)=>`<button class="pill" data-tb="${i+1}" aria-pressed="${table==i+1}" style="padding:0 11px">${fa(i+1)}</button>`).join('')}</div><hr>
-<div>${ks.map(i=>`<div class="ln"><span class="n">${M[i][0]}</span><span class="st"><button data-q="${i}:-1" aria-label="کم">−</button>${fa(cart[i])}<button data-q="${i}:1" aria-label="زیاد">+</button></span><b style="min-width:72px;text-align:left">${fa(M[i][2]*cart[i])}</b></div>`).join('')||'<div class="m" style="text-align:center;padding:18px 0">از سمت راست محصول اضافه کنید.</div>'}</div><hr>
-<div class="seg">${[0,10,20].map(d=>`<button data-dc="${d}" aria-pressed="${disc==d}">${d?'تخفیف '+fa(d)+'٪':'بدون تخفیف'}</button>`).join('')}</div>
-<div class="seg">${[['card','کارت'],['cash','نقد']].map(p=>`<button data-pay="${p[0]}" aria-pressed="${pay==p[0]}" ${p[0]==='cash'&&!cashShift?'disabled title="ابتدا شیفت صندوق را باز کنید"':''}>${p[1]}</button>`).join('')}</div>
-<div><div class="tot m"><span>جمع</span><span>${fa(c.sub)}</span></div>${c.dc?`<div class="tot m"><span>تخفیف</span><span>−${fa(c.dc)}</span></div>`:''}<div class="tot m"><span>مالیات ${fa(metrics.taxRate)}٪</span><span>${fa(c.tx)}</span></div><div class="tot big"><span>قابل پرداخت</span><span>${fa(c.tot)}</span></div></div>
-<button class="btn pri pay" data-go="1">ثبت و پرداخت</button><button class="btn sm" data-clr="1">خالی کردن سفارش</button></div></div></div>`};
+    const {
+        fa, bar, orders, TB, calc, M, CATS, cat, cart, table, disc, pay,
+        metrics, cashShift, AV, settings, preview
+    } = context;
 
-return V.pos();
+    const availableCount = M.reduce((total, product, index) => total + (AV[index] ? 1 : 0), 0);
+    const products = M.map((product, index) => ({ product, index }))
+        .filter(({ product }) => !cat || product[1] === cat);
+    const selected = Object.entries(cart)
+        .map(([index, quantity]) => ({ index: Number(index), quantity: Number(quantity), product: M[Number(index)] }))
+        .filter(item => item.product && item.quantity > 0);
+    const totals = calc();
+    const serviceRate = Number(settings?.service_basis_points || 0) / 100;
+    const service = Math.round((totals.sub - totals.dc) * serviceRate / 100);
+    const grandTotal = totals.tot + service;
+    const selectedTable = table > 0 ? TB[table - 1] : null;
+
+    const money = value => fa(value) + ' تومان';
+    const categoryTabs = CATS.map((name, index) => `
+        <button class="pos-category" type="button" data-cat="${index}" aria-pressed="${index === cat}">
+            ${name}
+        </button>`).join('');
+
+    const productCards = products.map(({ product, index }) => {
+        const isAvailable = AV[index] && product[4] !== false;
+        const stockLabel = product[5] === null
+            ? 'موجودی نامحدود'
+            : product[5] <= 0 ? 'ناموجود' : `موجودی: ${fa(product[5])} ${product[6] || 'عدد'}`;
+        const quantity = Number(cart[index] || 0);
+        return `
+            <button class="pos-product ${isAvailable ? '' : 'is-unavailable'} ${quantity ? 'is-selected' : ''}"
+                type="button" data-add="${index}" data-pos-item
+                data-pos-name="${product[0].toLocaleLowerCase('fa-IR')}"
+                ${isAvailable ? '' : 'disabled'}>
+                <span class="pos-product-image">
+                    ${product[3]
+                        ? `<img src="${product[3]}" alt="${product[0]}" loading="lazy">`
+                        : `<span class="pos-product-placeholder">${product[0].slice(0, 1)}</span>`}
+                    ${quantity ? `<b class="pos-product-quantity">${fa(quantity)}</b>` : ''}
+                    ${!isAvailable ? '<b class="pos-product-unavailable">ناموجود / غیرفعال</b>' : ''}
+                </span>
+                <span class="pos-product-info">
+                    <strong>${product[0]}</strong>
+                    <span class="pos-product-stock">${stockLabel}</span>
+                    <b class="pos-product-price">${money(product[2])}</b>
+                </span>
+            </button>`;
+    }).join('');
+
+    const tableButtons = TB.map((state, index) => {
+        const inactive = state[0] === 'inactive';
+        return `<button class="pos-table-chip" type="button" data-tb="${index + 1}"
+            aria-pressed="${table === index + 1}" ${inactive ? 'disabled' : ''}>
+            میز ${fa(index + 1)} ${state[0] === 'busy' ? '· مشغول' : state[0] === 'res' ? '· رزرو' : ''}
+        </button>`;
+    }).join('');
+
+    const cartRows = selected.map(({ index, quantity, product }) => `
+        <div class="pos-cart-row">
+            <div class="pos-cart-item">
+                <b>${product[0]}</b>
+                <small>${money(product[2])} × ${fa(quantity)}</small>
+            </div>
+            <div class="pos-quantity-control">
+                <button type="button" data-q="${index}:1" aria-label="افزایش تعداد ${product[0]}">+</button>
+                <strong>${fa(quantity)}</strong>
+                <button type="button" data-q="${index}:-1" aria-label="کاهش تعداد ${product[0]}">−</button>
+            </div>
+            <b class="pos-line-total">${money(product[2] * quantity)}</b>
+        </div>`).join('');
+
+    const tax = totals.tx;
+    const emptyCatalog = M.length === 0;
+    const emptyFiltered = !emptyCatalog && products.length === 0;
+
+    return bar('صندوق', `فروش سریع · ${fa(availableCount)} محصول قابل فروش`,
+        `<span class="chip ${cashShift ? 'b' : 'a'}">${cashShift ? 'شیفت باز' : 'شیفت بسته'}</span>`) + `
+        <section class="pos-register">
+            <div class="pos-catalog-panel">
+                <div class="pos-catalog-heading">
+                    <div>
+                        <h2>منوی فروش</h2>
+                        <p>برای افزودن محصول به فاکتور، روی کارت آن بزنید.</p>
+                    </div>
+                    <label class="pos-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" data-pos-search placeholder="جستجوی غذا یا محصول..." autocomplete="off">
+                    </label>
+                </div>
+
+                <div class="pos-categories" aria-label="دسته‌بندی محصولات">${categoryTabs}</div>
+
+                ${emptyCatalog ? `
+                    <div class="pos-empty">
+                        <span class="pos-empty-icon">＋</span>
+                        <h3>هنوز محصولی برای فروش ثبت نشده</h3>
+                        <p>برای شروع صندوق، محصولات و قیمت‌های واقعی مجموعه را در بخش منو ثبت کنید.</p>
+                        <button class="btn pri" type="button" data-product-new>افزودن اولین محصول</button>
+                    </div>
+                ` : emptyFiltered ? `
+                    <div class="pos-empty"><h3>در این دسته محصولی وجود ندارد</h3><p>دسته دیگری را انتخاب کنید یا فیلتر را پاک کنید.</p></div>
+                ` : `
+                    <div class="pos-product-grid">${productCards}</div>
+                    <div class="pos-empty pos-search-empty" data-pos-no-results hidden><h3>محصولی پیدا نشد</h3><p>نام محصول را تغییر دهید یا دسته دیگری انتخاب کنید.</p></div>
+                    <div class="pos-catalog-footnote">
+                        <span><i class="pos-dot available"></i> قابل فروش: ${fa(availableCount)}</span>
+                        <span><i class="pos-dot unavailable"></i> ناموجود یا غیرفعال: ${fa(M.length - availableCount)}</span>
+                    </div>
+                `}
+            </div>
+
+            <aside class="pos-checkout-panel">
+                <section class="pos-shift-card">
+                    <div class="pos-shift-status">
+                        <span class="pos-shift-indicator ${cashShift ? 'open' : ''}"></span>
+                        <div>
+                            <b>${cashShift ? 'صندوق فعال است' : 'برای شروع فروش، شیفت را باز کنید'}</b>
+                            <small>${cashShift ? `${cashShift.cashier_name} · موجودی مورد انتظار` : 'مبلغ اولیه کشوی پول را ثبت کنید.'}</small>
+                        </div>
+                    </div>
+                    ${cashShift ? `
+                        <div class="pos-shift-balance">${money(cashShift.expected_cash)}</div>
+                        <div class="pos-shift-actions">
+                            <input class="in" id="shift-counted-cash" type="number" min="0" inputmode="numeric" placeholder="وجه شمارش‌شده">
+                            <button class="btn sm" type="button" data-shift-close>بستن شیفت</button>
+                        </div>
+                        <details class="pos-cash-operations">
+                            <summary>ورود و خروج وجه نقد</summary>
+                            <div class="pos-cash-movement-form">
+                                <select class="in" id="cash-movement-direction" aria-label="نوع گردش وجه">
+                                    <option value="in">واریز به صندوق</option>
+                                    <option value="out">برداشت از صندوق</option>
+                                </select>
+                                <input class="in" id="cash-movement-amount" type="number" min="1" inputmode="numeric" placeholder="مبلغ به تومان">
+                                <input class="in" id="cash-movement-reason" maxlength="500" placeholder="علت واریز یا برداشت">
+                                <button class="btn sm" type="button" data-cash-movement>ثبت گردش نقدی</button>
+                            </div>
+                            ${cashShift.movements?.length ? `
+                                <div class="pos-cash-movements">
+                                    ${cashShift.movements.map(movement => `
+                                        <div><span class="${movement.direction === 'in' ? 'cash-in' : 'cash-out'}">${movement.direction === 'in' ? 'واریز' : 'برداشت'}</span>
+                                            <span>${movement.reason || movement.type}</span><b>${money(movement.amount)}</b></div>
+                                    `).join('')}
+                                </div>
+                            ` : '<small class="pos-cash-no-movements">هنوز گردش دستی ثبت نشده است.</small>'}
+                        </details>
+                    ` : `
+                        <div class="pos-shift-actions pos-shift-open">
+                            <input class="in" id="shift-cashier-name" maxlength="150" value="صندوق" placeholder="نام صندوق‌دار">
+                            <input class="in" id="shift-opening-cash" type="number" min="0" inputmode="numeric" value="0" placeholder="موجودی اولیه (تومان)">
+                            <button class="btn pri sm" type="button" data-shift-open>باز کردن شیفت</button>
+                        </div>
+                    `}
+                </section>
+
+                <div class="pos-ticket-heading">
+                    <div><h2>فاکتور فروش</h2><small>${fa(selected.length)} قلم کالا</small></div>
+                    <button class="pos-clear" type="button" data-clr="1" ${selected.length ? '' : 'disabled'}>پاک‌کردن</button>
+                </div>
+
+                <div class="pos-order-type">
+                    <button class="pos-type-chip" type="button" data-tb="0" aria-pressed="${!table}">بیرون‌بر</button>
+                    <span class="pos-table-list">${tableButtons}</span>
+                </div>
+                ${selectedTable ? `<div class="pos-table-hint">این سفارش برای میز ${fa(table)} ثبت می‌شود.</div>` : ''}
+
+                <div class="pos-cart-list">
+                    ${cartRows || '<div class="pos-cart-empty"><span>🧾</span><b>فاکتور خالی است</b><small>از منوی فروش، غذا یا محصولی انتخاب کنید.</small></div>'}
+                </div>
+
+                <div class="pos-discount-row">
+                    <span>تخفیف فاکتور</span>
+                    <div class="pos-discount-options">
+                        ${[0, 10, 20].map(value => `<button type="button" data-dc="${value}" aria-pressed="${disc === value}">${value ? fa(value) + '٪' : 'ندارد'}</button>`).join('')}
+                    </div>
+                </div>
+
+                <div class="pos-payment">
+                    <span>روش پرداخت</span>
+                    <div class="pos-payment-options">
+                        <button type="button" data-pay="card" aria-pressed="${pay === 'card'}">▣ کارت‌خوان</button>
+                        <button type="button" data-pay="cash" aria-pressed="${pay === 'cash'}" ${!cashShift ? 'disabled title="برای پرداخت نقدی ابتدا شیفت را باز کنید"' : ''}>▤ نقدی</button>
+                    </div>
+                </div>
+
+                <div class="pos-totals">
+                    <div><span>جمع اقلام</span><b>${money(totals.sub)}</b></div>
+                    ${totals.dc ? `<div><span>تخفیف (${fa(disc)}٪)</span><b class="discount">−${money(totals.dc)}</b></div>` : ''}
+                    ${tax ? `<div><span>مالیات (${fa(metrics.taxRate)}٪)</span><b>${money(tax)}</b></div>` : ''}
+                    ${service ? `<div><span>حق سرویس</span><b>${money(service)}</b></div>` : ''}
+                    <div class="pos-grand-total"><span>مبلغ قابل پرداخت</span><strong>${money(grandTotal)}</strong></div>
+                </div>
+
+                <button class="pos-submit" type="button" data-go="1" ${selected.length && (pay !== 'cash' || cashShift) ? '' : 'disabled'}>
+                    <span>ثبت سفارش و پرداخت</span><b>${money(grandTotal)}</b>
+                </button>
+                <p class="pos-secure-note">ثبت سفارش و پرداخت به‌صورت یکپارچه در سیستم ذخیره می‌شود.</p>
+            </aside>
+        </section>`;
 }

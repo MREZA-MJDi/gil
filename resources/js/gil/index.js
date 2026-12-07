@@ -107,7 +107,7 @@ const lowv=()=>`<section class="sec"><h2 class="h">رو به اتمام<small>${
 let acc=preview || Boolean(data.accepting);const OS=['جدید','در حال آماده‌سازی','آماده ارسال','در مسیر'],ON=['شروع آماده‌سازی','آماده است','ارسال با پیک','تحویل شد'];
 const ocard=o=>{const n=o.st==0;return `<article class="oc2 ${n?'new':''} ${n&&!acc?'off':''}"><div class="row"><b>#${fa(o.id)}</b><span class="chip b">${o.ch}</span><span class="chip ${o.tp=='پیک'?'a':''}">${o.tp}</span><span style="flex:1"></span>${n?`<div class="ring" style="--p:${o.t/90*100};--rc:var(--cherry)"><b data-cd="${o.id}">${fa(o.t)}</b></div>`:`<b>${fa(o.amt)}</b>`}</div><div class="m">${o.a}${o.d?' · '+fa(o.d)+' کیلومتر':''}</div><div>${o.i}</div>${n?`<div class="row" style="flex-wrap:wrap"><span class="m">پذیرش با زمان آماده‌سازی:</span><button class="btn sm pri" data-oacc="${o.id}">پذیرش سفارش</button><button class="btn sm" data-orej="${o.id}">رد</button></div>`:`<div class="stp">${[1,2,3].map(i=>`<i class="${i<=o.st?'on':''}" style="--c:var(--amber)"></i>`).join('')}<span class="m">${OS[o.st]}</span><span style="flex:1"></span><button class="btn sm pri" data-onx="${o.id}">${ON[o.st]}</button></div>`}</article>`};
 
-const actions=['adv','av','rs','pr','addi','go','open','oacc','orej','onx','product-new','settings-save','settings-logo','settings-media','shift-open','shift-close'];
+const actions=['adv','av','rs','pr','addi','go','open','oacc','orej','onx','product-new','settings-save','settings-logo','settings-media','shift-open','shift-close','cash-movement'];
 function emit(action,payload){root.dispatchEvent(new CustomEvent('gil:action',{bubbles:true,detail:{action,payload}}));}
 $('#main').addEventListener('click',e=>{
  const b=e.target.closest('button,[data-rs]');if(!b)return;
@@ -126,7 +126,7 @@ settings:action==='settings-save'?{
 }:undefined,
 logo:action==='settings-logo'?{image:$('#setting-logo-file')?.files?.[0],alt_text:$('#setting-logo-alt')?.value||''}:undefined,
 media:action==='settings-media'?{slot:b.getAttribute('data-settings-media'),image:document.querySelector(`[data-media-file="${b.getAttribute('data-settings-media')}"]`)?.files?.[0],alt_text:document.querySelector(`[data-media-alt="${b.getAttribute('data-settings-media')}"]`)?.value||''}:undefined,
-shift:action==='shift-open'?{opening_cash:$('#shift-opening-cash')?.value,cashier_name:$('#shift-cashier-name')?.value}:action==='shift-close'?{counted_cash:$('#shift-counted-cash')?.value}:undefined,selectedTable:sel});return;}}
+shift:action==='shift-open'?{opening_cash:$('#shift-opening-cash')?.value,cashier_name:$('#shift-cashier-name')?.value}:action==='shift-close'?{counted_cash:$('#shift-counted-cash')?.value}:action==='cash-movement'?{direction:$('#cash-movement-direction')?.value,amount:$('#cash-movement-amount')?.value,reason:$('#cash-movement-reason')?.value}:undefined,selectedTable:sel});return;}}
  if(b.hasAttribute('data-ed')&&ed&&!preview)emit('layout-save',{tables:FL.map(t=>({...t}))});
  if(b.hasAttribute('data-product-new'))emit('product-new',{});
 },true);
@@ -144,6 +144,17 @@ function render(){const context={fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CA
 function go(p){page=p;location.hash=p;render();scrollTo(0,0)}
 function theme(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark'}
 $('#rail').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;V[b.dataset.p]?go(b.dataset.p):toast('این بخش هم با همین اجزا ساخته می‌شود')};
+$('#main').addEventListener('input',e=>{
+ if(!e.target.matches('[data-pos-search]'))return;
+ const query=String(e.target.value||'').trim().toLocaleLowerCase('fa-IR');
+ const cards=[...document.querySelectorAll('[data-pos-item]')];
+ cards.forEach(card=>{
+  const name=String(card.dataset.posName||'');
+  card.hidden=Boolean(query)&&!name.includes(query);
+ });
+ const empty=document.querySelector('[data-pos-no-results]');
+ if(empty)empty.hidden=!query||cards.some(card=>!card.hidden);
+});
 $('#main').onclick=e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-adv]')){const o=orders.find(v=>v.id==x.dataset.adv);if(o.s==2)orders=orders.filter(v=>v!=o);else{o.s++;o.m=0}}
  else if(x=g('[data-cat]'))cat=+x.dataset.cat;

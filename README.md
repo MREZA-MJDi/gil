@@ -1,9 +1,9 @@
-# GIL — Laravel frontend resources
+# GIL — سامانه مدیریت و فروش رستوران
 
-پکیج مستقل Frontend بر اساس نسخه نهایی فایل خانه گیلاسی. هیچ route، controller، migration، seeder یا تغییر دیتابیس ندارد. Blade برای shell و layout؛ ES modules برای render صفحات و تعاملات. این نسخه تبدیل کامل markup هر صفحه به Blade server-rendered نیست.
+اپلیکیشن Laravel برای مدیریت مجموعه، منوی آنلاین و QR، سفارش‌ها، صندوق، انبار، میزها و گزارش‌ها. رابط مدیریت با Blade و ES Modules پیاده‌سازی شده و منطق حساس فروش، پرداخت، موجودی و شیفت صندوق در سرویس‌های سمت سرور اجرا می‌شود.
 
-## نصب
-فقط پوشه `resources` را با پروژه ادغام کنید. فایل vite.config.js موجود را جایگزین نکنید؛ دو ورودی زیر را به آرایه input پلاگین Laravel اضافه کنید:
+## نصب و اجرا
+وابستگی‌های PHP و Node را نصب کنید، تنظیمات محیط و دیتابیس را انجام دهید، سپس migrationها را اجرا و assets را build کنید. برای توسعه محلی، `php artisan db:seed` علاوه بر کاربر مدیر و تنظیمات پایه، منوی نمونه قابل فروش را نیز ایجاد می‌کند. منوی نمونه فقط در محیط `local` و `testing` seed می‌شود؛ در production قیمت یا محصول ساختگی به کاتالوگ واقعی اضافه نمی‌شود.
 
 ```js
 'resources/css/gil/index.css',
@@ -30,12 +30,12 @@ Actions: `adv` advance order, `av` availability, `rs` confirm reservation, `pr` 
 `payload.value` is the original data attribute; `cart` is a map of zero-based product indexes to quantities; `table` is the display number (0 takeaway); `discount` is percent; `payment` is card/cash. Ingredient fields are fn/fu/fq/fm/fp. Layout save carries tables with n,x,y,s,k. Map display indexes to stable database IDs in your integration; never trust them as authorization. All financial totals in UI are estimates. Backend must enforce pricing, tax, inventory, permissions, idempotency, CSRF, payment confirmation, concurrency and state transitions. After success refresh server data; no fake success is emitted for production actions. The `pr` action uses a display label inherited from source; replace with structured IDs for real printing and purchasing. Layout edits are local drafts until save event; persistence is not implemented.
 
 ## Data contract
-See `resources/js/gil/data.js` for normalized schema and `demo/fixtures.js` for sample shapes. Pass raw text, not HTML-escaped strings. `M` = [name,categoryIndex,price]; `CATS` index 0 is all; `AV` availability; `TB` = [free|busy|res,minutes]; `layout` array aligned with TB = {x,y,s,k}; `orders` = {id,t,m,s,i,amt}; `INV` = [name,unit,quantity,minimum,unitCost,monthlyConsumption,monthlyPurchase]; `RC` = per-product array of [ingredientIndex,quantity]; `RES` = [time,table,customer,guests,confirmed]; `ONL` = {id,ch,tp,a,d,i,amt,st,t}; `LOW` = [name,quantityLabel,level]; `HRS` hourly values; `metrics` numeric dashboard and chart values (see fixture); `qrImages` maps table number to trusted same-origin image path; `accepting` boolean. Real QR generation is backend responsibility. Original decorative fake QR was removed; placeholder appears until real image is supplied. Online delivery rings are schematic; fake map pins appear only in preview. Production heatmap uses metrics.heatmap. The original source has no actual product-create form, printer or payment gateway; those remain integration actions.
+See `resources/js/gil/data.js` for normalized schema and `demo/fixtures.js` for sample shapes. Pass raw text, not HTML-escaped strings. `M` = [name,categoryIndex,price,imageUrl,available,stockQuantity,unit]; `CATS` index 0 is all; `AV` availability; `TB` = [free|busy|res|inactive,openOrdersCount]; `layout` array aligned with TB = {x,y,s,k}; `orders` = {id,t,m,s,i,amt}; `INV` = [name,unit,quantity,minimum,unitCost,monthlyConsumption,monthlyPurchase]; `RC` = per-product array of [ingredientIndex,quantity]; `RES` = [time,table,customer,guests,confirmed]; `ONL` = {id,ch,tp,a,d,i,amt,st,t}; `LOW` = [name,quantityLabel,level]; `HRS` hourly values; `metrics` numeric dashboard and chart values (see fixture); `qrImages` maps table number to trusted same-origin image path; `accepting` boolean. Real QR generation is backend responsibility. Original decorative fake QR was removed; placeholder appears until real image is supplied. Online delivery rings are schematic; fake map pins appear only in preview. Production heatmap uses metrics.heatmap. The original source has no actual product-create form, printer or payment gateway; those remain integration actions.
 
 ## Security and verification
 Text inputs from backend are escaped before HTML interpolation, numeric fields normalized, QR paths restricted to same-origin relative paths. No inline onclick attributes, no eval, no third-party JS. Original dynamic inline CSS remains (strict style CSP needs further refactoring). This is not a security audit. Production should not enable preview mode. The server remains the trust boundary.
 
-`node tests/render-smoke.mjs` exercises all eight page renderers in demo and empty-data modes using a mock DOM. `node --check` passes for JS files. Browser visual verification was blocked by the environment, and Laravel/Vite build was not run against a real application. Exact pixel equivalence is not certified. CSS cascade is retained from source, with responsive and accessibility fixes appended.
+`node tests/render-smoke.mjs` صفحه‌های پنل را در حالت نمونه و داده خالی بررسی می‌کند. CI پروژه build فرانت‌اند و تست‌های Feature لاراول را اجرا می‌کند. برای تغییرات UI صندوق، بررسی نهایی روی دستگاه و چاپگر واقعی همچنان لازم است.
 
 ## CRUD extension
 Seven resource-only form schemas: product, category, ingredient, movement, table, reservation, recipe. Native dialog, shared create/edit/delete UI, category list, image preview, recipe rows. Preview does not persist changes. Dates use native Gregorian date input; a Jalali picker is not included.

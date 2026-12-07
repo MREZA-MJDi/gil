@@ -14,6 +14,12 @@ class DatabaseSeeder extends Seeder
             RestaurantFoundationSeeder::class,
         ]);
 
+        // Local and test installs get a usable sample menu out of the box.
+        // Never invent menu items or prices in production databases.
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(RestaurantCatalogSeeder::class);
+        }
+
         foreach (['صبحانه', 'عصرانه'] as $index => $name) {
             Category::query()->firstOrCreate(
                 ['name' => $name],

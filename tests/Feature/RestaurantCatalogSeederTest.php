@@ -42,4 +42,23 @@ class RestaurantCatalogSeederTest extends TestCase
         $this->assertModelMissing($table);
         $this->assertModelMissing($ingredient);
     }
+    public function test_catalog_seeder_creates_sellable_products_and_pos_keeps_unavailable_items_visible(): void
+    {
+        $this->seed(RestaurantCatalogSeeder::class);
+
+        $espresso = Product::query()->where('name', 'اسپرسو')->firstOrFail();
+        $this->assertSame('active', $espresso->status->value);
+        $this->assertGreaterThan(0, $espresso->base_price);
+
+        $espresso->forceFill(['stock_quantity' => 0])->save();
+        $payload = app(\App\Services\GilPanelDataService::class)->payload();
+        $index = collect($payload['productIds'])->search($espresso->id);
+
+        $this->assertNotFalse($index);
+        $this->assertSame('اسپرسو', $payload['M'][$index][0]);
+        $this->assertSame(false, $payload['M'][$index][4]);
+        $this->assertSame(0, $payload['M'][$index][5]);
+        $this->assertFalse($payload['AV'][$index]);
+    }
+
 }
