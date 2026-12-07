@@ -125,6 +125,26 @@ export function renderPage(context) {
                             <input class="in" id="shift-counted-cash" type="number" min="0" inputmode="numeric" placeholder="وجه شمارش‌شده">
                             <button class="btn sm" type="button" data-shift-close>بستن شیفت</button>
                         </div>
+                        <details class="pos-cash-operations">
+                            <summary>ورود و خروج وجه نقد</summary>
+                            <div class="pos-cash-movement-form">
+                                <select class="in" id="cash-movement-direction" aria-label="نوع گردش وجه">
+                                    <option value="in">واریز به صندوق</option>
+                                    <option value="out">برداشت از صندوق</option>
+                                </select>
+                                <input class="in" id="cash-movement-amount" type="number" min="1" inputmode="numeric" placeholder="مبلغ به تومان">
+                                <input class="in" id="cash-movement-reason" maxlength="500" placeholder="علت واریز یا برداشت">
+                                <button class="btn sm" type="button" data-cash-movement>ثبت گردش نقدی</button>
+                            </div>
+                            ${cashShift.movements?.length ? `
+                                <div class="pos-cash-movements">
+                                    ${cashShift.movements.map(movement => `
+                                        <div><span class="${movement.direction === 'in' ? 'cash-in' : 'cash-out'}">${movement.direction === 'in' ? 'واریز' : 'برداشت'}</span>
+                                            <span>${movement.reason || movement.type}</span><b>${money(movement.amount)}</b></div>
+                                    `).join('')}
+                                </div>
+                            ` : '<small class="pos-cash-no-movements">هنوز گردش دستی ثبت نشده است.</small>'}
+                        </details>
                     ` : `
                         <div class="pos-shift-actions pos-shift-open">
                             <input class="in" id="shift-cashier-name" maxlength="150" value="صندوق" placeholder="نام صندوق‌دار">
