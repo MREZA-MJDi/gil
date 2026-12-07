@@ -7,10 +7,6 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/js/app.js',
-                'resources/js/panel-jalali-day.js',
-                'resources/css/auth-entry.css',
-                'resources/css/gil/index.css',
-                'resources/js/gil/index.js',
             ],
             refresh: true,
         }),
