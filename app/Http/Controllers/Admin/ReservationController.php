@@ -184,25 +184,36 @@ class ReservationController extends Controller
     public function update(Request $request, Reservation $reservation, AuditLogger $audit): JsonResponse
     {
         $data = $request->validate([
-            'restaurant_table_id' => ['nullable', 'integer', 'exists:restaurant_tables,id'],
-            'customer_name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'party_size' => ['required', 'integer', 'min:1', 'max:50'],
-            'starts_at' => ['required', 'date'],
-            'duration_minutes' => ['required', 'integer', 'min:30', 'max:360'],
-            'purpose' => ['required', Rule::in(['table','birthday','consultation','private_event','catering'])],
-            'occasion_name' => ['nullable', 'string', 'max:150'],
-            'estimated_budget' => ['nullable', 'integer', 'min:0', 'max:1000000000000'],
-            'notes' => ['nullable', 'string', 'max:1000'],
+            'restaurant_table_id' => ['sometimes', 'nullable', 'integer', 'exists:restaurant_tables,id'],
+            'customer_name' => ['sometimes', 'required', 'string', 'max:150'],
+            'phone' => ['sometimes', 'required', 'string', 'max:30'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:150'],
+            'party_size' => ['sometimes', 'required', 'integer', 'min:1', 'max:50'],
+            'starts_at' => ['sometimes', 'required', 'date'],
+            'duration_minutes' => ['sometimes', 'required', 'integer', 'min:30', 'max:360'],
+            'purpose' => ['sometimes', 'required', Rule::in(['table', 'birthday', 'consultation', 'private_event', 'catering'])],
+            'occasion_name' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'estimated_budget' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000000000'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:1000'],
         ]);
 
-        return DB::transaction(function () use ($data, $reservation, $audit, $request) {
+        if ($data === []) {
+            throw ValidationException::withMessages(['reservation' => 'هیچ تغییری ارسال نشده است.']);
+        }
+
+        $updated = DB::transaction(function () use ($data, $reservation, $audit, $request) {
             $locked = Reservation::query()->whereKey($reservation->id)->lockForUpdate()->firstOrFail();
-            $startsAt = Carbon::parse($data['starts_at']);
-            $duration = (int) $data['duration_minutes'];
+
+            if (in_array($locked->status, [ReservationStatus::Cancelled, ReservationStatus::NoShow], true)) {
+                throw ValidationException::withMessages(['reservation' => 'رزرو لغوشده یا عدم مراجعه قابل ویرایش نیست.']);
+            }
+
+            $tableId = array_key_exists('restaurant_table_id', $data)
+                ? ($data['restaurant_table_id'] === null ? null : (int) $data['restaurant_table_id'])
+                : $locked->restaurant_table_id;
+            $startsAt = isset($data['starts_at']) ? Carbon::parse($data['starts_at']) : $locked->starts_at;
+            $duration = (int) ($data['duration_minutes'] ?? $locked->duration_minutes ?? 90);
             $endsAt = $startsAt->copy()->addMinutes($duration);
-            $tableId = isset($data['restaurant_table_id']) ? (int) $data['restaurant_table_id'] : null;
 
             if ($tableId) {
                 $table = RestaurantTable::query()->whereKey($tableId)->lockForUpdate()->first();
@@ -210,26 +221,20 @@ class ReservationController extends Controller
                     throw ValidationException::withMessages(['restaurant_table_id' => 'میز انتخاب‌شده فعال نیست.']);
                 }
 
-                if (in_array($locked->status->value, [
-                    ReservationStatus::Pending->value,
-                    ReservationStatus::Confirmed->value,
-                    ReservationStatus::Arrived->value,
-                ], true)) {
-                    $conflict = Reservation::query()
-                        ->where('id', '!=', $locked->id)
-                        ->where('restaurant_table_id', $tableId)
-                        ->whereIn('status', [
-                            ReservationStatus::Pending->value,
-                            ReservationStatus::Confirmed->value,
-                            ReservationStatus::Arrived->value,
-                        ])
-                        ->where('starts_at', '<', $endsAt)
-                        ->where('ends_at', '>', $startsAt)
-                        ->exists();
+                $conflict = Reservation::query()
+                    ->where('id', '!=', $locked->id)
+                    ->where('restaurant_table_id', $tableId)
+                    ->whereIn('status', [
+                        ReservationStatus::Pending->value,
+                        ReservationStatus::Confirmed->value,
+                        ReservationStatus::Arrived->value,
+                    ])
+                    ->where('starts_at', '<', $endsAt)
+                    ->where('ends_at', '>', $startsAt)
+                    ->exists();
 
-                    if ($conflict) {
-                        throw ValidationException::withMessages(['restaurant_table_id' => 'این میز در بازه زمانی رزرو دیگری قرار دارد.']);
-                    }
+                if ($conflict) {
+                    throw ValidationException::withMessages(['restaurant_table_id' => 'این میز در بازه زمانی رزرو دیگری قرار دارد.']);
                 }
             }
 
@@ -240,24 +245,22 @@ class ReservationController extends Controller
             ]);
 
             $locked->fill([
+                ...$data,
                 'restaurant_table_id' => $tableId,
-                'customer_name' => trim($data['customer_name']),
-                'phone' => trim($data['phone']),
-                'email' => isset($data['email']) ? trim($data['email']) : null,
-                'party_size' => (int) $data['party_size'],
+                'customer_name' => isset($data['customer_name']) ? trim($data['customer_name']) : $locked->customer_name,
+                'phone' => isset($data['phone']) ? trim($data['phone']) : $locked->phone,
                 'starts_at' => $startsAt,
                 'duration_minutes' => $duration,
                 'ends_at' => $endsAt,
-                'purpose' => $data['purpose'],
-                'occasion_name' => $data['occasion_name'] ?? null,
-                'estimated_budget' => $data['estimated_budget'] ?? null,
-                'notes' => $data['notes'] ?? null,
+                'purpose' => $data['purpose'] ?? $locked->purpose ?? 'table',
             ])->save();
 
             $audit->record('reservation.updated', $locked, $before, $locked->only(array_keys($before)), null, $request->user()->id);
 
-            return response()->json(['data' => $locked->load('table:id,name')]);
+            return $locked->fresh()->load('table:id,name');
         }, attempts: 3);
+
+        return response()->json(['data' => $updated]);
     }
 
     public function destroy(Request $request, Reservation $reservation, AuditLogger $audit): JsonResponse

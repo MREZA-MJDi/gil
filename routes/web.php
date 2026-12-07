@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\GilPanelController;
 use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\PublicOrderController;
 use App\Http\Controllers\PublicReservationController;
@@ -68,7 +69,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/admin/logout', [AuthController::class, 'destroy'])->middleware(['auth', 'can:access-admin'])->name('admin.logout');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])->group(function () {
-    Route::view('/', 'demnoosh.panel')->name('dashboard');
+    Route::get('/', GilPanelController::class)->name('dashboard');
 
     Route::prefix('api')->name('api.')->group(function () {
         Route::post('/checkout', \App\Http\Controllers\Admin\PanelCheckoutController::class)->name('checkout');

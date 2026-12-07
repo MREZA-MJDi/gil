@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\OrderService;
+use App\Models\RestaurantSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -10,6 +11,8 @@ class PublicOrderController extends Controller
 {
     public function store(Request $request, OrderService $orders): JsonResponse
     {
+        abort_unless(RestaurantSetting::current()->online_orders_enabled, 409, 'ثبت سفارش آنلاین در حال حاضر غیرفعال است.');
+
         $request->merge([
             'idempotency_key' => trim((string) $request->header('Idempotency-Key', $request->input('idempotency_key'))),
         ]);

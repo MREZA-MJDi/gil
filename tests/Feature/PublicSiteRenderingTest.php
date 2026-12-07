@@ -422,15 +422,17 @@ class PublicSiteRenderingTest extends TestCase
             $this->assertStringNotContainsString("resources/js/app.js", $source);
         }
 
-        $dashboard = file_get_contents(resource_path('views/demnoosh/panel.blade.php'));
+        $dashboard = file_get_contents(resource_path('views/gil/index.blade.php'));
+        $dashboardLayout = file_get_contents(resource_path('views/gil/layouts/app.blade.php'));
         $this->assertIsString($dashboard);
-        $this->assertStringContainsString("js/demnoosh/boot.js", $dashboard);
-        $this->assertStringContainsString("resources/css/demnoosh/panel.css", $dashboard);
+        $this->assertIsString($dashboardLayout);
+        $this->assertStringContainsString("resources/css/gil/index.css", $dashboardLayout);
+        $this->assertStringContainsString("resources/js/gil/index.js", $dashboardLayout);
+        $this->assertStringContainsString('data-gil-root', $dashboard);
 
 
         foreach ([
             resource_path('views/admin/login.blade.php'),
-            resource_path('views/admin/register.blade.php'),
         ] as $authViewPath) {
             $authSource = file_get_contents($authViewPath);
             $this->assertIsString($authSource);

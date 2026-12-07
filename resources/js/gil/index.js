@@ -7,26 +7,31 @@ import {renderPage as menu} from "./pages/menu.js";
 import {renderPage as inventory} from "./pages/inventory.js";
 import {renderPage as reports} from "./pages/reports.js";
 import {renderPage as online} from "./pages/online.js";
+import {renderPage as settingsPage} from "./pages/settings.js";
 import {escapeText} from "./data.js";
 import { readData } from './data.js';
+import { bindGilActions } from './bridge.js';
 const root=document.querySelector('[data-gil-root]');
 if(root) start(root).catch(error=>{console.error('GIL initialization failed',error);document.getElementById('main').textContent='خطا در بارگذاری پیشخوان';});
 async function start(root){
 const preview=root.dataset.preview==='1';
 const data=readData(preview ? (await import('./demo/fixtures.js')).fixture : JSON.parse(document.getElementById('gil-data').textContent));
+bindGilActions(root, data);
 const {CATS,M,TB,LOW,HRS,INV,RC,RES,ONL,metrics,qrImages}=data;
 let orders=data.orders;const AV=data.AV;
 const fa=n=>Number(n).toLocaleString('fa-IR'),$=s=>document.querySelector(s);
 const IC={online:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',chart:'<path d="M5 20V11M12 20V4M19 20v-6"/>',home:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>',pos:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',ord:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',floor:'<rect x="4" y="4" width="7" height="7" rx="1"/><circle cx="16.5" cy="7.5" r="3.5"/><rect x="4" y="13" width="16" height="7" rx="1"/>',menu:'<path d="M4 6h16M4 12h16M4 18h10"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',bell:'<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[p]}</svg>`;
-const NAV=[['home','امروز'],['pos','صندوق'],['ord','سفارش‌ها'],['online','آنلاین'],['floor','میزها'],['menu','منو'],['box','انبار'],['chart','گزارش']];
+const NAV=[['home','امروز'],['pos','صندوق'],['ord','سفارش‌ها'],['online','آنلاین'],['floor','میزها'],['menu','منو'],['box','انبار'],['chart','گزارش'],['settings','تنظیمات']];
 const STG=[['جدید','var(--blue)','شروع کنید'],['در آشپزخانه','var(--amber)','آماده است'],['آماده سرو','var(--leaf)','تحویل شد']];
 let page='home',cat=0,cart={},table=0,disc=0,pay='card',oid=1042;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1900)};
-const bar=(t,s,x='')=>`<div class="bar"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="grow"></div>${x}<input class="find" placeholder="جستجوی سفارش یا محصول" aria-label="جستجو"><button class="ib" data-notifications="1" aria-label="اعلان‌ها">${svg('bell')}<b>${fa(LOW.length)}</b></button><button class="ib" data-theme-toggle="1" aria-label="تغییر تم">${svg('moon')}</button></div>`;
+const bar=(t,s,x='')=>`<div class="bar"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="grow"></div>${x}<input class="find" placeholder="جستجوی شماره سفارش، موبایل یا میز" aria-label="جستجو"><button class="ib" data-notifications="1" aria-label="اعلان‌ها">${svg('bell')}<b>${fa(LOW.length)}</b></button><button class="ib" data-theme-toggle="1" aria-label="تغییر تم">${svg('moon')}</button></div>`;
 function area(){const w=100,h=40,mx=Math.max(1,...HRS),p=HRS.map((v,i)=>[i/Math.max(1,HRS.length-1)*w,h-4-v/mx*(h-12)]),l=p.map(a=>a.join(',')).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${h} ${l} ${w},${h}" fill="rgba(255,255,255,.14)"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const tk=o=>{const c=o.m>15?'var(--cherry)':STG[o.s][1];return `<button class="tk" style="--c:${c}" data-adv="${o.id}"><div class="t">${o.t}<span>#${fa(o.id)}</span></div><div class="it">${o.i}</div><span class="go">${fa(o.m)} دقیقه · ${STG[o.s][2]}</span></button>`};
-const V=Object.freeze(Object.assign(Object.create(null),{home,pos,floor,ord:ordersPage,menu,box:inventory,chart:reports,online}));
+const V=Object.freeze(Object.assign(Object.create(null),{home,pos,floor,ord:ordersPage,menu,box:inventory,chart:reports,online,settings:settingsPage}));
+const requestedPage=new URLSearchParams(location.search).get('page');
+if(Object.hasOwn(V,requestedPage))page=requestedPage;
 const calc=()=>{const sub=Object.entries(cart).reduce((a,[i,q])=>a+M[i][2]*q,0),dc=Math.round(sub*disc/100),tx=Math.round((sub-dc)*metrics.taxRate/100);return{sub,dc,tx,tot:sub-dc+tx}};
 let of=0,sel=1,it=0,dish=0;
 const rc=i=>(RC[i]||[]).reduce((a,[k,q])=>a+q*(INV[k]?.[4]||0),0),mg=i=>Math.round((1-rc(i)/Math.max(1,M[i][2]))*100),mc=p=>p>=70?'':p>=55?'a':'c';
@@ -43,16 +48,25 @@ const lowv=()=>`<section class="sec"><h2 class="h">رو به اتمام<small>${
 let acc=preview || Boolean(data.accepting);const OS=['جدید','در حال آماده‌سازی','آماده ارسال','در مسیر'],ON=['شروع آماده‌سازی','آماده است','ارسال با پیک','تحویل شد'];
 const ocard=o=>{const n=o.st==0;return `<article class="oc2 ${n?'new':''} ${n&&!acc?'off':''}"><div class="row"><b>#${fa(o.id)}</b><span class="chip b">${o.ch}</span><span class="chip ${o.tp=='پیک'?'a':''}">${o.tp}</span><span style="flex:1"></span>${n?`<div class="ring" style="--p:${o.t/90*100};--rc:var(--cherry)"><b data-cd="${o.id}">${fa(o.t)}</b></div>`:`<b>${fa(o.amt)}</b>`}</div><div class="m">${o.a}${o.d?' · '+fa(o.d)+' کیلومتر':''}</div><div>${o.i}</div>${n?`<div class="row" style="flex-wrap:wrap"><span class="m">پذیرش با زمان آماده‌سازی:</span>${[15,25,35].map(x=>`<button class="btn sm pri" data-oacc="${o.id}:${x}">${fa(x)} دقیقه</button>`).join('')}<button class="btn sm" data-orej="${o.id}">رد</button></div>`:`<div class="stp">${[1,2,3].map(i=>`<i class="${i<=o.st?'on':''}" style="--c:var(--amber)"></i>`).join('')}<span class="m">${OS[o.st]}</span><span style="flex:1"></span><button class="btn sm pri" data-onx="${o.id}">${ON[o.st]}</button></div>`}</article>`};
 
-const actions=['adv','av','rs','pr','addi','go','open','oacc','orej','onx','product-new'];
+const actions=['adv','av','rs','pr','addi','go','open','oacc','orej','onx','product-new','settings-save','settings-logo','shift-open','shift-close'];
 function emit(action,payload){root.dispatchEvent(new CustomEvent('gil:action',{bubbles:true,detail:{action,payload}}));}
 $('#main').addEventListener('click',e=>{
  const b=e.target.closest('button,[data-rs]');if(!b)return;
- if(b.hasAttribute('data-crud')){e.stopImmediatePropagation();const [entity,mode='create',key]=b.dataset.crud.split(':');const index=key===undefined?null:Number(key);const options={categories:CATS.slice(1).map((v,i)=>[i+1,v]),products:M.map((v,i)=>[i,v[0]]),ingredients:INV.map((v,i)=>[i,v[0]]),tables:FL.map(v=>[v.n,'میز '+v.n])};const decode=v=>{const t=document.createElement('textarea');t.innerHTML=String(v??'');return t.value};let values={};if(entity==='product'&&M[index]&&index!==null){const v=M[index];values={name:decode(v[0]),category:v[1],price:v[2],available:AV[index]};}if(entity==='ingredient'&&INV[index]&&index!==null){const v=INV[index];values={name:decode(v[0]),unit:decode(v[1]),quantity:v[2],minimum:v[3],cost:v[4]};}if(entity==='table'&&index!==null){const t=FL.find(v=>v.n===index);if(t)values={number:t.n,capacity:t.k,shape:['گرد','مربع','بلند'][t.s],status:({free:'خالی',busy:'مشغول',res:'رزرو'})[st(t.n)[0]]};}if(entity==='recipe'&&index!==null)values={product:index,lines:(RC[index]||[]).map(([ingredient,quantity])=>({ingredient,quantity}))};if(entity==='reservation'&&index!==null&&RES[index]){const r=RES[index];values={customer:decode(r[2]),guests:r[3],status:r[4]?'تأیید شده':'در انتظار'};}openCrud({entity,mode,index,values,options,emit,preview});return;}
+ if(b.hasAttribute('data-crud')){e.stopImmediatePropagation();const [entity,mode='create',key]=b.dataset.crud.split(':');const index=key===undefined?null:Number(key);const options={categories:CATS.slice(1).map((v,i)=>[data.categoryIds[i],v]),products:M.map((v,i)=>[data.productIds[i],v[0]]),ingredients:INV.map((v,i)=>[data.ingredientIds[i],v[0]]),tables:FL.map(v=>[data.tableIds[v.n-1],'میز '+v.n])};const decode=v=>{const t=document.createElement('textarea');t.innerHTML=String(v??'');return t.value};let values={};if(entity==='product'&&M[index]&&index!==null){const v=M[index];values={name:decode(v[0]),category:data.categoryIds[v[1]-1],price:v[2],available:AV[index]};}if(entity==='ingredient'&&INV[index]&&index!==null){const v=INV[index];values={name:decode(v[0]),unit:decode(v[1]),quantity:v[2],minimum:v[3],cost:v[4]};}if(entity==='table'&&index!==null){const t=FL.find(v=>v.n===index);if(t)values={number:t.n,capacity:t.k,shape:['گرد','مربع','بلند'][t.s],status:({free:'خالی',busy:'مشغول',res:'رزرو'})[st(t.n)[0]]};}if(entity==='recipe'&&index!==null)values={product:data.productIds[index],lines:(RC[index]||[]).map(([ingredient,quantity])=>({ingredient:data.ingredientIds[ingredient],quantity}))};if(entity==='reservation'&&index!==null&&RES[index]){const r=RES[index];values={customer:decode(r[2]),phone:decode(r[6]),guests:r[3],status:r[4]?'تأیید شده':'در انتظار',table:r[5]||'',date:r[7],time:r[8],duration:r[9]||90,note:decode(r[10])};}openCrud({entity,mode,index,values,options,emit,preview});return;}
  if(b.hasAttribute('data-theme-toggle')){theme();return;}
  if(b.hasAttribute('data-notifications')){emit('notifications',{});return;}
  if(b.hasAttribute('data-table-pos')){table=Number(b.dataset.tablePos);go('pos');return;}
  if(b.hasAttribute('data-recipe')){dish=Number(b.dataset.recipe);it=1;go('box');return;}
- if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');emit(action,{value,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined});return;}}
+ if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');emit(action,{value,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined,
+settings:action==='settings-save'?{
+ name:$('#setting-name')?.value?.trim(),phone:$('#setting-phone')?.value?.trim()||null,address:$('#setting-address')?.value?.trim()||null,
+ currency_label:$('#setting-currency')?.value,tax_basis_points:Math.round(Number($('#setting-tax')?.value||0)*100),
+ service_basis_points:Math.round(Number($('#setting-service')?.value||0)*100),receipt_footer:$('#setting-footer')?.value||null,
+ paper_width:Number($('#setting-paper')?.value||80),customer_menu_enabled:!!$('#setting-customer-menu')?.checked,
+ online_orders_enabled:!!$('#setting-online-orders')?.checked
+}:undefined,
+logo:action==='settings-logo'?{image:$('#setting-logo-file')?.files?.[0],alt_text:$('#setting-logo-alt')?.value||''}:undefined,
+shift:action==='shift-open'?{opening_cash:$('#shift-opening-cash')?.value,cashier_name:$('#shift-cashier-name')?.value}:action==='shift-close'?{counted_cash:$('#shift-counted-cash')?.value}:undefined,selectedTable:sel});return;}}
  if(b.hasAttribute('data-ed')&&ed&&!preview)emit('layout-save',{tables:FL.map(t=>({...t}))});
  if(b.hasAttribute('data-product-new'))emit('product-new',{});
 },true);
@@ -62,7 +76,7 @@ $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-of]'))of=+x.dataset.of;else if(x=g('[data-sel]'))sel=+x.dataset.sel;else if(x=g('[data-it]'))it=+x.dataset.it;else if(x=g('[data-dish]'))dish=+x.dataset.dish;else if(x=g('[data-av]'))AV[x.dataset.av]=!AV[x.dataset.av];else if(x=g('[data-rs]'))RES[x.dataset.rs][4]=1;else if(x=g('[data-pr]')){toast(x.dataset.pr);return}
  else if(g('[data-addi]')){const v=k=>$('#'+k).value;if(!v('fn').trim()||['fq','fm','fp'].some(k=>!Number.isFinite(Number(v(k)))||Number(v(k))<0))return toast('نام ماده را وارد کنید');INV.push([escapeText(v('fn')),escapeText(v('fu')),+v('fq')||0,+v('fm')||0,+v('fp')||0,0,0]);toast('ماده به انبار اضافه شد')}else return;render()});
 function nav(){$('#rail').innerHTML='<div class="logo">گ</div>'+NAV.map(n=>`<button data-p="${n[0]}" ${n[0]==page?'aria-current="page"':''}>${svg(n[0])}${n[1]}</button>`).join('')}
-function render(){const context={fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,preview};$('#main').innerHTML=V[page](context);nav();}
+function render(){const context={fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,settings:data.settings,cashShift:data.cashShift,preview};$('#main').innerHTML=V[page](context);nav();}
 function go(p){page=p;location.hash=p;render();scrollTo(0,0)}
 function theme(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark'}
 $('#rail').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;V[b.dataset.p]?go(b.dataset.p):toast('این بخش هم با همین اجزا ساخته می‌شود')};
