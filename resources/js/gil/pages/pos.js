@@ -102,6 +102,7 @@ export function renderPage(context) {
                     <div class="pos-empty"><h3>در این دسته محصولی وجود ندارد</h3><p>دسته دیگری را انتخاب کنید یا فیلتر را پاک کنید.</p></div>
                 ` : `
                     <div class="pos-product-grid">${productCards}</div>
+                    <div class="pos-empty pos-search-empty" data-pos-no-results hidden><h3>محصولی پیدا نشد</h3><p>نام محصول را تغییر دهید یا دسته دیگری انتخاب کنید.</p></div>
                     <div class="pos-catalog-footnote">
                         <span><i class="pos-dot available"></i> قابل فروش: ${fa(availableCount)}</span>
                         <span><i class="pos-dot unavailable"></i> ناموجود یا غیرفعال: ${fa(M.length - availableCount)}</span>
