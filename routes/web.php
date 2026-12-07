@@ -120,6 +120,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
         Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
         Route::get('/tables', [RestaurantTableController::class, 'index'])->name('tables.index');
+        Route::put('/tables/layout', [RestaurantTableController::class, 'saveLayout'])->name('tables.layout.update');
         Route::post('/tables', [RestaurantTableController::class, 'store'])->name('tables.store');
         Route::delete('/tables/{table}', [RestaurantTableController::class, 'destroy'])->name('tables.destroy');
         Route::patch('/tables/{table}', [RestaurantTableController::class, 'update'])->name('tables.update');
