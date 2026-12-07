@@ -4,6 +4,16 @@ export function renderPage(context) {
     const logo = settings.brand_logo_url
         ? `<img src="${settings.brand_logo_url}" alt="لوگوی اصلی سایت">`
         : '<span aria-hidden="true">گ</span>';
+    const mediaSlots = [
+        ['hero', 'تصویر اصلی صفحه خانه'], ['home_tile_menu', 'کارت ورود به منو'],
+        ['home_tile_reservation', 'کارت رزرو میز'], ['home_tile_story', 'کارت معرفی مجموعه'],
+        ['menu_cover', 'کاور صفحه منو'], ['story_main', 'تصویر معرفی مجموعه'],
+        ['story_small', 'تصویر مکمل معرفی'], ['gallery_1', 'گالری تصویر ۱'],
+        ['gallery_2', 'گالری تصویر ۲'], ['gallery_3', 'گالری تصویر ۳'],
+        ['home_showcase_background', 'پس‌زمینه پیشنهادها'], ['home_reservation_banner', 'بنر رزرو صفحه خانه'],
+        ['reservation_cover', 'کاور رزرو']
+    ];
+    const assets = settings.media_assets || {};
 
     return bar('تنظیمات مجموعه', 'اطلاعات پایه، دریافت سفارش و تنظیمات رسید')
         + `<div class="settings-grid">
@@ -56,6 +66,21 @@ export function renderPage(context) {
                     <button class="btn" type="button" data-settings-logo>بارگذاری لوگو</button>
                     <span class="settings-hint">JPG / PNG / WebP · حداکثر ۸ مگابایت</span>
                 </div>
+            </section>
+
+            <section class="sec settings-section settings-media-library">
+                <h2 class="h">مدیریت تصاویر صفحات اصلی<small>برای هر بخش تصویر جداگانه انتخاب یا فایل را روی کادر رها کن</small></h2>
+                <div class="media-slot-grid">${mediaSlots.map(([slot, label]) => {
+                    const asset = assets[slot] || {};
+                    return `<article class="media-slot-card"><b>${label}</b>
+                        <div class="media-slot-preview" data-media-preview="${slot}">${asset.url ? `<img src="${asset.url}" alt="${asset.alt_text || label}">` : '<span>بدون تصویر</span>'}</div>
+                        <label class="media-dropzone" data-media-dropzone="${slot}">انتخاب تصویر یا کشیدن و رها کردن
+                            <input type="file" accept="image/jpeg,image/png,image/webp" data-media-file="${slot}">
+                        </label>
+                        <input class="in" type="text" maxlength="180" placeholder="متن جایگزین تصویر" value="${asset.alt_text || ''}" data-media-alt="${slot}">
+                        <button class="btn sm" type="button" data-settings-media="${slot}">بارگذاری تصویر</button>
+                    </article>`;
+                }).join('')}</div>
             </section>
 
             <div class="settings-save-row">
