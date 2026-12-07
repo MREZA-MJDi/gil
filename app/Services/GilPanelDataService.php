@@ -184,12 +184,18 @@ class GilPanelDataService
         return [
             'CATS' => array_merge(['همه'], $categories->pluck('name')->all()),
             'categoryIds' => $categories->pluck('id')->map(fn ($id) => (int) $id)->all(),
-            'categoryIds' => $categories->pluck('id')->map(fn ($id) => (int) $id)->all(),
+            // POS receives every product, including unavailable and out-of-stock items,
+            // so staff can see why an item cannot be sold instead of seeing an empty catalogue.
             'M' => $products->map(fn ($product) => [
                 $product->name,
                 (int) ($categoryIndex[$product->category_id] ?? 0),
                 (int) $product->base_price,
                 $product->image_url,
+                $product->status->value === 'active'
+                    && (bool) ($categories->firstWhere('id', $product->category_id)?->is_active)
+                    && ($product->stock_quantity === null || (int) $product->stock_quantity > 0),
+                $product->stock_quantity === null ? null : (int) $product->stock_quantity,
+                (string) ($product->unit ?? 'عدد'),
             ])->values()->all(),
             'productIds' => $products->pluck('id')->map(fn ($id) => (int) $id)->all(),
             'AV' => $products->map(fn ($product) => $product->status->value === 'active'
