@@ -245,18 +245,20 @@ export function bindGilActions(root, data) {
                     return;
                 }
 
-                case 'layout-save':
-                    for (const table of payload.tables || []) {
-                        const id = idAt(data.tableIds, Number(table.n) - 1);
-                        if (id) await api(`/tables/${id}`, 'PATCH', {
-                            pos_x: Math.round(table.x),
-                            pos_y: Math.round(table.y),
-                            seats: Math.max(1, Math.min(30, Math.round(num(table.k)))),
-                            shape: ['round', 'square', 'long'][Number(table.s)] || 'square',
-                        });
-                    }
+                case 'layout-save': {
+                    const tables = (payload.tables || []).map(table => ({
+                        id: idAt(data.tableIds, Number(table.n) - 1),
+                        pos_x: Math.max(0, Math.min(100, Math.round(num(table.x)))),
+                        pos_y: Math.max(0, Math.min(100, Math.round(num(table.y)))),
+                        seats: Math.max(1, Math.min(30, Math.round(num(table.k)))),
+                        shape: ['round', 'square', 'long'][Number(table.s)] || 'square',
+                    })).filter(table => table.id > 0);
+                    if (!tables.length) throw new Error('میزی برای ذخیره چیدمان وجود ندارد.');
+                    const result = await api('/tables/layout', 'PUT', { tables });
+                    toast(`چیدمان ${num(result.saved)} میز به‌صورت یکپارچه ذخیره شد.`);
                     window.location.reload();
                     return;
+                }
 
                 case 'pr': {
                     const label = latin(payload.value);
