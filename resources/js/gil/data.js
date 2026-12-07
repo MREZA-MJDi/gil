@@ -37,6 +37,16 @@ export function readData(raw={}){
   media_assets:rawSettings.media_assets&&typeof rawSettings.media_assets==='object'?rawSettings.media_assets:{},
  };
  const rawShift=raw.cashShift&&typeof raw.cashShift==='object'?raw.cashShift:null;
- const cashShift=rawShift?{id:integer(rawShift.id,Number.MAX_SAFE_INTEGER),cashier_name:text(rawShift.cashier_name),opening_cash:integer(rawShift.opening_cash,Number.MAX_SAFE_INTEGER),cash_in_total:integer(rawShift.cash_in_total,Number.MAX_SAFE_INTEGER),cash_out_total:integer(rawShift.cash_out_total,Number.MAX_SAFE_INTEGER),expected_cash:integer(rawShift.expected_cash,Number.MAX_SAFE_INTEGER)}:null;
+ const cashShift=rawShift?{
+  id:integer(rawShift.id,Number.MAX_SAFE_INTEGER),cashier_name:text(rawShift.cashier_name),
+  opening_cash:integer(rawShift.opening_cash,Number.MAX_SAFE_INTEGER),
+  cash_in_total:integer(rawShift.cash_in_total,Number.MAX_SAFE_INTEGER),
+  cash_out_total:integer(rawShift.cash_out_total,Number.MAX_SAFE_INTEGER),
+  expected_cash:integer(rawShift.expected_cash,Number.MAX_SAFE_INTEGER),
+  movements:list(rawShift.movements).map(v=>({
+   direction:v.direction==='out'?'out':'in',type:text(v.type),amount:integer(v.amount,Number.MAX_SAFE_INTEGER),
+   reason:text(v.reason),occurred_at:text(v.occurred_at)
+  }))
+ }:null;
  return {layout,qrUrls,settings,cashShift,CATS,categoryIds:list(raw.categoryIds).map(v=>integer(v,Number.MAX_SAFE_INTEGER)),productIds:list(raw.productIds).map(v=>integer(v,Number.MAX_SAFE_INTEGER)),tableIds:list(raw.tableIds).map(v=>integer(v,Number.MAX_SAFE_INTEGER)),ingredientIds:list(raw.ingredientIds).map(v=>integer(v,Number.MAX_SAFE_INTEGER)),reservationIds:list(raw.reservationIds).map(v=>integer(v,Number.MAX_SAFE_INTEGER)),M,INV,RC,metrics,qrImages,accepting:raw.accepting===true,AV:M.map((_,i)=>raw.AV?.[i]!==false),TB:list(raw.TB).map(v=>[['free','busy','res','inactive'].includes(v[0])?v[0]:'free',num(v[1])]),LOW:list(raw.LOW).map(v=>[text(v[0]),text(v[1]),num(v[2],70)]),HRS:list(raw.HRS).map(v=>num(v)),RES:list(raw.RES).map(v=>[text(v[0]),text(v[1]),text(v[2]),integer(v[3],1000),Boolean(v[4]),integer(v[5],Number.MAX_SAFE_INTEGER),text(v[6]),text(v[7]),text(v[8]),integer(v[9],360),text(v[10])]),orders:list(raw.orders).map(o=>({id:integer(o.id,Number.MAX_SAFE_INTEGER),t:text(o.t),m:num(o.m),s:integer(o.s,2),i:text(o.i),amt:o.amt==null?undefined:num(o.amt)})),ONL:list(raw.ONL).map(o=>({id:integer(o.id,Number.MAX_SAFE_INTEGER),ch:text(o.ch),tp:text(o.tp),a:text(o.a),d:num(o.d,1000),i:text(o.i),amt:num(o.amt),st:integer(o.st,3),t:integer(o.t,86400)}))};
 }
