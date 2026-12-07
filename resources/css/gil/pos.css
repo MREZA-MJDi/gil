@@ -169,3 +169,27 @@
 @media(max-width:1100px){.pos-register{grid-template-columns:minmax(0,1fr) 350px}}
 @media(max-width:850px){.pos-catalog-panel{padding:14px}.pos-checkout-panel{order:2}.pos-catalog-panel{order:1}}
 @media(max-width:560px){.pos-catalog-panel,.pos-checkout-panel{border-radius:17px}.pos-product-image{height:118px}}
+
+
+/* Shared full-bleed food card treatment for cashier and dashboard catalog previews. */
+.pos-product{position:relative;isolation:isolate;display:block;min-height:0;aspect-ratio:4/5;height:auto;padding:0;background:#211b19}
+.pos-product-image{position:absolute;inset:0;height:auto;display:block;background:#211b19;z-index:0}
+.pos-product-image::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.02) 24%,rgba(0,0,0,.16) 48%,rgba(0,0,0,.88) 100%);pointer-events:none}
+.pos-product-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.pos-product:not(:disabled):hover .pos-product-image img{transform:scale(1.045)}
+.pos-product-placeholder{position:absolute;inset:0;width:auto;height:auto;border-radius:0;background:linear-gradient(135deg,#493331,#211b19);color:#fff;font-size:34px}
+.pos-product-info{position:absolute;inset-inline:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-width:0;padding:34px 12px 12px;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))}
+.pos-product-info strong{font-size:13px;white-space:normal;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 8px #0009}
+.pos-product-stock{font-size:10px;color:rgba(255,255,255,.82)}
+.pos-product-price{font-size:13px;color:#fff;text-shadow:0 1px 8px #0009}
+.pos-product-quantity{z-index:3;top:9px;inset-inline-start:9px;box-shadow:0 3px 12px #0004}
+.pos-product-unavailable{z-index:4}
+.pos-product.is-selected{outline:2px solid var(--pos-red);outline-offset:-3px}
+@media(max-width:560px){
+ .pos-product{aspect-ratio:4/5}
+ .pos-product-info{padding:30px 9px 10px;gap:4px}
+ .pos-product-info strong{font-size:12px}
+ .pos-product-stock{font-size:9px}
+ .pos-product-price{font-size:12px}
+}
+/* Dashboard menu catalogue uses the same full-image card geometry. */
