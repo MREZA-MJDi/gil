@@ -347,13 +347,13 @@ export function bindGilActions(root, data) {
                 }
 
                 case 'notifications':
-                    if ('Notification' in window && Notification.permission === 'default') {
-                        await Notification.requestPermission();
-                    }
                     try {
                         localStorage.setItem('gil-alert-sound-enabled', '1');
                     } catch (_) {}
                     window.dispatchEvent(new CustomEvent('gil:alerts-enabled'));
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        await Notification.requestPermission();
+                    }
                     window.location.hash = 'ord';
                     toast(('Notification' in window && Notification.permission === 'granted')
                         ? 'اعلان مرورگر فعال شد؛ صدای هشدار هم فعال است.'
