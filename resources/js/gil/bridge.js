@@ -347,7 +347,17 @@ export function bindGilActions(root, data) {
                 }
 
                 case 'notifications':
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        await Notification.requestPermission();
+                    }
+                    try {
+                        localStorage.setItem('gil-alert-sound-enabled', '1');
+                    } catch (_) {}
+                    window.dispatchEvent(new CustomEvent('gil:alerts-enabled'));
                     window.location.hash = 'ord';
+                    toast(('Notification' in window && Notification.permission === 'granted')
+                        ? 'اعلان مرورگر فعال شد؛ صدای هشدار هم فعال است.'
+                        : 'صدای هشدار فعال شد؛ برای اعلان دسکتاپ مجوز مرورگر را بده.');
                     return;
 
                 case 'shift-open':
