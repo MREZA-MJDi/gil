@@ -278,6 +278,10 @@ class GilPanelDataService
                 'customer_menu_enabled' => (bool) $settings->customer_menu_enabled,
                 'online_orders_enabled' => (bool) $settings->online_orders_enabled,
                 'brand_logo_url' => $brandLogo?->url,
+                'media_assets' => SiteMediaAsset::query()->get()->keyBy('slot')->map(fn ($asset) => [
+                    'url' => $asset->url,
+                    'alt_text' => (string) ($asset->alt_text ?? ''),
+                ])->all(),
             ],
         ];
     }
