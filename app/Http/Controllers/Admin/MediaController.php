@@ -28,6 +28,21 @@ class MediaController extends Controller
         'home_showcase_background',
         'home_reservation_banner',
         'reservation_cover',
+        'home_hero',
+        'home_special',
+        'home_colleague',
+        'home_bento_qr',
+        'home_bento_reservation',
+        'home_bento_homemade',
+        'home_bento_colleague',
+        'specials_loyalty',
+        'specials_weekly',
+        'about_story',
+        'about_gallery_1',
+        'about_gallery_2',
+        'about_gallery_3',
+        'about_gallery_4',
+        'table_special',
     ];
 
     public function index(): JsonResponse
