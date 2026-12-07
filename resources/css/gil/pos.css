@@ -169,3 +169,60 @@
 @media(max-width:1100px){.pos-register{grid-template-columns:minmax(0,1fr) 350px}}
 @media(max-width:850px){.pos-catalog-panel{padding:14px}.pos-checkout-panel{order:2}.pos-catalog-panel{order:1}}
 @media(max-width:560px){.pos-catalog-panel,.pos-checkout-panel{border-radius:17px}.pos-product-image{height:118px}}
+
+
+/* Full-image product cards shared by cashier catalog */
+.pos-product-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.pos-product {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    min-height: 220px;
+    border: 0;
+    border-radius: 16px;
+    background: #292322;
+    color: #fff;
+    text-align: right;
+    isolation: isolate;
+}
+.pos-product-image {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #292322;
+}
+.pos-product-image img { object-fit: cover; object-position: center; transition: transform .45s ease; }
+.pos-product:not(:disabled):hover .pos-product-image img { transform: scale(1.045); }
+.pos-product::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15,12,11,.03) 20%, rgba(15,12,11,.2) 46%, rgba(15,12,11,.92) 100%);
+    pointer-events: none;
+}
+.pos-product-info {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 13px;
+    color: #fff;
+}
+.pos-product-info strong { color: #fff; font-size: 14px; white-space: normal; }
+.pos-product-stock { color: rgba(255,255,255,.76); }
+.pos-product-price { color: #fff; font-size: 14px; }
+.pos-product-placeholder { color: #fff; background: rgba(255,255,255,.14); backdrop-filter: blur(8px); }
+.pos-product-quantity { z-index: 2; top: 10px; inset-inline-start: 10px; }
+.pos-product-unavailable { z-index: 3; }
+@media(max-width:560px) {
+    .pos-product-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+    .pos-product { min-height: 190px; border-radius: 13px; }
+    .pos-product-info { padding: 10px; }
+    .pos-product-info strong,.pos-product-price { font-size: 12px; }
+    .pos-product-stock { font-size: 9px; }
+}
