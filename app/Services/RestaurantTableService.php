@@ -76,6 +76,41 @@ class RestaurantTableService
         }, attempts: 3);
     }
 
+    /**
+     * Persist a complete floor layout under one transaction and a stable lock order.
+     *
+     * @param array<int, array{id:int,pos_x:int,pos_y:int,seats:int,shape:string}> $layout
+     */
+    public function saveLayout(array $layout, int $userId): array
+    {
+        return DB::transaction(function () use ($layout, $userId) {
+            $ids = collect($layout)->pluck('id')->map(fn ($id) => (int) $id)->unique()->sort()->values();
+            $tables = RestaurantTable::query()->whereIn('id', $ids)
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+            if ($tables->count() !== $ids->count()) {
+                throw ValidationException::withMessages(['tables' => 'یک یا چند میز دیگر وجود ندارد؛ صفحه را تازه‌سازی کن.']);
+            }
+
+            $saved = [];
+            foreach ($layout as $row) {
+                $table = $tables->get((int) $row['id']);
+                $before = $table->only(['pos_x', 'pos_y', 'seats', 'shape']);
+                $table->fill([
+                    'pos_x' => (int) $row['pos_x'],
+                    'pos_y' => (int) $row['pos_y'],
+                    'seats' => (int) $row['seats'],
+                    'shape' => $row['shape'],
+                ])->save();
+                $this->audit->record('table.layout_updated', $table, $before,
+                    $table->only(['pos_x', 'pos_y', 'seats', 'shape']), 'floor layout', $userId);
+                $saved[] = $table;
+            }
+
+            return $saved;
+        }, attempts: 3);
+    }
+
     public function delete(int $id, int $userId): void
     {
         DB::transaction(function () use ($id, $userId) {
