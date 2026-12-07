@@ -32,9 +32,22 @@ export function renderPage(context) {
     const assets = settings.media_assets || {};
     const dayNames = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
     const businessHours = Array.isArray(settings.homepage_content?.business_hours) ? settings.homepage_content.business_hours : [];
+    const weeklyDefaults = [
+        ['عدس‌پلو با کشمش', '🍛', 165000, false], ['ماکارونی خونگی', '🍝', 150000, false],
+        ['کتلت مامان‌پز', '🥙', 155000, false], ['قیمه با سیب‌زمینی', '🍛', 175000, false],
+        ['لوبیاپلو', '🍲', 160000, false], ['کوکوسبزی و شیرازی', '🥗', 145000, false],
+        ['تعطیل؛ فقط برانچ خونوادگی', '🧺', 0, true]
+    ];
+    const weeklyMenu = Array.isArray(settings.homepage_content?.weekly_menu) && settings.homepage_content.weekly_menu.length === 7
+        ? settings.homepage_content.weekly_menu
+        : weeklyDefaults.map(([dish, e, price, closed]) => ({ dish, e, price, closed }));
     const hoursRows = dayNames.map((day, index) => {
         const hours = businessHours[index] || { open: '08:00', close: '22:00', closed: false };
         return `<div class=\"wide settings-hours-row\"><b>${day}</b><label>شروع<input class=\"in\" type=\"time\" value=\"${hours.open || '08:00'}\" data-hours-open=\"${index}\"></label><label>پایان<input class=\"in\" type=\"time\" value=\"${hours.close || '22:00'}\" data-hours-close=\"${index}\"></label><label class=\"settings-switch\"><span>تعطیل</span><input type=\"checkbox\" data-hours-closed=\"${index}\" ${hours.closed ? 'checked' : ''}></label></div>`;
+    }).join('');
+    const weeklyRows = dayNames.map((day, index) => {
+        const item = weeklyMenu[index] || { dish: '', e: '🍽️', price: 0, closed: false };
+        return `<div class="wide settings-hours-row settings-week-row"><b>${day}</b><label>غذای روز<input class="in" maxlength="120" value="${esc(item.dish || '')}" data-week-dish="${index}"></label><label>ایموجی<input class="in" maxlength="16" value="${esc(item.e || '🍽️')}" data-week-emoji="${index}"></label><label>قیمت<input class="in" type="number" min="0" value="${Number(item.price || 0)}" data-week-price="${index}"></label><label class="settings-switch"><span>تعطیل</span><input type="checkbox" data-week-closed="${index}" ${item.closed ? 'checked' : ''}></label></div>`;
     }).join('');
     const esc = escapeText;
 
@@ -79,6 +92,11 @@ export function renderPage(context) {
             <section class="sec settings-section">
                 <h2 class="h">ساعت کاری مجموعه<small>برنامه واقعی نمایش‌داده‌شده در صفحه عمومی</small></h2>
                 <div class="settings-fields">${hoursRows}</div>
+            </section>
+
+            <section class="sec settings-section">
+                <h2 class="h">برنامه هفتگی ناهار همکار<small>همان برنامه‌ی هفت‌روزه‌ی نمایش‌داده‌شده در صفحه عمومی</small></h2>
+                <div class="settings-fields">${weeklyRows}</div>
             </section>
 
             <section class="sec settings-section settings-brand">

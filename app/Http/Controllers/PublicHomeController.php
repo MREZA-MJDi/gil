@@ -82,6 +82,19 @@ class PublicHomeController extends Controller
         return (int) $hour + ((int) $minute / 60);
     }
 
+    private function productEmoji(string $categoryName): string
+    {
+        return match (true) {
+            str_contains($categoryName, 'صبح') => '🍳',
+            str_contains($categoryName, 'برانچ') => '🥞',
+            str_contains($categoryName, 'کیک'), str_contains($categoryName, 'دسر') => '🍰',
+            str_contains($categoryName, 'نوشیدنی') => '🥤',
+            str_contains($categoryName, 'ویژه') => '🍲',
+            str_contains($categoryName, 'ناهار'), str_contains($categoryName, 'همکار') => '🍛',
+            default => '🍽️',
+        };
+    }
+
     private function siteData(RestaurantSetting $settings, $categories, $products, $customer = null): array
     {
         $categoryNames = $categories->mapWithKeys(fn (Category $category) => [(int) $category->id => $category->name]);
@@ -92,7 +105,26 @@ class PublicHomeController extends Controller
         }
         $businessHours = array_values($businessHours);
         $hours = array_map(fn (array $day) => [$this->hourDecimal($day['open'] ?? '08:00'), $this->hourDecimal($day['close'] ?? '22:00')], $businessHours);
-        $week = array_map(fn (array $day, int $index) => ['d' => $weekNames[$index], 'closed' => (bool) ($day['closed'] ?? false), 'dish' => '', 'e' => '🍽️'], $businessHours, array_keys($businessHours));
+        $defaultWeeklyMenu = [
+            ['dish' => 'عدس‌پلو با کشمش', 'e' => '🍛', 'price' => 165000, 'closed' => false],
+            ['dish' => 'ماکارونی خونگی', 'e' => '🍝', 'price' => 150000, 'closed' => false],
+            ['dish' => 'کتلت مامان‌پز', 'e' => '🥙', 'price' => 155000, 'closed' => false],
+            ['dish' => 'قیمه با سیب‌زمینی', 'e' => '🍛', 'price' => 175000, 'closed' => false],
+            ['dish' => 'لوبیاپلو', 'e' => '🍲', 'price' => 160000, 'closed' => false],
+            ['dish' => 'کوکوسبزی و شیرازی', 'e' => '🥗', 'price' => 145000, 'closed' => false],
+            ['dish' => 'تعطیل؛ فقط برانچ خونوادگی', 'e' => '🧺', 'price' => 0, 'closed' => true],
+        ];
+        $weeklyMenu = data_get($settings->homepage_content, 'weekly_menu');
+        if (! is_array($weeklyMenu) || count($weeklyMenu) !== 7) {
+            $weeklyMenu = $defaultWeeklyMenu;
+        }
+        $week = array_map(fn (array $day, int $index) => [
+            'd' => $weekNames[$index],
+            'closed' => (bool) ($day['closed'] ?? false),
+            'dish' => (string) ($day['dish'] ?? ''),
+            'e' => (string) ($day['e'] ?? '🍽️'),
+            'price' => (int) ($day['price'] ?? 0),
+        ], array_values($weeklyMenu), array_keys($weekNames));
         $specialProductId = data_get($settings->homepage_content, 'special_product_id');
         $specialProduct = $products->firstWhere('id', $specialProductId) ?? $products->first(function (Product $product) use ($categoryNames): bool {
             return str_contains((string) $categoryNames->get((int) $product->category_id, ''), 'ویژه');
@@ -108,6 +140,13 @@ class PublicHomeController extends Controller
             ],
             'cats' => $categories->mapWithKeys(fn (Category $category) => [(string) $category->id => $category->name])->all(),
             'special_product_id' => $specialProduct?->id ? (int) $specialProduct->id : null,
+            'special' => $specialProduct ? [
+                'id' => (int) $specialProduct->id,
+                'name' => $specialProduct->name,
+                'description' => $specialProduct->description,
+                'price' => (int) $specialProduct->base_price,
+                'stock_quantity' => $specialProduct->stock_quantity,
+            ] : null,
             'hours' => $hours,
             'week' => $week,
             'colleague_products' => $products->filter(function (Product $product) use ($categoryNames): bool {
@@ -125,6 +164,8 @@ class PublicHomeController extends Controller
                 'unit' => $product->unit,
                 'preparation_time_minutes' => $product->preparation_time_minutes,
                 'stock_quantity' => $product->stock_quantity,
+                'e' => $this->productEmoji((string) $categoryNames->get((int) $product->category_id, '')),
+                'tags' => array_values(array_slice(array_filter((array) $product->dietary_tags, 'is_string'), 0, 2)),
                 'options' => $product->options->map(fn ($option) => [
                     'id' => (int) $option->id,
                     'name' => $option->name,

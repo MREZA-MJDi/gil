@@ -90,8 +90,8 @@ $('#mSearch').addEventListener('input',e=>{mQ=e.target.value;renderMenu()});
 let stamps=Math.max(0,Math.min(10,Number(SITE.loyalty_stamps)||0)),colTime='13:00';
 function renderStamps(){$('#stamps').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<stamps?'f':''}">${i<stamps?'🍒':(i===9?'🎁':'')}</i>`).join('');$('#stampTxt').textContent=`${P(stamps)} از ۱۰ مهر`}
 function renderWeek(){
-  const items=Array.isArray(SITE.colleague_products)?SITE.colleague_products:[];
-  $('#week').innerHTML=items.length?items.map(item=>`<div class="day"><h4>منوی همکار</h4><div class="e">🍽️</div><p>${item.name}</p><small>${T(item.price)}</small></div>`).join(''):'<div class="empty">هنوز محصولی در دسته ناهار همکار فعال نشده است.</div>';
+  const today=pIdx(new Date()),items=Array.isArray(SITE.colleague_products)?SITE.colleague_products:[];
+  $('#week').innerHTML=WEEK.map((day,index)=>`<div class="day ${index===today?'today':''} ${day.closed?'closed':''}"><h4>${day.d}${index===today?' · امروز':''}</h4><div class="e">${day.e||'🍽️'}</div><p>${day.dish}</p><small>${day.closed?'—':T(Math.round(Number(day.price||0)*.85/1000)*1000)}</small></div>`).join('');
   $('#colDishSel').innerHTML=items.map(item=>`<option value="${item.id}">${item.name} · ${T(item.price)}</option>`).join('');
   const submit=$('#colForm button[type="submit"]');if(submit)submit.disabled=!items.length;
   $('#colTimes').innerHTML=['12:30','13:00','13:30','14:00'].map(t=>`<button type="button" class="chip ${t===colTime?'on':''}" data-ct="${t}">${P(t)}</button>`).join('');
@@ -167,7 +167,9 @@ async function initTable(){
     if(globalThis.window?.GIL_QR_TABLE){globalThis.window.GIL_QR_TABLE.id=Number(data.table?.id||qr.id);globalThis.window.GIL_QR_TABLE.name=data.table?.name||qr.name;}
     if(data.settings?.currency_label && globalThis.window) globalThis.window.GIL_CURRENCY=data.settings.currency_label;
     $('#tTabs').innerHTML=CATS.map(([k,v])=>'<button class="chip '+(k===tCat?'on':'')+'" data-tcat="'+k+'">'+v+'</button>').join('');
-    renderTList();updateBar();const specialBlock=$('.t-special');if(specialBlock)specialBlock.hidden=!SPECIAL;
+    renderTList();updateBar();
+    const specialBlock=$('.t-special');
+    if(specialBlock){specialBlock.hidden=!SPECIAL;if(SPECIAL){const title=specialBlock.querySelector('b');if(title)title.textContent=SPECIAL.name;}}
   } catch(error){$('#tList').innerHTML='<div class="empty">'+(error.message||'منوی میز در دسترس نیست.')+'</div>';}
 }
 function qtyHTML(id){const q=cart[id]||0;return q?`<div class="qty"><button data-sub="${id}">−</button><b>${P(q)}</b><button data-add="${id}">+</button></div>`:`<button class="addb" data-add="${id}">+ افزودن</button>`}
@@ -255,7 +257,7 @@ function applyMedia(){
 }
 /* ================= INIT ================= */
 (function init(){
-  applyMedia();if($('#openDot') && HOURS.length === 7)initStatus();if($('[data-portion-left]'))renderPortions();tickCd();renderFeat();renderMenu();renderStamps();renderReserve();
+  applyMedia();if($('#openDot') && HOURS.length === 7)initStatus();if(SPECIAL){const special=document.querySelector('.special');if(special){special.querySelector('h2').textContent=SPECIAL.name;special.querySelector('p').textContent=SPECIAL.desc||'';const price=special.querySelector('.price-tag');if(price){price.textContent=T(SPECIAL.price);}}const tableSpecial=document.querySelector('.t-special b');if(tableSpecial)tableSpecial.textContent=SPECIAL.name;}else{document.querySelector('.special')?.remove();document.querySelector('.t-special')?.remove();}if($('[data-portion-left]'))renderPortions();tickCd();renderFeat();renderMenu();renderStamps();renderReserve();
   $('#revs').innerHTML=REVIEWS.length?REVIEWS.map(r=>`<div class="rev"><div class="st">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</div><p>«${r.t}»</p><div class="who"><span class="av">${r.e}</span><div>${r.n}<br><small class="muted" style="font-weight:500">${r.w}</small></div></div></div>`).join(''):'<div class="empty">هنوز بازخورد تأییدشده‌ای برای نمایش ثبت نشده است.</div>';
   // QR تزئینی
   const N=15,f=(x,y)=>(x<4&&y<4)||(x>10&&y<4)||(x<4&&y>10);

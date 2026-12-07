@@ -123,7 +123,10 @@ settings:action==='settings-save'?{
  service_basis_points:Math.round(Number($('#setting-service')?.value||0)*100),receipt_footer:$('#setting-footer')?.value||null,
  paper_width:Number($('#setting-paper')?.value||80),customer_menu_enabled:!!$('#setting-customer-menu')?.checked,
  online_orders_enabled:!!$('#setting-online-orders')?.checked,
- homepage_content:{business_hours:Array.from({length:7},(_,i)=>({open:document.querySelector(`[data-hours-open="${i}"]`)?.value||'08:00',close:document.querySelector(`[data-hours-close="${i}"]`)?.value||'22:00',closed:!!document.querySelector(`[data-hours-closed="${i}"]`)?.checked}))}
+ homepage_content:{
+ business_hours:Array.from({length:7},(_,i)=>({open:document.querySelector(`[data-hours-open="${i}"]`)?.value||'08:00',close:document.querySelector(`[data-hours-close="${i}"]`)?.value||'22:00',closed:!!document.querySelector(`[data-hours-closed="${i}"]`)?.checked})),
+ weekly_menu:Array.from({length:7},(_,i)=>({dish:document.querySelector(`[data-week-dish="${i}"]`)?.value?.trim()||'',e:document.querySelector(`[data-week-emoji="${i}"]`)?.value?.trim()||'🍽️',price:Number(document.querySelector(`[data-week-price="${i}"]`)?.value||0),closed:!!document.querySelector(`[data-week-closed="${i}"]`)?.checked}))
+}
 }:undefined,
 logo:action==='settings-logo-delete'?{id:Number(b.getAttribute('data-settings-logo-delete'))}:action==='settings-logo'?{image:$('#setting-logo-file')?.files?.[0],alt_text:$('#setting-logo-alt')?.value||''}:undefined,
 media:action==='settings-media-delete'?{id:Number(b.getAttribute('data-settings-media-id'))}:action==='settings-media'?{slot:b.getAttribute('data-settings-media'),image:document.querySelector(`[data-media-file="${b.getAttribute('data-settings-media')}"]`)?.files?.[0],alt_text:document.querySelector(`[data-media-alt="${b.getAttribute('data-settings-media')}"]`)?.value||''}:undefined,
