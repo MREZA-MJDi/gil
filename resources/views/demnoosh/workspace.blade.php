@@ -1,1 +1,0 @@
-<div class="app"><nav id="nav"></nav><main id="m"></main></div>

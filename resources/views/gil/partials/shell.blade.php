@@ -1,0 +1,1 @@
+<div class="shell"><nav class="rail" id="rail" aria-label="منوی اصلی"></nav><main id="main"><noscript>برای استفاده از پیشخوان، جاوااسکریپت را فعال کنید.</noscript></main></div>

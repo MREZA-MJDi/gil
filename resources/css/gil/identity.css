@@ -1,0 +1,38 @@
+/* ===== سیستم طراحی جدید: هویت «خانه گیلاسی» ===== */
+:root{--bg:#FFFFFF;--surf:#FFFFFF;--tint:#FAF5F6;--line:#EFE5E8;--mute:#86747A;--wine:#3B0A1B;--sh:0 1px 2px rgba(74,15,34,.05),0 12px 28px -14px rgba(74,15,34,.16);--r3:26px}
+body{font-size:14.5px}
+main{max-width:1500px;margin-inline:auto;width:100%;padding:28px clamp(18px,3.4vw,48px) 64px}
+main>*{animation:up .4s both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.bar{margin-bottom:28px;gap:10px}.bar h1{font-size:30px;letter-spacing:-.3px}.bar .sub{margin-top:2px}
+.find{background:var(--tint);border:0;padding:10px 20px;width:min(260px,100%)}.ib{border:0;background:var(--tint)}.ib:hover{background:var(--cherry-s)}
+.btn{border-radius:12px;padding:8px 18px;box-shadow:0 1px 2px rgba(74,15,34,.06);transition:.15s}.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,#C42A4B,#8E1733);border:0;box-shadow:0 8px 18px -8px rgba(179,32,63,.6)}
+.seg{background:var(--tint);border:1px solid var(--line);padding:4px}.seg button{padding:5px 16px;border-radius:9px}.seg button[aria-pressed=true]{background:#fff;color:var(--cherry);font-weight:700}
+.pill{padding:5px 18px;transition:.15s}.pill[aria-pressed=true]{background:linear-gradient(135deg,#C42A4B,#8E1733);border-color:transparent;color:#fff}
+.chip{padding:2px 12px;font-weight:700}
+.sec,.sec:first-child{background:var(--surf);border:1px solid var(--line);border-radius:var(--r3);padding:22px 24px;margin:22px 0 0;box-shadow:var(--sh)}
+.h{font-size:16px;margin-bottom:14px}.h::before{content:"";width:5px;height:18px;border-radius:9px;background:linear-gradient(var(--cherry),var(--amber))}
+.hero{border-radius:var(--r3);padding:26px 28px 0;background:radial-gradient(circle at 12% -10%,#9A2549 0,#0000 48%),radial-gradient(circle at 105% 105%,rgba(214,70,100,.5) 0,#0000 52%),var(--wine);box-shadow:0 24px 40px -24px rgba(74,15,34,.7)}
+.hero svg{width:calc(100% + 56px);margin:6px -28px 0}
+.stats{gap:14px;margin:18px 0 0}.stats div,.stats div:first-child{background:var(--tint);border:1px solid var(--line);border-radius:20px;padding:14px 18px}
+.lane{background:var(--tint);border-radius:20px;padding:14px 12px 4px}.lane h4 em{background:#fff}
+.tl{border:0;border-radius:20px;transition:.15s;box-shadow:inset 0 0 0 1.5px var(--c)}.tl:hover{transform:translateY(-2px)}
+.pg{gap:14px}.pt{border:0;border-radius:22px;box-shadow:var(--sh);transition:.15s}.pt:hover{transform:translateY(-3px)}.pt .art{height:84px}
+.slip{border-radius:24px 24px 0 0;padding:22px;box-shadow:var(--sh);border:1px solid var(--line);border-bottom:0}
+.oc{background:var(--surf);border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:20px;margin-bottom:12px;box-shadow:var(--sh);padding:16px 20px}
+.mc,.qc{border-radius:var(--r3);box-shadow:var(--sh);transition:.15s}.mc:hover{transform:translateY(-3px)}
+.mc .art{height:96px;background:linear-gradient(135deg,var(--s),#fff)}
+.cv{background:var(--tint) radial-gradient(#E7D9DD 1px,#0000 1.6px) 0 0/24px 24px;border-radius:var(--r3)}.tbn{box-shadow:0 6px 14px -6px rgba(74,15,34,.35)}
+.sc{background:var(--surf);border:1px solid var(--line);border-radius:var(--r3);padding:8px 12px;box-shadow:var(--sh)}.tbl tr:hover td{background:var(--tint)}
+.cols i{background:linear-gradient(var(--cherry),var(--wine2))}.cols .on i{background:linear-gradient(var(--amber),var(--cherry))}
+@media (min-width:761px){
+.shell{grid-template-columns:252px minmax(0,1fr)}
+.rail{align-items:stretch;gap:4px;padding:22px 14px;background:linear-gradient(180deg,#4A0F22,#2A0612);box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+.logo{width:auto;height:auto;background:none;border-radius:0;display:flex;align-items:center;gap:12px;justify-content:flex-start;font-size:0;margin:0 6px 26px}
+.logo::before{content:"گ";width:44px;height:44px;border-radius:50% 50% 50% 12px;background:linear-gradient(135deg,#E0506F,#B3203F);display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff}
+.logo::after{content:"خانه گیلاسی";font-size:17px;font-weight:800;color:#fff}
+.rail button{width:100%;flex-direction:row;gap:14px;padding:11px 16px;font-size:14px;border-radius:14px;justify-content:flex-start;opacity:.82}
+.rail button[aria-current=page]{background:linear-gradient(135deg,#C42A4B,#8E1733);color:#fff;opacity:1;box-shadow:0 10px 20px -10px rgba(0,0,0,.6)}
+.rail::after{content:"مدیر · شیفت صبح";margin-top:auto;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.07);font-size:13px;color:#F2D9DF}
+}
+@media (prefers-reduced-motion:reduce){main>*{animation:none}}
