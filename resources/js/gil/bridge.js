@@ -180,8 +180,8 @@ export function bindGilActions(root, data) {
                         idempotency_key: key(),
                     });
                     window.dispatchEvent(new CustomEvent('gil:order-created', { detail: { order: createdOrder } }));
+                    window.dispatchEvent(new CustomEvent('gil:checkout-complete', { detail: { order: createdOrder } }));
                     toast('سفارش و پرداخت ثبت شد.');
-                    window.location.reload();
                     return;
                 }
 
@@ -439,6 +439,10 @@ export function bindGilActions(root, data) {
                     throw new Error('عملیات ناشناخته است.');
             }
         } catch (error) {
+            if (action === 'go') {
+                const submit = document.querySelector('[data-go]');
+                if (submit) submit.disabled = false;
+            }
             payload.reject?.(error.message);
             toast(error.message || 'خطا در اجرای عملیات.', 'danger');
         }
