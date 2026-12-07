@@ -53,6 +53,27 @@ class RestaurantOperationsTest extends TestCase
         ]);
     }
 
+    public function test_currency_is_fixed_to_toman_and_rial_cannot_be_saved(): void
+    {
+        $settings = RestaurantSetting::current();
+        $settings->forceFill(['currency_label' => 'ریال'])->save();
+
+        $this->actingAs($this->admin)
+            ->getJson('/admin/api/settings')
+            ->assertOk()
+            ->assertJsonPath('data.currency_label', 'تومان');
+
+        $this->actingAs($this->admin)
+            ->patchJson('/admin/api/settings', ['currency_label' => 'ریال'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['currency_label']);
+
+        $this->assertDatabaseHas('restaurant_settings', [
+            'id' => $settings->id,
+            'currency_label' => 'ریال',
+        ]);
+    }
+
     public function test_admin_api_requires_authentication(): void
     {
         $this->getJson('/admin/api/dashboard')->assertUnauthorized();
