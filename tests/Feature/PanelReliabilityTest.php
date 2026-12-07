@@ -1,16 +1,16 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Category;
-use App\\Models\\Ingredient;
-use App\\Models\\IngredientInventoryMovement;
-use App\\Models\\Product;
-use App\\Models\\RestaurantTable;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Str;
-use Tests\\TestCase;
+use App\Models\Category;
+use App\Models\Ingredient;
+use App\Models\IngredientInventoryMovement;
+use App\Models\Product;
+use App\Models\RestaurantTable;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
 
 class PanelReliabilityTest extends TestCase
 {
