@@ -19,7 +19,7 @@ class OrderController extends Controller
     {
         $query = Order::query()->with('table:id,name')
             ->when($request->boolean('summary'), fn ($q) => $q->select([
-                'id', 'number', 'restaurant_table_id', 'channel', 'source', 'status', 'total', 'created_at',
+                'id', 'number', 'business_date', 'daily_number', 'restaurant_table_id', 'channel', 'source', 'status', 'total', 'created_at',
             ]), fn ($q) => $q->with('items:id,order_id,name,quantity,line_total'))
             ->when($request->filled('status'), function ($q) use ($request) {
                 $status = $request->string('status')->toString();
@@ -28,6 +28,7 @@ class OrderController extends Controller
                 }
                 $q->where('status', $status);
             })
+            ->when($request->filled('date'), fn ($q) => $q->where('business_date', $request->validate(['date' => 'required|date_format:Y-m-d'])['date']))
             ->when($request->filled('channel'), fn ($q) => $q->where('channel', $request->string('channel')->toString()))
             ->when($request->boolean('active'), fn ($q) => $q->whereNotIn('status', [OrderStatus::Delivered->value, OrderStatus::Cancelled->value]))
             ->when($request->boolean('unsettled'), fn ($q) => $q->unsettled())
