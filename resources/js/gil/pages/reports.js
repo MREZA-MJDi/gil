@@ -1,4 +1,4 @@
-export function renderPage({fa,bar,metrics,preview}) {
+export function renderPage({fa,bar,metrics,preview,dn,PAL}) {
  const money=n=>fa(Number(n)||0)+' تومان';
  const weekly=metrics.weekly||[], days=metrics.reportDays||[];
  const amounts=metrics.reportPaymentAmounts||[];
@@ -17,8 +17,10 @@ export function renderPage({fa,bar,metrics,preview}) {
  <div class="two"><section class="sec"><h2 class="h">فروش ثبت‌شده · ۷ روز اخیر<small>تومان</small></h2>
  ${weekly.some(n=>n>0)?'<div class="cols">'+weekly.map((n,i)=>`<div class="${i===weekly.length-1?'on':''}"><b title="${money(n)}">${fa(n)}</b><i style="height:${n/max*100}%"></i><span>${dateLabel(i)}</span></div>`).join('')+'</div>':'<p class="m">فروشی ثبت نشده است.</p>'}</section>
  <section class="sec"><h2 class="h">پرداخت‌های موفق امروز</h2>
+ ${gross?dn(labels.map((label,i)=>[label,amounts[i]||0]),[fa(gross),'تومان']):''}
  ${gross?labels.map((label,i)=>row(label+' · '+fa(Math.round((amounts[i]||0)/gross*1000)/10)+'٪',amounts[i])).join(''):'<p class="m">پرداخت موفقی ثبت نشده است.</p>'}</section></div>
  <section class="sec"><h2 class="h">جریان نقدی امروز<small>تومان</small></h2>
+ ${(()=>{const vals=[gross,-refunds,...expenses.map(n=>-Number(n||0)),net-totalExpenses],names=['دریافتی','استرداد','مواد','حقوق','اجاره','سایر','مانده'];let run=0;const bars=vals.map((v,i)=>{const a=i===0||i===vals.length-1?0:run,b=a+v;run=b;return [a,b,v]});const lo=Math.min(0,...bars.flatMap(b=>b.slice(0,2))),hi=Math.max(1,...bars.flatMap(b=>b.slice(0,2))),span=hi-lo;return '<div class="wf">'+bars.map(([a,b,v],i)=>'<div><i style="bottom:'+((Math.min(a,b)-lo)/span*100)+'%;height:'+(Math.abs(v)/span*100)+'%;background:'+(v<0?'var(--cherry)':'var(--leaf)')+'"></i><b style="bottom:calc('+((Math.max(a,b)-lo)/span*100)+'% + 3px)">'+fa(v)+'</b><span>'+names[i]+'</span></div>').join('')+'</div>'})()}
  ${row('فروش ثبت‌شده',metrics.sales)}${row('دریافتی ناخالص',gross)}${row('استرداد',refunds)}${row('دریافتی خالص',net)}
  ${['مواد و بسته‌بندی','حقوق','اجاره','سایر هزینه‌ها'].map((n,i)=>row(n,expenses[i])).join('')}
  ${row('مانده پس از هزینه‌های ثبت‌شده',net-totalExpenses)}
