@@ -122,10 +122,10 @@ class GilPanelDataService
             ->whereBetween('paid_at', [$start, $end])
             ->select('method')->selectRaw('SUM(amount) as amount')->groupBy('method')->get();
         $paymentTotal = max(1, (int) $paymentRows->sum('amount'));
-        $payments = ['card_terminal' => 0, 'cash' => 0, 'online' => 0];
+        $payments = ['card_terminal' => 0, 'cash' => 0, 'online' => 0, 'other' => 0];
         foreach ($paymentRows as $payment) {
-            $key = in_array($payment->method, ['cash', 'online', 'card_terminal'], true) ? $payment->method : null;
-            if ($key) $payments[$key] = round(((int) $payment->amount / $paymentTotal) * 100);
+            $key = in_array($payment->method, ['cash', 'online', 'card_terminal'], true) ? $payment->method : 'other';
+            $payments[$key] += (int) $payment->amount;
         }
 
         $sourceCounts = (clone $todayOrders)->select('source')->selectRaw('COUNT(*) as total')->groupBy('source')->pluck('total', 'source');
@@ -187,8 +187,8 @@ class GilPanelDataService
             ->selectRaw("FLOOR($hourExpression / 2) as slot")
             ->selectRaw('COUNT(*) as total')->groupByRaw("$weekdayExpression, FLOOR($hourExpression / 2)")->get();
         foreach ($heatRows as $row) {
-            $day = ((int) $row->weekday + 5) % 7;
-            $slot = min(7, max(0, (int) $row->slot - 4));
+            $day = ((int) $row->weekday) % 7;
+            $slot = (int) $row->slot - 4;
             if ($slot >= 0 && $slot < 8) $heatmap[$day][$slot] = (int) $row->total;
         }
 
@@ -268,7 +268,12 @@ class GilPanelDataService
                 ],
                 'weekly' => collect(range(6, 0))->map(fn ($days) => (int) ($weeklyRows[$now->copy()->subDays($days)->toDateString()]->amount ?? 0))->all(),
                 'waterfall' => [(int) $todaySummary->sales, -$expenseBuckets[0], -$expenseBuckets[1], -$expenseBuckets[2], -$expenseBuckets[3], (int) $todaySummary->sales - $expenses],
-                'payments' => [$payments['card_terminal'], $payments['cash'], $payments['online']],
+                'payments' => array_values(array_map(fn ($amount) => round($amount / $paymentTotal * 100, 1), $payments)),
+                'reportPaymentAmounts' => array_values($payments),
+                'reportCollections' => (int) $paymentRows->sum('amount'),
+                'reportRefunds' => (int) DB::table('refunds')->whereBetween('refunded_at', [$start, $end])->sum('amount'),
+                'reportExpenses' => $expenseBuckets,
+                'reportDays' => collect(range(6, 0))->map(fn ($days) => $now->copy()->subDays($days)->toDateString())->all(),
                 'popular' => $popularRows->map(fn ($row) => [$row->name, (int) $row->units, min(120, (int) $row->units * 5)])->values()->all(),
                 'popularity' => $popularRows->pluck('units')->map(fn ($value) => (int) $value)->all(),
                 'reservationHours' => $reservations->map(fn ($reservation) => (float) $reservation->starts_at->format('G') + ((int) $reservation->starts_at->format('i') / 60))->values()->all(),

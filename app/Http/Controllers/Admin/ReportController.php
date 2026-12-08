@@ -55,7 +55,7 @@ class ReportController extends Controller
                 'cancelled_orders' => (int) $summary->cancelled_orders,
                 'refunds' => (int) $refunds,
                 'collections_gross' => (int) $payments->sum('amount'),
-                'collections_net' => max(0, (int) $payments->sum('amount') - (int) $refunds),
+                'collections_net' => (int) $payments->sum('amount') - (int) $refunds,
             ],
             'daily' => $daily,
             'payments_by_method' => $payments,
