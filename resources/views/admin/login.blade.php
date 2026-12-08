@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#30261f">
     <title>ورود مدیریت | {{ config('restaurant.name', 'خانه گیلاسی') }}</title>
+<link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+<link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     @vite(['resources/css/auth-entry.css'])
 </head>
 <body class="admin-auth-body">

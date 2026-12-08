@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>@yield('title', 'خانه گیلاسی')</title>
+  <title>@yield('title', 'خانه گیلاسی | کافه رستوران قزوین')</title>
+<link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+<link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+  <meta name="description" content="خانه گیلاسی، جایی برای صبح‌های خوب در مینودر قزوین.">
   <meta name="theme-color" content="#C8102E">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
