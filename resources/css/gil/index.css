@@ -17,3 +17,17 @@
 @import "./orders.css";
 
 @import "./notifications.css";
+
+/* Final dark-mode semantic overrides; keep print receipts and QR codes white. */
+:root[data-theme=dark]{--surface:var(--surf);--surface-2:var(--tint);--muted:var(--mute);--text:var(--ink);--border:var(--line)}
+:root[data-theme=dark] :is(.seg button[aria-pressed=true],.lane h4 em){background:var(--surf);color:var(--ink)}
+:root[data-theme=dark] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background-color:var(--tint);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] :is(input,textarea)::placeholder{color:var(--mute)}
+:root[data-theme=dark] :is(select option,dialog,.gil-inbox,.crud-head,.crud-foot){background-color:var(--surf);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] :is(.btn:not(.pri),.inbox-button:not([aria-pressed=true]),.gil-crop-close){color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] :is(.btn.pri,.inbox-button[aria-pressed=true],.pos-category[aria-pressed=true]){background:#9a3b47;color:#fff;border-color:#9a3b47}
+:root[data-theme=dark] :is(.sec,.bar,.pos-catalog-panel,.pos-ticket,.pos-shift-card,.qc,.mc){background-color:var(--surf);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] :is(.tbl th,.lane,.seg){background-color:var(--tint);color:var(--ink)}
+:root[data-theme=dark] .tbl td{border-color:var(--line)}
+:root[data-theme=dark] .gil-receipt-paper{color:#111;background:#fff;color-scheme:light}
+:root[data-theme=dark] .qr{background:#fff;color:#111;color-scheme:light}
