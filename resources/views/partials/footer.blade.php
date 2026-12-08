@@ -6,6 +6,6 @@
       <div><h5>ساعت کاری</h5><ul><li>شنبه تا پنج‌شنبه: ۸ تا ۲۲</li><li>جمعه: ۹ تا ۲۳</li><li>ناهار همکار: ۱۲ تا ۱۴</li></ul></div>
       <div><h5>ارتباط</h5><ul><li>☎️ {{ $settings->phone ?: '۰۲۱-۰۰۰۰۰۰۰۰' }}</li><li>📍 پاساژ [نام]، واحد [شماره]</li><li>📷 اینستاگرام: [آیدی]</li></ul></div>
     </div>
-    <div class="fbot"><span>© خانه گیلاسی · همه‌ی حقوق محفوظه</span><span>ساخته‌شده با 🍒 و لاراول</span></div>
+    <div class="fbot"><span>© خانه گیلاسی · همه‌ی حقوق محفوظه</span><span>ساخته‌شده با 🍒 و MREZA MJIDI</span></div>
   </div>
 </footer>
