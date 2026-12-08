@@ -246,6 +246,7 @@ class RecipesController extends Controller
         $data = $request->validate([
             'ingredients' => ['present', 'array', 'max:100'],
             'ingredients.*.ingredient_id' => ['required', 'integer', 'distinct', 'exists:ingredients,id'],
+            'ingredients.*.unit' => ['nullable', 'string', 'in:stock,use'],
             'ingredients.*.quantity' => ['required', 'numeric', 'gt:0', 'max:1000000'],
         ]);
 
@@ -268,8 +269,17 @@ class RecipesController extends Controller
 
             $sync = [];
             foreach ($data['ingredients'] as $line) {
+                $ingredient = $lockedIngredients->get((int) $line['ingredient_id']);
+                $quantity = (float) $line['quantity'];
+                if (($line['unit'] ?? 'stock') === 'use') {
+                    if (!$ingredient->use_unit || (float) $ingredient->use_ratio <= 0) {
+                        throw ValidationException::withMessages(['ingredients' => 'واحد مصرف ماده را ابتدا تنظیم کنید.']);
+                    }
+                    $quantity /= (float) $ingredient->use_ratio;
+                }
+                if (round($quantity, 3) <= 0) throw ValidationException::withMessages(['ingredients' => 'مقدار مصرف کمتر از دقت انبار است؛ واحد پایه کوچک‌تر انتخاب کنید.']);
                 $sync[(int) $line['ingredient_id']] = [
-                    'quantity' => number_format((float) $line['quantity'], 3, '.', ''),
+                    'quantity' => number_format($quantity, 3, '.', ''),
                 ];
             }
             $lockedProduct->recipeIngredients()->sync($sync);

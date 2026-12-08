@@ -77,6 +77,8 @@ async function persistCrud(data, payload) {
         const body = {
             name: String(fields.name || '').trim(),
             unit: String(fields.unit || ''),
+            use_unit: String(fields.use_unit || '').trim() || null,
+            use_ratio: num(fields.use_ratio) || 1,
             low_stock_threshold: num(fields.minimum),
             cost_per_unit: num(fields.cost),
             is_active: true,
@@ -127,6 +129,7 @@ async function persistCrud(data, payload) {
         const ingredients = mode === 'delete' ? [] : (fields.lines || []).map(line => ({
             ingredient_id: num(line.ingredient),
             quantity: num(line.quantity),
+            unit: line.unit || 'stock',
         }));
         return api(`/products/${selectedProductId}/recipe`, 'PUT', { ingredients });
     }

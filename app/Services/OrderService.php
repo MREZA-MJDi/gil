@@ -72,15 +72,6 @@ class OrderService
                 ->groupBy(fn (array $item) => (int) $item['product_id'])
                 ->map(fn ($items) => (int) $items->sum(fn (array $item) => (int) $item['quantity']));
 
-            foreach ($requestedQuantities as $productId => $quantity) {
-                $product = $products->get((int) $productId);
-                if ($product->stock_quantity !== null && (int) $product->stock_quantity < (int) $quantity) {
-                    throw ValidationException::withMessages([
-                        'items' => "موجودی «{$product->name}» کافی نیست؛ موجودی فعلی {$product->stock_quantity} عدد است.",
-                    ]);
-                }
-            }
-
             $lines = [];
             $subtotal = 0;
             foreach ($input['items'] as $item) {
@@ -176,14 +167,14 @@ class OrderService
             ]);
 
             $order->items()->createMany($lines);
-            $this->recipeInventory->consumeForOrder($order, $requestedQuantities->all(), $userId);
+            $this->recipeInventory->snapshotForOrder($order, $requestedQuantities->all(), $userId);
             foreach ($requestedQuantities as $productId => $quantity) {
                 $product = $products->get((int) $productId);
                 // A null stock quantity means stock tracking is intentionally disabled for this product.
                 if ($product->stock_quantity === null) continue;
 
                 $before = (int) $product->stock_quantity;
-                $after = $before - (int) $quantity;
+                $after = max(0, $before - (int) $quantity);
                 $product->forceFill(['stock_quantity' => $after])->save();
 
                 InventoryMovement::query()->create([
@@ -191,7 +182,7 @@ class OrderService
                     'order_id' => $order->id,
                     'user_id' => $userId,
                     'movement_type' => 'order',
-                    'quantity_delta' => -(int) $quantity,
+                    'quantity_delta' => $after - $before,
                     'stock_before' => $before,
                     'stock_after' => $after,
                     'reason' => 'مصرف موجودی برای سفارش '.$order->number,
@@ -249,6 +240,7 @@ class OrderService
                 throw ValidationException::withMessages(['status' => 'تغییر وضعیت سفارش از این مرحله مجاز نیست.']);
             }
 
+            if ($next === OrderStatus::Preparing) $this->recipeInventory->consumeSnapshot($order, $userId);
             $order->forceFill(['status' => $next, 'status_changed_at' => now()])->save();
             OrderStatusHistory::query()->create([
                 'order_id' => $order->id, 'user_id' => $userId,
@@ -286,7 +278,8 @@ class OrderService
                 // If tracking was intentionally disabled after the sale, do not invent an on-hand balance.
                 if ($product->stock_quantity === null) continue;
 
-                $quantity = (int) $productItems->sum('quantity');
+                $quantity = -(int) InventoryMovement::query()->where('order_id', $order->id)->where('product_id', $productId)->where('movement_type', 'order')->sum('quantity_delta');
+                if ($quantity <= 0) continue;
                 $before = (int) $product->stock_quantity;
                 $after = $before + $quantity;
                 $product->forceFill(['stock_quantity' => $after])->save();

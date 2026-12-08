@@ -16,7 +16,7 @@
             $statusLabel = match ($statusValue) { 'pending' => 'در انتظار بررسی', 'confirmed' => 'تأیید شده', 'arrived' => 'مراجعه ثبت شده', 'cancelled' => 'لغو شده', 'no_show' => 'عدم مراجعه', default => 'در حال بررسی' };
           @endphp
           <div class="row" style="justify-content:space-between;flex-wrap:wrap"><b>{{ $reservation->reference }}</b><span>{{ $statusLabel }}</span></div>
-          <p>{{ $reservation->starts_at?->format('Y/m/d H:i') }} · {{ number_format($reservation->party_size) }} نفر · {{ number_format($reservation->duration_minutes) }} دقیقه</p>
+          <p><time data-jalali-display="{{ $reservation->starts_at?->format('Y-m-d H:i') }}">{{ $reservation->starts_at?->format('Y-m-d H:i') }}</time> · {{ number_format($reservation->party_size) }} نفر · {{ number_format($reservation->duration_minutes) }} دقیقه</p>
           @if($reservation->table)<p>میز: {{ $reservation->table->name }}</p>@endif
           @if($reservation->notes)<p>{{ $reservation->notes }}</p>@endif
         </article>

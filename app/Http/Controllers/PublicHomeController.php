@@ -22,10 +22,10 @@ class PublicHomeController extends Controller
         $categories = Category::query()->active()->ordered()->withCount([
             'products as available_products_count' => fn ($query) => $query
                 ->where('status', ProductStatus::Active->value)
-                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0)),
+                ,
         ])->get(['id', 'name']);
         $products = Product::query()->onMenu()
-            ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
+            
             ->with(['category:id,name', 'options' => fn ($options) => $options->where('is_active', true)->orderBy('sort_order')])
             ->orderBy('sort_order')->orderBy('name')->orderBy('id')
             ->get(['id', 'category_id', 'name', 'description', 'base_price', 'image_path', 'preparation_time_minutes', 'stock_quantity']);
@@ -42,11 +42,11 @@ class PublicHomeController extends Controller
         $categories = Category::query()->active()->ordered()->withCount([
             'products as available_products_count' => fn ($query) => $query
                 ->where('status', ProductStatus::Active->value)
-                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0)),
+                ,
         ])->with([
             'products' => fn ($query) => $query
                 ->where('status', ProductStatus::Active->value)
-                ->where(fn ($stock) => $stock->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
+                
                 ->with(['options' => fn ($options) => $options->where('is_active', true)->orderBy('sort_order')])
                 ->orderBy('sort_order')->orderBy('name'),
         ])->get();

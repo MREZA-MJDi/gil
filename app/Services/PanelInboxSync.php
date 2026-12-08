@@ -17,7 +17,7 @@ class PanelInboxSync
             foreach (Order::query()->whereIn('status', ['new','confirmed','preparing'])->where('created_at', '<=', now()->subMinutes(15))->get(['id','number']) as $order) {
                 $active['order:'.$order->id] = ['title'=>'سفارش نیازمند پیگیری','body'=>'سفارش شماره '.$order->number.' بیش از ۱۵ دقیقه در جریان است.','page'=>'ord'];
             }
-            foreach (Ingredient::query()->where('is_active',true)->whereNotNull('low_stock_threshold')->whereColumn('stock_quantity','<=','low_stock_threshold')->get(['id','name','stock_quantity','unit']) as $item) {
+            foreach (Ingredient::query()->where('is_active',true)->where(fn ($q) => $q->where('stock_quantity','<=',0)->orWhereColumn('stock_quantity','<=','low_stock_threshold'))->get(['id','name','stock_quantity','unit']) as $item) {
                 $active['stock:'.$item->id] = ['title'=>$item->stock_quantity <= 0 ? 'اتمام موجودی' : 'کمبود موجودی','body'=>$item->name.' — '.$item->stock_quantity.' '.$item->unit,'page'=>'box'];
             }
             $existing = $user->notifications()->where('type','panel.condition')->get();

@@ -35,7 +35,7 @@ class GilPanelDataService
             ]);
 
         $ingredients = Ingredient::query()->where('is_active', true)->orderBy('name')->limit(500)->get([
-            'id', 'name', 'unit', 'stock_quantity', 'low_stock_threshold', 'cost_per_unit',
+            'id', 'name', 'unit', 'use_unit', 'use_ratio', 'stock_quantity', 'low_stock_threshold', 'cost_per_unit',
         ]);
         $ingredientIndex = $ingredients->values()->mapWithKeys(fn ($ingredient, $index) => [$ingredient->id => $index]);
 
@@ -238,6 +238,7 @@ class GilPanelDataService
                 (float) ($ingredient->low_stock_threshold ?? 0), (int) $ingredient->cost_per_unit,
                 (float) ($movementTotals[$ingredient->id]->purchased ?? 0),
                 (float) ($movementTotals[$ingredient->id]->consumed ?? 0),
+                $ingredient->use_unit, (float) $ingredient->use_ratio,
             ])->values()->all(),
             'ingredientIds' => $ingredients->pluck('id')->map(fn ($id) => (int) $id)->all(),
             'RC' => $products->map(fn ($product) => $product->recipeIngredients

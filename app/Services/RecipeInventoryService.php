@@ -11,12 +11,11 @@ use Illuminate\Validation\ValidationException;
 class RecipeInventoryService
 {
     /**
-     * Persist the recipe at the time of sale and consume ingredients in the same order
-     * transaction. Thousandths are used internally to avoid floating point drift.
+     * Persist the recipe at the time of sale; consumption happens at preparation. Thousandths are used internally to avoid floating point drift.
      *
      * @param array<int, int|string> $requestedQuantities product ID => quantity
      */
-    public function consumeForOrder(Order $order, array $requestedQuantities, ?int $userId): void
+    public function snapshotForOrder(Order $order, array $requestedQuantities, ?int $userId): void
     {
         $productIds = array_values(array_map('intval', array_keys($requestedQuantities)));
         if ($productIds === []) return;
@@ -34,43 +33,6 @@ class RecipeInventoryService
         if ($rows->isEmpty()) return;
 
         $byProduct = $rows->groupBy('product_id');
-        $neededMilli = [];
-        foreach ($byProduct as $productId => $components) {
-            foreach ($components as $component) {
-                if (!(bool) $component->is_active) {
-                    throw ValidationException::withMessages([
-                        'items' => "ماده اولیه «{$component->name}» غیرفعال است؛ پیش از ثبت سفارش، رسپی را اصلاح کن.",
-                    ]);
-                }
-                $perItemMilli = $this->toMilli($component->quantity);
-                $ingredientId = (int) $component->ingredient_id;
-                $neededMilli[$ingredientId] = ($neededMilli[$ingredientId] ?? 0)
-                    + $perItemMilli * (int) ($requestedQuantities[(int) $productId] ?? 0);
-            }
-        }
-
-        $ingredientIds = array_keys($neededMilli);
-        sort($ingredientIds, SORT_NUMERIC);
-        $ingredients = Ingredient::query()->whereIn('id', $ingredientIds)
-            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-
-        if ($ingredients->count() !== count($ingredientIds)) {
-            throw ValidationException::withMessages(['items' => 'یکی از مواد اولیه رسپی دیگر در دسترس نیست.']);
-        }
-
-        foreach ($ingredientIds as $ingredientId) {
-            $ingredient = $ingredients->get($ingredientId);
-            $beforeMilli = $this->toMilli($ingredient->stock_quantity);
-            $requiredMilli = $neededMilli[$ingredientId];
-            if ($beforeMilli < $requiredMilli) {
-                throw ValidationException::withMessages([
-                    'items' => "موجودی ماده اولیه «{$ingredient->name}» کافی نیست؛ موجودی فعلی "
-                        .$this->fromMilli($beforeMilli).' '.$ingredient->unit.' و نیاز سفارش '
-                        .$this->fromMilli($requiredMilli).' '.$ingredient->unit.' است.',
-                ]);
-            }
-        }
-
         foreach ($order->items()->get() as $item) {
             $snapshot = ($byProduct[(string) $item->product_id] ?? collect())->map(fn ($component) => [
                 'ingredient_id' => (int) $component->ingredient_id,
@@ -87,8 +49,24 @@ class RecipeInventoryService
             }
         }
 
+    }
+
+    public function consumeSnapshot(Order $order, ?int $userId): void
+    {
+        if (IngredientInventoryMovement::query()->where('order_id', $order->id)->where('movement_type', 'order')->exists()) return;
+        $neededMilli = [];
+        foreach ($order->items()->get() as $item) {
+            foreach ($item->recipe_snapshot ?? [] as $component) {
+                $id = (int) $component['ingredient_id'];
+                $neededMilli[$id] = ($neededMilli[$id] ?? 0) + $this->toMilli($component['quantity']) * (int) $item->quantity;
+            }
+        }
+        $ingredientIds = array_keys($neededMilli);
+        sort($ingredientIds, SORT_NUMERIC);
+        $ingredients = Ingredient::query()->whereIn('id', $ingredientIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         foreach ($ingredientIds as $ingredientId) {
             $ingredient = $ingredients->get($ingredientId);
+            if (!$ingredient) continue;
             $beforeMilli = $this->toMilli($ingredient->stock_quantity);
             $afterMilli = $beforeMilli - $neededMilli[$ingredientId];
             $ingredient->forceFill(['stock_quantity' => $this->fromMilli($afterMilli)])->save();
@@ -108,18 +86,10 @@ class RecipeInventoryService
 
     public function restoreForCancelledOrder(Order $order, ?int $userId): void
     {
-        $neededMilli = [];
-        foreach ($order->items as $item) {
-            foreach (($item->recipe_snapshot ?? []) as $component) {
-                $ingredientId = (int) ($component['ingredient_id'] ?? 0);
-                if ($ingredientId < 1) continue;
-
-                $perItemMilli = $this->toMilli($component['quantity'] ?? 0);
-                $neededMilli[$ingredientId] = ($neededMilli[$ingredientId] ?? 0)
-                    + $perItemMilli * (int) $item->quantity;
-            }
-        }
-
+        if (in_array($order->status, [\App\Enums\OrderStatus::Preparing, \App\Enums\OrderStatus::Ready], true)) return;
+        $neededMilli = IngredientInventoryMovement::query()->where('order_id', $order->id)
+            ->where('movement_type', 'order')->get()->groupBy('ingredient_id')
+            ->map(fn ($rows) => -$this->toMilli($rows->sum('quantity_delta')))->all();
         if ($neededMilli === []) return;
 
         $ingredientIds = array_keys($neededMilli);
