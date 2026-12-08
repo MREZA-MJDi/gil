@@ -311,6 +311,8 @@ class GilPanelDataService
         $status = $order->status->value;
         return [
             'id' => (int) $order->id,
+            'status' => $status,
+            'created_at' => $order->created_at->timestamp,
             'amt' => (int) $order->total,
             't' => $order->table?->name ?? ($order->channel === 'takeaway' ? 'بیرون‌بر' : 'سفارش'),
             'm' => max(0, (int) $order->created_at->diffInMinutes(now())),

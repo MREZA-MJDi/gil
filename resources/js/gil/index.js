@@ -103,7 +103,7 @@ const rc=i=>(RC[i]||[]).reduce((a,[k,q])=>a+q*(INV[k]?.[4]||0),0),mg=i=>Math.rou
 const am=(k,q)=>{const u=INV[k][1];return u=='کیلو'?fa(Math.round(q*1000))+' گرم':u=='لیتر'?fa(Math.round(q*1000))+' میلی‌لیتر':fa(q)+' '+u};
 const amt=o=>o.amt ?? (preview?(o.id%7+3)*52000:0),sg=['b','a','']; 
 function qr(s,z=148){const url=qrImages[String(s)];return url?`<img class="qr" width="${z}" height="${z}" style="width:${z}px;height:${z}px" src="${url}" alt="QR میز">`:`<span class="qr qr-placeholder" style="width:${z}px;height:${z}px">QR آماده نیست</span>`;}
-const seg=(a,k,v)=>`<div class="seg">${a.map((t,i)=>`<button data-${k}="${i}" aria-pressed="${v==i}">${t}</button>`).join('')}</div>`;
+const seg=(a,k,v)=>`<div class="seg">${a.map((t,i)=>`<button type="button" data-${k}="${i}" aria-pressed="${v==i}">${t}</button>`).join('')}</div>`;
 const FL=TB.map((t,i)=>({n:i+1,x:15+i%5*17.5,y:Math.min(90,30+Math.floor(i/5)*34),s:i%3,k:[2,4,4,2,6,4,2,4,6,2][i]||4,...data.layout[i]})),SH=[['50%',64,64],['16px',64,64],['16px',116,60]],st=n=>TB[n-1]||['free'];let ed=0,dg=null;
 const PAL=['#B3203F','#B9770E','#2F5F9E','#2C7A58','#7A4FA3','#C9622B','#5B6B77'],dl=v=>v[5]?Math.floor(v[2]/(v[5]/30)):99,RT=metrics.reservationHours,SL=metrics.popularity;
 const dn=(P,c)=>{let o=0;const C=2*Math.PI*40,t=P.reduce((a,p)=>a+p[1],0);return `<svg viewBox="0 0 100 100" style="width:150px;flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="14"/>${P.map((p,i)=>{const l=p[1]/Math.max(1,t)*C,e=`<circle cx="50" cy="50" r="40" fill="none" stroke="${PAL[i]}" stroke-width="14" stroke-dasharray="${Math.max(0,l-1.5)} ${C}" stroke-dashoffset="${-o}" transform="rotate(-90 50 50)"/>`;o+=l;return e}).join('')}<text x="50" y="49" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">${c[0]}</text><text x="50" y="60" text-anchor="middle" font-size="5.5" fill="#86747A">${c[1]}</text></svg>`};
@@ -123,7 +123,7 @@ $('#main').addEventListener('click',e=>{
  if(b.hasAttribute('data-notifications')){inbox.open();return;}
  if(b.hasAttribute('data-table-pos')){table=Number(b.dataset.tablePos);go('pos');return;}
  if(b.hasAttribute('data-recipe')){dish=Number(b.dataset.recipe);it=1;go('box');return;}
- if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');if(action==='go')b.disabled=true;emit(action,{value,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined,
+ if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');if(action==='go')b.disabled=true;emit(action,{value,target:b.dataset.target,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined,
 settings:action==='settings-save'?{
  name:$('#setting-name')?.value?.trim(),phone:$('#setting-phone')?.value?.trim()||null,address:$('#setting-address')?.value?.trim()||null,
  currency_label:$('#setting-currency')?.value,tax_basis_points:Math.round(Number($('#setting-tax')?.value||0)*100),
@@ -148,7 +148,7 @@ $('#main').addEventListener('drop',e=>{const zone=e.target.closest('[data-media-
 $('#main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.find'))emit('search',{query:e.target.value});});
 $('#main').addEventListener('pointercancel',()=>{dg=null;render()});
 $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
- if(x=g('[data-order-page]')){const [key,value]=x.dataset.orderPage.split(':');if(Object.hasOwn(orderPages,key))orderPages[key]=Math.max(1,Number(value)||1);}else if(x=g('[data-of]')){of=+x.dataset.of;orderPages.all=1;}else if(x=g('[data-sel]'))sel=+x.dataset.sel;else if(x=g('[data-it]'))it=+x.dataset.it;else if(x=g('[data-dish]'))dish=+x.dataset.dish;else if(x=g('[data-av]'))AV[x.dataset.av]=!AV[x.dataset.av];else if(x=g('[data-rs]'))RES[x.dataset.rs][4]=1;else if(x=g('[data-pr]')){toast(x.dataset.pr);return}
+ if(x=g('[data-order-page]')){const [key,value]=x.dataset.orderPage.split(':');if(Object.hasOwn(orderPages,key))orderPages[key]=Math.max(1,Number(value)||1);}else if(x=g('[data-of]')){of=+x.dataset.of;orderPages.all=1;e.preventDefault();}else if(x=g('[data-sel]'))sel=+x.dataset.sel;else if(x=g('[data-it]'))it=+x.dataset.it;else if(x=g('[data-dish]'))dish=+x.dataset.dish;else if(x=g('[data-av]'))AV[x.dataset.av]=!AV[x.dataset.av];else if(x=g('[data-rs]'))RES[x.dataset.rs][4]=1;else if(x=g('[data-pr]')){toast(x.dataset.pr);return}
  else if(g('[data-addi]')){const v=k=>$('#'+k).value;if(!v('fn').trim()||['fq','fm','fp'].some(k=>!Number.isFinite(Number(v(k)))||Number(v(k))<0))return toast('نام ماده را وارد کنید');INV.push([escapeText(v('fn')),escapeText(v('fu')),+v('fq')||0,+v('fm')||0,+v('fp')||0,0,0]);toast('ماده به انبار اضافه شد')}else return;render()});
 function nav(){$('#rail').innerHTML='<div class="logo">گ</div>'+NAV.map(n=>`<button data-p="${n[0]}" ${n[0]==page?'aria-current="page"':''}>${moduleIcon(n[0])}${n[1]}</button>`).join('')}
 function pageContext(){return {fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,orderPages,tableRequests,settings:data.settings,cashShift:data.cashShift,preview};}
@@ -180,7 +180,7 @@ $('#main').addEventListener('input',e=>{
  if(empty)empty.hidden=!query||cards.some(card=>!card.hidden);
 });
 $('#main').onclick=e=>{const g=s=>e.target.closest(s);let x;
- if(x=g('[data-adv]')){const o=orders.find(v=>v.id==x.dataset.adv);if(o.s==2)orders=orders.filter(v=>v!=o);else{o.s++;o.m=0}}
+ if(x=g('[data-adv]')){if(!preview)return;const o=orders.find(v=>v.id==x.dataset.adv);if(!o)return;if(o.s==2)orders=orders.filter(v=>v!=o);else{o.s++;o.m=0}}
  else if(x=g('[data-cat]'))cat=+x.dataset.cat;
  else if(x=g('[data-add]'))cart[x.dataset.add]=(cart[x.dataset.add]||0)+1;
  else if(x=g('[data-q]')){const[i,d]=x.dataset.q.split(':');cart[i]+=+d;if(cart[i]<1)delete cart[i]}

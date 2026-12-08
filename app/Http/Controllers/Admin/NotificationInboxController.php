@@ -15,11 +15,13 @@ class NotificationInboxController extends Controller
 
     public function count(Request $request): JsonResponse
     {
+        app(\App\Services\PanelInboxSync::class)->sync($request->user());
         return $this->response($request);
     }
 
     public function index(Request $request): JsonResponse
     {
+        app(\App\Services\PanelInboxSync::class)->sync($request->user());
         $input = $request->validate(['filter' => 'nullable|in:all,unread', 'page' => 'nullable|integer|min:1|max:10000']);
         $query = $request->user()->notifications();
         if (($input['filter'] ?? 'all') === 'unread') $query->whereNull('read_at');

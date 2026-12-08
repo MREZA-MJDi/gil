@@ -36,10 +36,10 @@ function toast(message, type = 'success') {
     window.setTimeout(() => element.classList.remove('on'), 2800);
 }
 
-async function changeOrderStatus(id) {
+async function changeOrderStatus(id, target = null) {
     const order = await api(`/orders/${id}`);
     const status = typeof order.status === 'string' ? order.status : order.status?.value;
-    const next = ({ new: 'confirmed', confirmed: 'preparing', preparing: 'ready', ready: 'delivered' })[status];
+    const next = target || ({ new: 'preparing', confirmed: 'preparing', preparing: 'ready', ready: 'delivered' })[status];
     if (!next) throw new Error('این سفارش دیگر قابل تغییر وضعیت نیست.');
     return api(`/orders/${id}/status`, 'PATCH', { status: next });
 }
@@ -186,7 +186,7 @@ export function bindGilActions(root, data) {
                 }
 
                 case 'adv':
-                    await changeOrderStatus(num(payload.value));
+                    await changeOrderStatus(num(payload.value), payload.target || null);
                     window.location.reload();
                     return;
 
