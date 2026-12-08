@@ -144,8 +144,14 @@ class OrderService
                 throw ValidationException::withMessages(['items' => 'مبلغ نهایی معتبر نیست.']);
             }
 
+            $date = now()->toDateString();
+            DB::table('daily_order_sequences')->insertOrIgnore(['business_date' => $date, 'last_number' => 0]);
+            DB::table('daily_order_sequences')->where('business_date', $date)->increment('last_number');
+            $dailyNumber = DB::table('daily_order_sequences')->where('business_date', $date)->value('last_number');
             $order = Order::query()->create([
-                'number' => 'KG-'.now()->format('ymd').'-'.Str::upper(Str::random(6)),
+                'business_date' => $date,
+                'daily_number' => $dailyNumber,
+                'number' => 'KG-'.str_replace('-', '', $date).'-'.$dailyNumber,
                 'customer_id' => isset($input['customer_id']) ? (int) $input['customer_id'] : null,
                 'restaurant_table_id' => $table?->id,
                 'channel' => $input['channel'],
