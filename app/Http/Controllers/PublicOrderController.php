@@ -68,7 +68,8 @@ class PublicOrderController extends Controller
         $order = $orders->create($data, null);
 
         return response()->json(['data' => [
-            'number' => $order->number,
+            'number' => $order->daily_number,
+            'reference' => $order->number,
             'status' => $order->status->value,
             'payment_status' => $order->payment_status->value,
             'total' => (int) $order->total,
