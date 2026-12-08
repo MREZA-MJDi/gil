@@ -76,7 +76,7 @@ class GilPanelDataService
             ->latest('created_at')->latest('id')->limit(100)->get();
 
         $activeOrders = $recentOrders;
-        $onlineSources = ['website', 'partner', 'colleague', 'qr'];
+        $onlineSources = ['website', 'partner', 'colleague', 'qr', 'snappfood'];
         $onlineToday = (clone $todayOrders)->whereIn('source', $onlineSources);
         $onlineOrders = Order::query()->with(['items:id,order_id,name,quantity', 'table:id,name'])
             ->whereIn('source', $onlineSources)
@@ -264,6 +264,8 @@ class GilPanelDataService
                 'onlineSales' => (int) (clone $onlineToday)->where('status', '!=', 'cancelled')->sum('total'),
                 'onlineCount' => (int) (clone $onlineToday)->count(),
                 'deliveryTime' => max(0, $deliveryAverage),
+                'snappfoodOrderUrl' => config('services.snappfood.order_url'),
+                'snappfoodCount' => (int) ($sourceCounts['snappfood'] ?? 0),
                 'channels' => [
                     (int) ($sourceCounts['website'] ?? 0),
                     (int) ($sourceCounts['partner'] ?? 0) + (int) ($sourceCounts['colleague'] ?? 0),
@@ -338,7 +340,7 @@ class GilPanelDataService
             'id' => (int) $order->id,
             'daily_number' => (int) $order->daily_number,
             'ch' => match ($order->source) {
-                'website' => 'سایت', 'partner', 'colleague' => 'همکار', 'qr' => 'QR میز', default => 'سفارش آنلاین',
+                'snappfood' => 'اسنپ‌فود', 'website' => 'سایت', 'partner', 'colleague' => 'همکار', 'qr' => 'QR میز', default => 'سفارش آنلاین',
             },
             'tp' => match ($order->channel) { 'takeaway' => 'بیرون‌بر', 'dine_in' => 'داخل سالن', default => 'سفارش' },
             'status' => $order->status->value,
