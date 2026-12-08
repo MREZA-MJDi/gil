@@ -203,6 +203,15 @@ class OrderService
                 'number' => $order->number, 'total' => $total, 'channel' => $order->channel,
             ], null, $userId);
 
+            \App\Models\User::query()->where('is_admin', true)->chunkById(100, function ($admins) use ($order) {
+                foreach ($admins as $admin) {
+                    $admin->notifications()->create([
+                        'id' => (string) \Illuminate\Support\Str::uuid(),
+                        'type' => 'order.created',
+                        'data' => ['title' => 'سفارش جدید', 'body' => 'سفارش شماره '.$order->number.' ثبت شد.', 'page' => 'ord'],
+                    ]);
+                }
+            });
             return $order->load(['items', 'table', 'payments']);
         }, attempts: 3);
     }
