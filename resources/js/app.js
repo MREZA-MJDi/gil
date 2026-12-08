@@ -20,6 +20,8 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const P=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const T=n=>Number(n).toLocaleString('fa-IR')+' '+(globalThis.window?.GIL_CURRENCY||SITE.brand?.currency_label||'تومان');
 const pIdx=d=>(d.getDay()+1)%7; // ایندکس روز هفته‌ی شمسی
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const foodImage=m=>m.image_url?`<img src="${esc(m.image_url)}" alt="${esc(m.name)}" loading="lazy">`:`<span>${esc(m.e||'🍽️')}</span>`;
 const hueOf=m=>HUES[(m.id)%HUES.length];
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
 function openM(id){$('#'+id).classList.add('open')}
@@ -74,7 +76,7 @@ $('#pTimes').innerHTML=['12:00','12:30','13:00','13:30'].map(t=>`<button type="b
 
 /* ================= MENU CARDS ================= */
 const favs=new Set();
-function card(m){return `<article class="mcard tilt rv" style="--bg:${hueOf(m)}"><div class="img">${m.image_url ? '<img src="'+m.image_url+'" alt="'+m.name+'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">' : ''}<span>${m.e}</span>${m.tags.length?`<div class="tags">${m.tags.map(t=>`<i>${t}</i>`).join('')}</div>`:''}<button class="fav ${favs.has(m.id)?'on':''}" data-fav="${m.id}" aria-label="علاقه‌مندی">${favs.has(m.id)?'♥':'♡'}</button></div><div class="body"><h3>${m.name}</h3><p>${m.desc}</p>${m.options?.length ? `<label class="product-options"><span>افزودنی‌ها (چند انتخاب)</span><select multiple data-product-options>${m.options.map(option=>`<option value="${option.id}">${option.name} (+${T(option.price)})</option>`).join('')}</select></label>` : ''}<div class="row"><b>${T(m.price)}</b><small>${(CATS.find(c=>c[0]===m.cat)||[null,"منو"])[1]}</small></div><button class="addb" type="button" data-add="${m.id}">+ افزودن</button></div></article>`}
+function card(m){return `<article class="mcard rv" style="--bg:${hueOf(m)}"><div class="img">${foodImage(m)}${m.tags.length?`<div class="tags">${m.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}<button type="button" class="fav ${favs.has(m.id)?'on':''}" data-fav="${m.id}" aria-label="علاقه‌مندی">${favs.has(m.id)?'♥':'♡'}</button></div><div class="body"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p>${m.options?.length ? `<label class="product-options"><span>افزودنی‌ها (چند انتخاب)</span><select multiple data-product-options>${m.options.map(option=>`<option value="${Number(option.id)}">${esc(option.name)} (+${T(option.price)})</option>`).join('')}</select></label>` : ''}<div class="row"><b>${T(m.price)}</b><small>${esc((CATS.find(c=>c[0]===m.cat)||[null,"منو"])[1])}</small></div><div data-cart-control="${m.id}">${qtyHTML(m.id)}</div></div></article>`}
 function renderFeat(){$('#featGrid').innerHTML=MENU.slice(0,8).map(card).join('')}
 let mCat='all',mQ='';
 $('#mChips').innerHTML=CATS.map(([k,v])=>`<button class="chip ${k==='all'?'on':''}" data-mcat="${k}">${v}</button>`).join('');
@@ -172,43 +174,47 @@ async function initTable(){
     if(specialBlock){specialBlock.hidden=!SPECIAL;if(SPECIAL){const title=specialBlock.querySelector('b');if(title)title.textContent=SPECIAL.name;}}
   } catch(error){$('#tList').innerHTML='<div class="empty">'+(error.message||'منوی میز در دسترس نیست.')+'</div>';}
 }
-function qtyHTML(id){const q=cart[id]||0;return q?`<div class="qty"><button data-sub="${id}">−</button><b>${P(q)}</b><button data-add="${id}">+</button></div>`:`<button class="addb" data-add="${id}">+ افزودن</button>`}
+function qtyHTML(id){const q=cart[id]||0;return q?`<div class="qty"><button type="button" data-sub="${id}" aria-label="کاهش تعداد">−</button><b>${P(q)}</b><button type="button" data-add="${id}" aria-label="افزایش تعداد">+</button></div>`:`<button type="button" class="addb" data-add="${id}">+ افزودن</button>`}
 function renderTList(){
+  if(!window.GIL_QR_TABLE)return;
   const groups=CATS.filter(c=>c[0]!=='all'&&(tCat==='all'||c[0]===tCat));
-  $('#tList').innerHTML=groups.map(([k,v])=>`<div class="tgroup"><h3>${v}</h3>${ALL.filter(m=>k==='special'?m.special:m.cat===k).map(m=>`<div class="titem ${cart[m.id]?'has':''}"><div class="ti-e" style="--bg:${hueOf(m)}">${m.e}</div><div class="ti-b"><h4>${m.name}</h4><p>${m.desc}</p><b>${T(m.price)}</b></div>${qtyHTML(m.id)}</div>`).join('')}</div>`).join('');
+  $('#tList').innerHTML=groups.map(([k,v])=>`<div class="tgroup"><h3>${v}</h3>${ALL.filter(m=>k==='special'?m.special:m.cat===k).map(m=>`<div class="titem ${cart[m.id]?'has':''}"><div class="ti-e" style="--bg:${hueOf(m)}">${foodImage(m)}</div><div class="ti-b"><h4>${esc(m.name)}</h4><p>${esc(m.desc)}</p><b>${T(m.price)}</b></div>${qtyHTML(m.id)}</div>`).join('')}</div>`).join('');
   const specialBlock=$('.t-special');if(specialBlock)specialBlock.hidden=!SPECIAL;else if(!SPECIAL){}
 }
 function cartItems(){return Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({...ALL.find(m=>m.id==id),q,options:cartOptions[id]||[]})).filter(item=>item.id)}
 function updateBar(bump){const it=cartItems(),n=it.reduce((a,b)=>a+b.q,0),t=it.reduce((a,b)=>a+b.q*(b.price+(b.options||[]).reduce((sum,option)=>sum+Number(option.price||0),0)),0);
-  $('#cartbar').classList.toggle('show',n>0);$('#cbCount').textContent=P(n);$('#cbTotal').textContent=T(t);
+  $('#cartbar').classList.toggle('show',n>0);document.body.classList.toggle('has-cart',n>0);$('#cartbar').inert=!n;$$('[data-cart-control]').forEach(el=>{el.innerHTML=qtyHTML(Number(el.dataset.cartControl));});$('#cbCount').textContent=P(n);$('#cbTotal').textContent=T(t);
   if(bump){const c=$('#cbCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
-let pendingOrderKey=null;
+let pendingOrderKey=null, submitting=false;
+const cartDraft={};
 function renderCart(){
+  for(const id of ['cNote','cName','cPhone']){const field=$('#'+id);if(field)cartDraft[id]=field.value;}
   const it=cartItems();
   if(!it.length){$('#cartBody').innerHTML='<div class="empty"><div>🧺</div>سبدت خالیه</div>';return;}
   const t=it.reduce((a,b)=>a+(Number(b.price||0)+(b.options||[]).reduce((sum,option)=>sum+Number(option.price||0),0))*b.q,0);
-  let html=it.map(m=>'<div class="cline"><div class="l"><span>'+(m.e||'🍽️')+'</span><div><b>'+m.name+'</b><br><small class="muted">'+T(m.price+(m.options||[]).reduce((sum,option)=>sum+Number(option.price||0),0))+'</small><br><small class="muted">'+(m.options||[]).map(option=>option.name).join('، ')+'</small></div></div>'+qtyHTML(m.id)+'</div>').join('');
+  let html=it.map(m=>'<div class="cline"><div class="l"><div class="cart-food">'+foodImage(m)+'</div><div><b>'+esc(m.name)+'</b><br><small class="muted">'+T(m.price+(m.options||[]).reduce((sum,option)=>sum+Number(option.price||0),0))+'</small><br><small class="muted">'+(m.options||[]).map(option=>esc(option.name)).join('، ')+'</small></div></div>'+qtyHTML(m.id)+'</div>').join('');
   html+='<textarea class="inp" id="cNote" placeholder="توضیح برای آشپزخونه" style="margin-top:14px;min-height:70px"></textarea>';
   if(!window.GIL_QR_TABLE){html+='<label class="f">نام و نام خانوادگی<input class="inp" id="cName" autocomplete="name" required></label><label class="f">شماره موبایل<input class="inp" id="cPhone" inputmode="tel" autocomplete="tel" required></label>';}
   html+='<div class="ctotal"><span>جمع کل تقریبی</span><span>'+T(t)+'</span></div><button class="btn btn-p" style="width:100%" id="cSubmit">ثبت سفارش 🍒</button>';
-  $('#cartBody').innerHTML=html;
+  $('#cartBody').innerHTML=html;for(const id of ['cNote','cName','cPhone']){const field=$('#'+id);if(field)field.value=cartDraft[id]||'';}
 }
 async function submitOrder(){
+  if(submitting)return;
   const items=cartItems().filter(item=>item&&Number.isInteger(Number(item.id))).map(item=>({product_id:Number(item.id),quantity:Number(item.q),options:(item.options||[]).map(option=>({id:Number(option.id)}))}));
   if(!items.length)return toast('سبد خرید خالی است.');
   const qr=window.GIL_QR_TABLE;
   if(!qr&&(!$('#cName')?.value.trim()||!$('#cPhone')?.value.trim()))return toast('نام و شماره موبایل را وارد کن.');
   const payload={items,discount:0,payment_preference:'at_counter',customer_note:$('#cNote')?.value.trim()||null,idempotency_key:pendingOrderKey||(globalThis.crypto?.randomUUID?.().replaceAll('-','')||('gil'+Date.now().toString(36)+Math.random().toString(36).slice(2,20)))};
   if(qr){payload.channel='dine_in';payload.restaurant_table_id=Number(qr.id);}else{payload.channel='takeaway';payload.customer_name=$('#cName').value.trim();payload.customer_phone=$('#cPhone').value.trim();}
-  pendingOrderKey=payload.idempotency_key;
+  pendingOrderKey=payload.idempotency_key;submitting=true;
   const button=$('#cSubmit');if(button){button.disabled=true;button.textContent='در حال ثبت سفارش…';}
   try{
     const response=await fetch(qr?qr.orderEndpoint:(window.GIL_ENDPOINTS?.order||'/online-orders'),{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':window.GIL_ENDPOINTS?.csrf||document.querySelector('meta[name="csrf-token"]')?.content||'','Idempotency-Key':pendingOrderKey},body:JSON.stringify(payload)});
     const result=await response.json().catch(()=>({}));
     if(!response.ok){const validation=result?.errors?Object.values(result.errors).flat().find(Boolean):null;throw new Error(validation||result?.message||'ثبت سفارش انجام نشد.');}
-    const order=result?.data||{};Object.keys(cart).forEach(key=>{delete cart[key];delete cartOptions[key];});pendingOrderKey=null;renderTList();renderMenu();updateBar();
-    $('#cartBody').innerHTML='<div class="empty"><div>✓</div><b>سفارش با موفقیت ثبت شد.</b><p>شماره سفارش: '+(order.number||'ثبت‌شده')+'</p></div><button class="btn btn-g" style="width:100%" data-close>بازگشت</button>';
-  }catch(error){if(button){button.disabled=false;button.textContent='ارسال دوباره با همان سفارش';}toast(error.message||'خطا در ثبت سفارش');}
+    const order=result?.data||{};Object.keys(cart).forEach(key=>{delete cart[key];delete cartOptions[key];});pendingOrderKey=null;for(const key of Object.keys(cartDraft))delete cartDraft[key];renderTList();renderFeat();renderMenu();updateBar();
+    $('#cartBody').innerHTML='<div class="empty"><div>✓</div><b>سفارش با موفقیت ثبت شد.</b><p>شماره سفارش: '+esc(order.number||'ثبت‌شده')+'</p></div><button class="btn btn-g" style="width:100%" data-close>بازگشت</button>';
+  }catch(error){if(button){button.disabled=false;button.textContent='ارسال دوباره با همان سفارش';}toast(error.message||'خطا در ثبت سفارش');}finally{submitting=false;}
 }
 /* ================= GLOBAL CLICKS ================= */
 document.addEventListener('click',e=>{
@@ -219,8 +225,8 @@ document.addEventListener('click',e=>{
   if(b=g('[data-fav]')){const id=+b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);b.classList.toggle('on');b.textContent=favs.has(id)?'♥':'♡';if(favs.has(id))toast('به علاقه‌مندی‌ها اضافه شد 💗');return}
   if(b=g('[data-mcat]')){mCat=b.dataset.mcat;$$('[data-mcat]').forEach(c=>c.classList.toggle('on',c===b));return renderMenu()}
   if(b=g('[data-tcat]')){tCat=b.dataset.tcat;$$('[data-tcat]').forEach(c=>c.classList.toggle('on',c===b));return renderTList()}
-  if(b=g('[data-add]')){const id=+b.dataset.add;if(id===99&&!SPECIAL)return toast('این پیشنهاد هنوز به محصول فعال داشبورد متصل نشده است.');if(id===99&&SPECIAL)id=Number(SPECIAL.id);if(id===99&&(cart[99]||0)>=Number(portions.left||0))return toast('موجودی کافی نیست.');const product=ALL.find(item=>item.id===id);const cardRoot=b.closest('.mcard');const selected=cardRoot?[...cardRoot.querySelectorAll('[data-product-options]')].flatMap(select=>[...select.selectedOptions].map(option=>Number(option.value))):[];cartOptions[id]=(product?.options||[]).filter(option=>selected.includes(Number(option.id)));cart[id]=(cart[id]||0)+1;renderTList();updateBar(true);if($('#mCart').classList.contains('open'))renderCart();return}
-  if(b=g('[data-sub]')){const id=+b.dataset.sub;cart[id]=Math.max(0,(cart[id]||0)-1);renderTList();updateBar();if($('#mCart').classList.contains('open'))renderCart();return}
+  if(b=g('[data-add], [data-special-add]')){e.preventDefault();if(submitting)return;const id=b.hasAttribute('data-special-add')?SPECIAL?.id:Number(b.dataset.add);const product=ALL.find(item=>item.id===id);if(!product)return toast('محصول در دسترس نیست.');if(product.stock_quantity!=null&&(cart[id]||0)>=Number(product.stock_quantity))return toast('موجودی کافی نیست.');const root=b.closest('.mcard,.titem');const selects=root?[...root.querySelectorAll('[data-product-options]')]:[];if(selects.length){const selected=selects.flatMap(select=>[...select.selectedOptions].map(option=>Number(option.value)));const options=(product.options||[]).filter(option=>selected.includes(Number(option.id)));if(cart[id]&&JSON.stringify(options.map(o=>o.id))!==JSON.stringify((cartOptions[id]||[]).map(o=>o.id)))return toast('برای تغییر افزودنی‌ها ابتدا این محصول را از سبد حذف کنید.');cartOptions[id]=options;}cart[id]=(cart[id]||0)+1;pendingOrderKey=null;renderTList();updateBar(true);if($('#mCart').classList.contains('open'))renderCart();else toast('به سبد سفارش اضافه شد');return}
+  if(b=g('[data-sub]')){e.preventDefault();if(submitting)return;const id=Number(b.dataset.sub);cart[id]=Math.max(0,(cart[id]||0)-1);if(!cart[id])delete cartOptions[id];pendingOrderKey=null;renderTList();updateBar();if($('#mCart').classList.contains('open'))renderCart();return}
   if(b=g('#cSubmit'))return submitOrder();
   if(b=g('[data-act]')){const qr=globalThis.window?.GIL_QR_TABLE;if(!qr?.serviceRequestEndpoint)return toast('برای ارسال درخواست، منوی QR واقعی میز را اسکن کن.');const type=b.dataset.act==='waiter'?'waiter':'bill';const key=globalThis.crypto?.randomUUID?.().replaceAll('-','')||('table'+Date.now().toString(36)+Math.random().toString(36).slice(2,20));b.disabled=true;fetch(qr.serviceRequestEndpoint,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':window.GIL_ENDPOINTS?.csrf||document.querySelector('meta[name="csrf-token"]')?.content||''},body:JSON.stringify({type,idempotency_key:key})}).then(async response=>{const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result?.message||'ثبت درخواست انجام نشد.');toast(type==='waiter'?'درخواست حضور گارسون ثبت شد.':'درخواست صورتحساب ثبت شد.');}).catch(error=>toast(error.message||'خطا در ارسال درخواست')).finally(()=>{b.disabled=false;});return;}
   if(b=g('[data-pc]')){pc=Math.min(Math.max(1,pc+ +b.dataset.pc),Math.min(4,portions.left||1));$('#pcVal').textContent=`${P(pc)} پرس`;return}
@@ -238,6 +244,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal.open').forEach(m=>
 /* ================= ROUTER ================= */
 const PAGES=['home','menu','specials','reserve','table','about','auth','account'];
 function route(){
+  if(location.hash.startsWith('#customer-') && document.body.dataset.initialPage==='account'){ $$('.page').forEach(p=>p.classList.toggle('on',p.dataset.page==='account')); document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; }
   let h=(location.hash.slice(1)||document.body.dataset.initialPage||'home').split('?')[0];if(!PAGES.includes(h))h=document.body.dataset.initialPage||'home';
   $$('.modal.open').forEach(m=>m.classList.remove('open'));
   $$('.page').forEach(p=>p.classList.toggle('on',p.dataset.page===h));
@@ -253,14 +260,14 @@ addEventListener('hashchange',route);
 function applyMedia(){
   const media=globalThis.window?.GIL_MEDIA||{};
   const bindings={home_hero:['.hero-vis','hero'],home_special:['.special .bowl',null],home_colleague:['.colleague .emo',null],home_bento_qr:['.bento .b1',null],home_bento_reservation:['.bento .b2','home_reservation_banner'],home_bento_homemade:['.bento .bx:nth-child(3)','home_tile_story'],home_bento_colleague:['.bento .bx:nth-child(4)',null],specials_loyalty:['.lcard','home_tile_story'],specials_weekly:['.week',null],about_story:['.story','story_main'],about_gallery_1:['.gal .gt:nth-child(1)','gallery_1'],about_gallery_2:['.gal .gt:nth-child(2)','gallery_2'],about_gallery_3:['.gal .gt:nth-child(3)','gallery_3'],about_gallery_4:['.gal .gt:nth-child(4)','gallery_4'],table_special:['.t-special',null],menu_cover:['.page[data-page="menu"] .phead',null],reservation_cover:['.page[data-page="reserve"] .phead',null]};
-  Object.entries(bindings).forEach(([slot,[selector,fallback]])=>{const asset=media[slot]||(fallback?media[fallback]:null),target=document.querySelector(selector);if(!asset?.url||!target)return;target.style.backgroundImage='linear-gradient(180deg,rgba(30,20,20,.12),rgba(30,20,20,.30)),url('+JSON.stringify(asset.url)+')';target.style.backgroundSize='cover';target.style.backgroundPosition='center';target.dataset.mediaSlot=slot;});
+  Object.entries(bindings).forEach(([slot,[selector,fallback]])=>{const asset=media[slot]||(fallback?media[fallback]:null),target=document.querySelector(selector);if(!asset?.url||!target)return;target.style.backgroundImage='linear-gradient(180deg,rgba(30,20,20,.12),rgba(30,20,20,.30)),url('+JSON.stringify(asset.url)+')';target.style.backgroundSize='contain';target.style.backgroundRepeat='no-repeat';target.style.backgroundPosition='center';target.dataset.mediaSlot=slot;});
 }
 /* ================= INIT ================= */
 (function init(){
-  applyMedia();if($('#openDot') && HOURS.length === 7)initStatus();if(SPECIAL){const special=document.querySelector('.special');if(special){special.querySelector('h2').textContent=SPECIAL.name;special.querySelector('p').textContent=SPECIAL.desc||'';const price=special.querySelector('.price-tag');if(price){price.textContent=T(SPECIAL.price);}}const tableSpecial=document.querySelector('.t-special b');if(tableSpecial)tableSpecial.textContent=SPECIAL.name;}else{const holdButton=document.querySelector('.special [data-open="mPortion"]');if(holdButton)holdButton.disabled=true;const tableAdd=document.querySelector('.t-special [data-add="99"]');if(tableAdd)tableAdd.disabled=true;}if(SPECIAL&&$('[data-portion-left]'))renderPortions();tickCd();renderFeat();renderMenu();renderStamps();renderReserve();
+  applyMedia();if($('#openDot') && HOURS.length === 7)initStatus();if(SPECIAL){const special=document.querySelector('.special');if(special){special.querySelector('h2').textContent=SPECIAL.name;special.querySelector('p').textContent=SPECIAL.desc||'';const price=special.querySelector('.price-tag');if(price){price.textContent=T(SPECIAL.price);}}const tableSpecial=document.querySelector('.t-special b');if(tableSpecial)tableSpecial.textContent=SPECIAL.name;}else{const holdButton=document.querySelector('.special [data-open="mPortion"]');if(holdButton)holdButton.disabled=true;const tableAdd=document.querySelector('.t-special [data-special-add]');if(tableAdd)tableAdd.disabled=true;}if(SPECIAL&&$('[data-portion-left]'))renderPortions();tickCd();renderFeat();renderMenu();renderStamps();renderReserve();
   $('#revs').innerHTML=REVIEWS.length?REVIEWS.map(r=>`<div class="rev"><div class="st">${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</div><p>«${r.t}»</p><div class="who"><span class="av">${r.e}</span><div>${r.n}<br><small class="muted" style="font-weight:500">${r.w}</small></div></div></div>`).join(''):'<div class="empty">هنوز بازخورد تأییدشده‌ای برای نمایش ثبت نشده است.</div>';
   // QR تزئینی
   const N=15,f=(x,y)=>(x<4&&y<4)||(x>10&&y<4)||(x<4&&y>10);
   $('#qr').innerHTML=Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);const k=f(x,y)?((x%11===0||x%11===3||y%11===0||y%11===3)||((x%11===1||x%11===2)&&(y%11===1||y%11===2))):Math.random()<.45;return `<i class="${k?'k':''}"></i>`}).join('');
-  route();
+  updateBar();route();
 })();

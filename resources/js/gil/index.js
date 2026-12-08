@@ -1,3 +1,6 @@
+import {createInbox} from "./notifications.js";
+import {showReceipt, receiptHistory} from "./receipt.js";
+import {moduleIcon} from "./page-design.js";
 import {openCrud} from "./crud/dialog.js";
 import {renderPage as home} from "./pages/home.js";
 import {renderPage as pos} from "./pages/pos.js";
@@ -18,6 +21,8 @@ async function start(root){
 const preview=root.dataset.preview==='1';
 const data=readData(preview ? (await import('./demo/fixtures.js')).fixture : JSON.parse(document.getElementById('gil-data').textContent));
 bindGilActions(root, data);
+const inbox=createInbox({root,preview});
+new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.("[data-inbox-count]")||n.querySelector?.("[data-inbox-count]")))))inbox.sync()}).observe(root,{childList:true,subtree:true});
 const {CATS,M,TB,LOW,HRS,INV,RC,RES,ONL,metrics,qrImages,tableRequests=[]}=data;
 let orders=data.orders;const AV=data.AV;
 const fa=n=>Number(n).toLocaleString('fa-IR'),$=s=>document.querySelector(s);
@@ -85,13 +90,14 @@ if(!preview && typeof window !== 'undefined'){
   browserNotice('سفارش جدید · #'+(order.number||order.id||''),(order.items||[]).map(item=>(item.quantity||1)+'× '+(item.name||'')).join('، ')+' · '+Number(order.total||0).toLocaleString('fa-IR')+' تومان','gil-order-'+(order.id||'checkout'));
  });
 }
-const bar=(t,s,x='')=>`<div class="bar"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="grow"></div>${x}<input class="find" placeholder="جستجوی شماره سفارش، موبایل یا میز" aria-label="جستجو"><button class="ib" data-notifications="1" aria-label="اعلان‌ها">${svg('bell')}<b>${fa(LOW.length)}</b></button><button class="ib" data-theme-toggle="1" aria-label="تغییر تم">${svg('moon')}</button></div>`;
+const bar=(t,s,x='')=>`<div class="bar">${moduleIcon(page)}<div><h1>${t}</h1><div class="sub">${s}</div></div><div class="grow"></div>${x}<input class="find" placeholder="جستجوی شماره سفارش، موبایل یا میز" aria-label="جستجو"><button class="ib" data-notifications="1" aria-label="اعلان‌ها">${svg('bell')}<b data-inbox-count hidden></b></button><button class="ib" data-theme-toggle="1" aria-label="تغییر تم">${svg('moon')}</button></div>`;
 function area(){const w=100,h=40,mx=Math.max(1,...HRS),p=HRS.map((v,i)=>[i/Math.max(1,HRS.length-1)*w,h-4-v/mx*(h-12)]),l=p.map(a=>a.join(',')).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${h} ${l} ${w},${h}" fill="rgba(255,255,255,.14)"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const tk=o=>{const c=o.m>15?'var(--cherry)':STG[o.s][1];return `<button class="tk" style="--c:${c}" data-adv="${o.id}"><div class="t">${o.t}<span>#${fa(o.id)}</span></div><div class="it">${o.i}</div><span class="go">${fa(o.m)} دقیقه · ${STG[o.s][2]}</span></button>`};
 const V=Object.freeze(Object.assign(Object.create(null),{home,pos,floor,ord:ordersPage,menu,box:inventory,chart:reports,online,settings:settingsPage}));
 const requestedPage=new URLSearchParams(location.search).get('page');
 if(Object.hasOwn(V,requestedPage))page=requestedPage;
 const calc=()=>{const sub=Object.entries(cart).reduce((a,[i,q])=>a+M[i][2]*q,0),dc=Math.round(sub*disc/100),tx=Math.round((sub-dc)*metrics.taxRate/100);return{sub,dc,tx,tot:sub-dc+tx}};
+const orderPages={all:1,live0:1,live1:1,live2:1};
 let of=0,sel=1,it=0,dish=0;
 const rc=i=>(RC[i]||[]).reduce((a,[k,q])=>a+q*(INV[k]?.[4]||0),0),mg=i=>Math.round((1-rc(i)/Math.max(1,M[i][2]))*100),mc=p=>p>=70?'':p>=55?'a':'c';
 const am=(k,q)=>{const u=INV[k][1];return u=='کیلو'?fa(Math.round(q*1000))+' گرم':u=='لیتر'?fa(Math.round(q*1000))+' میلی‌لیتر':fa(q)+' '+u};
@@ -112,8 +118,9 @@ function emit(action,payload){root.dispatchEvent(new CustomEvent('gil:action',{b
 $('#main').addEventListener('click',e=>{
  const b=e.target.closest('button,[data-rs]');if(!b)return;
  if(b.hasAttribute('data-crud')){e.stopImmediatePropagation();const [entity,mode='create',key]=b.dataset.crud.split(':');const index=key===undefined?null:Number(key);const options={categories:CATS.slice(1).map((v,i)=>[data.categoryIds[i],v]),products:M.map((v,i)=>[data.productIds[i],v[0]]),ingredients:INV.map((v,i)=>[data.ingredientIds[i],v[0]]),tables:FL.map(v=>[data.tableIds[v.n-1],'میز '+v.n])};const decode=v=>{const t=document.createElement('textarea');t.innerHTML=String(v??'');return t.value};let values={};if(entity==='product'&&M[index]&&index!==null){const v=M[index];values={name:decode(v[0]),category:data.categoryIds[v[1]-1],price:v[2],available:AV[index]};}if(entity==='ingredient'&&INV[index]&&index!==null){const v=INV[index];values={name:decode(v[0]),unit:decode(v[1]),quantity:v[2],minimum:v[3],cost:v[4]};}if(entity==='table'&&index!==null){const t=FL.find(v=>v.n===index);if(t)values={number:t.n,capacity:t.k,shape:['گرد','مربع','بلند'][t.s],status:({free:'خالی',busy:'مشغول',res:'رزرو'})[st(t.n)[0]]};}if(entity==='recipe'&&index!==null)values={product:data.productIds[index],lines:(RC[index]||[]).map(([ingredient,quantity])=>({ingredient:data.ingredientIds[ingredient],quantity}))};if(entity==='reservation'&&index!==null&&RES[index]){const r=RES[index];values={customer:decode(r[2]),phone:decode(r[6]),guests:r[3],status:r[4]?'تأیید شده':'در انتظار',table:r[5]||'',date:r[7],time:r[8],duration:r[9]||90,note:decode(r[10])};}openCrud({entity,mode,index,values,options,emit,preview});return;}
+ if(b.hasAttribute('data-receipt-history')){receiptHistory();return;}
  if(b.hasAttribute('data-theme-toggle')){theme();return;}
- if(b.hasAttribute('data-notifications')){emit('notifications',{});return;}
+ if(b.hasAttribute('data-notifications')){inbox.open();return;}
  if(b.hasAttribute('data-table-pos')){table=Number(b.dataset.tablePos);go('pos');return;}
  if(b.hasAttribute('data-recipe')){dish=Number(b.dataset.recipe);it=1;go('box');return;}
  if(!preview){const action=actions.find(a=>b.hasAttribute('data-'+a));if(action){e.stopImmediatePropagation();const value=b.getAttribute('data-'+action);if(action==='go'&&!Object.keys(cart).length)return toast('سفارش خالی است');if(action==='go')b.disabled=true;emit(action,{value,cart:{...cart},table,discount:disc,payment:pay,ingredient:action==='addi'?Object.fromEntries(['fn','fu','fq','fm','fp'].map(k=>[k,document.getElementById(k)?.value])):undefined,
@@ -141,11 +148,11 @@ $('#main').addEventListener('drop',e=>{const zone=e.target.closest('[data-media-
 $('#main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.find'))emit('search',{query:e.target.value});});
 $('#main').addEventListener('pointercancel',()=>{dg=null;render()});
 $('#main').addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
- if(x=g('[data-of]'))of=+x.dataset.of;else if(x=g('[data-sel]'))sel=+x.dataset.sel;else if(x=g('[data-it]'))it=+x.dataset.it;else if(x=g('[data-dish]'))dish=+x.dataset.dish;else if(x=g('[data-av]'))AV[x.dataset.av]=!AV[x.dataset.av];else if(x=g('[data-rs]'))RES[x.dataset.rs][4]=1;else if(x=g('[data-pr]')){toast(x.dataset.pr);return}
+ if(x=g('[data-order-page]')){const [key,value]=x.dataset.orderPage.split(':');if(Object.hasOwn(orderPages,key))orderPages[key]=Math.max(1,Number(value)||1);}else if(x=g('[data-of]')){of=+x.dataset.of;orderPages.all=1;}else if(x=g('[data-sel]'))sel=+x.dataset.sel;else if(x=g('[data-it]'))it=+x.dataset.it;else if(x=g('[data-dish]'))dish=+x.dataset.dish;else if(x=g('[data-av]'))AV[x.dataset.av]=!AV[x.dataset.av];else if(x=g('[data-rs]'))RES[x.dataset.rs][4]=1;else if(x=g('[data-pr]')){toast(x.dataset.pr);return}
  else if(g('[data-addi]')){const v=k=>$('#'+k).value;if(!v('fn').trim()||['fq','fm','fp'].some(k=>!Number.isFinite(Number(v(k)))||Number(v(k))<0))return toast('نام ماده را وارد کنید');INV.push([escapeText(v('fn')),escapeText(v('fu')),+v('fq')||0,+v('fm')||0,+v('fp')||0,0,0]);toast('ماده به انبار اضافه شد')}else return;render()});
-function nav(){$('#rail').innerHTML='<div class="logo">گ</div>'+NAV.map(n=>`<button data-p="${n[0]}" ${n[0]==page?'aria-current="page"':''}>${svg(n[0])}${n[1]}</button>`).join('')}
-function pageContext(){return {fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,tableRequests,settings:data.settings,cashShift:data.cashShift,preview};}
-function render(){$('#main').innerHTML=V[page](pageContext());nav();}
+function nav(){$('#rail').innerHTML='<div class="logo">گ</div>'+NAV.map(n=>`<button data-p="${n[0]}" ${n[0]==page?'aria-current="page"':''}>${moduleIcon(n[0])}${n[1]}</button>`).join('')}
+function pageContext(){return {fa,bar,area,tk,STG,orders,TB,lowv,pod,calc,M,CATS,cat,cart,table,disc,pay,FL,SH,st,sel,ed,qr,rtl,amt,of,AV,mg,dish,it,INV,RC,RES,lw,tube,FORM,rc,am,PAL,dl,dn,seg,SL,ONL,acc,ocard,metrics,orderPages,tableRequests,settings:data.settings,cashShift:data.cashShift,preview};}
+function render(){$('#main').dataset.module=page;$('#main').innerHTML=V[page](pageContext());nav();}
 function refreshPosPanels(){
  if(page!=='pos')return render();
  const search=document.querySelector('[data-pos-search]')?.value||'';
@@ -196,9 +203,10 @@ if(preview)setInterval(()=>{ONL.forEach(o=>{if(!o.st&&acc&&o.t>0)o.t--});documen
 
 if(typeof window !== 'undefined') window.addEventListener('gil:checkout-complete',event=>{
  const order=event.detail?.order||{};
+ if(!preview)showReceipt(order,data.settings,table);
  const items=Array.isArray(order.items)?order.items:[];
  const label=items.map(item=>fa(item.quantity||1)+'× '+(item.product?.name||item.name||'محصول')).join('، ');
- orders.unshift({id:Number(order.id||order.number||++oid),t:order.table?.name||order.table_name||(table?'میز '+fa(table):'بیرون‌بر'),m:0,s:0,i:label||'سفارش جدید'});
+ orders.unshift({id:Number(order.id||order.number),t:order.table?.name||order.table_name||(table?'میز '+fa(table):'بیرون‌بر'),m:0,s:0,i:label||'سفارش جدید'});
  cart={};disc=0;
  if(page==='pos')refreshPosPanels();
 });

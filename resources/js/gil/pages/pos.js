@@ -42,7 +42,7 @@ export function renderPage(context) {
                 </span>
                 <span class="pos-product-info">
                     <strong>${product[0]}</strong>
-                    <span class="pos-product-stock">${stockLabel}</span>
+                    <span class="pos-product-stock">${product[5] == null ? '' : stockLabel}</span>
                     <b class="pos-product-price">${money(product[2])}</b>
                 </span>
             </button>`;
@@ -81,7 +81,7 @@ export function renderPage(context) {
                 <div class="pos-catalog-heading">
                     <div>
                         <h2>منوی فروش</h2>
-                        <p>برای افزودن محصول به فاکتور، روی کارت آن بزنید.</p>
+                        
                     </div>
                     <label class="pos-search">
                         <span aria-hidden="true">⌕</span>
@@ -111,7 +111,7 @@ export function renderPage(context) {
             </div>
 
             <aside class="pos-checkout-panel">
-                <section class="pos-shift-card">
+                <details class="pos-shift-card"><summary class="pos-shift-summary">${cashShift ? '● شیفت باز · مدیریت صندوق' : '○ باز کردن شیفت'}</summary>
                     <div class="pos-shift-status">
                         <span class="pos-shift-indicator ${cashShift ? 'open' : ''}"></span>
                         <div>
@@ -152,7 +152,7 @@ export function renderPage(context) {
                             <button class="btn pri sm" type="button" data-shift-open>باز کردن شیفت</button>
                         </div>
                     `}
-                </section>
+                </details>
 
                 <div class="pos-ticket-heading">
                     <div><h2>فاکتور فروش</h2><small>${fa(selected.length)} قلم کالا</small></div>
@@ -163,7 +163,7 @@ export function renderPage(context) {
                     <button class="pos-type-chip" type="button" data-tb="0" aria-pressed="${!table}">بیرون‌بر</button>
                     <span class="pos-table-list">${tableButtons}</span>
                 </div>
-                ${selectedTable ? `<div class="pos-table-hint">این سفارش برای میز ${fa(table)} ثبت می‌شود.</div>` : ''}
+                
 
                 <div class="pos-cart-list">
                     ${cartRows || '<div class="pos-cart-empty"><span>🧾</span><b>فاکتور خالی است</b><small>از منوی فروش، غذا یا محصولی انتخاب کنید.</small></div>'}
@@ -193,9 +193,9 @@ export function renderPage(context) {
                 </div>
 
                 <button class="pos-submit" type="button" data-go="1" ${selected.length && (pay !== 'cash' || cashShift) ? '' : 'disabled'}>
-                    <span>ثبت سفارش و پرداخت</span><b>${money(grandTotal)}</b>
+                    <span>ثبت و صدور فیش</span><b>${money(grandTotal)}</b>
                 </button>
-                <p class="pos-secure-note">ثبت سفارش و پرداخت به‌صورت یکپارچه در سیستم ذخیره می‌شود.</p>
+                <button class="btn pos-receipt-history" type="button" data-receipt-history>فیش‌های این دستگاه</button>
             </aside>
         </section>`;
 }

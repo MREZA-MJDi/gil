@@ -1,6 +1,6 @@
 @extends('gil.layouts.app')
 @section('content')
-<div data-gil-root data-preview="{{ ($gilPreview ?? false) ? '1' : '0' }}">
+<div data-gil-root data-notification-inbox="{{ url('/admin/api/notification-inbox') }}" data-preview="{{ ($gilPreview ?? false) ? '1' : '0' }}">
     @include('gil.partials.shell')
     @include('gil.partials.toast')
 </div>

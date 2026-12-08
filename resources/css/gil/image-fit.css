@@ -1,0 +1,8 @@
+/* Shared product frame: preserve source aspect ratio, never zoom on hover. */
+.pos-product-image,.mc .art,.pt .art{position:relative;height:auto;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;}
+.pos-product-image img,.mc .art img,.pt .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none;transition:none;}
+.crud-image{width:min(100%,320px);height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center;}
+.crud-image[hidden]{display:none;}
+.media-slot-preview img{object-fit:contain;}
+.gil-crop-stage{touch-action:none;display:grid;place-items:center;}
+.gil-crop-stage canvas{width:auto;max-width:100%;height:auto;max-height:48dvh;object-fit:contain;}

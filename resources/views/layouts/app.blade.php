@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>@yield('title', 'خانه گیلاسی')</title>
   <meta name="theme-color" content="#C8102E">
   <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -18,6 +18,7 @@
   <main>@yield('content')</main>
   @include('partials.footer')
   @include('partials.bnav')
+  <div class="cartbar" id="cartbar"><div class="cnt"><i id="cbCount">۰</i><div>آیتم · <b id="cbTotal">۰ تومان</b></div></div><button data-open="mCart">مشاهده سبد ←</button></div>
   @include('partials.modals')
 </body>
 </html>

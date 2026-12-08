@@ -7,3 +7,13 @@
 @import "./accessibility.css";
 @import "./crud.css";
 @import "./settings.css";
+@import "./module-design.css";
+
+@import "./image-fit.css";
+
+@import "./surface-depth.css";
+@import "./inventory.css";
+
+@import "./orders.css";
+
+@import "./notifications.css";

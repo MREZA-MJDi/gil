@@ -1,12 +1,13 @@
 @if(isset($customer))
 <section class="page" data-page="account">
-  <div class="wrap">
-    <div class="phead"><span class="kicker">🍒 حساب مشتری</span><h1>سلام، {{ $customer->name }}</h1><p>درخواست‌های رزرو، سفارش‌ها و پاسخ مجموعه را از اینجا پیگیری کن.</p></div>
-    <div class="row" style="justify-content:flex-end;gap:12px;margin-bottom:24px">
+  <div class="wrap customer-account">
+    <div class="customer-profile-hero"><div class="customer-avatar">@include('partials.customer-icon')</div><div class="phead"><span class="kicker">🍒 حساب مشتری</span><h1>سلام، {{ $customer->name }}</h1><p>درخواست‌های رزرو، سفارش‌ها و پاسخ مجموعه را از اینجا پیگیری کن.</p><div class="customer-details">@if(!empty($customer->phone))<span dir="ltr">{{ $customer->phone }}</span>@endif @if(!empty($customer->email))<span dir="ltr">{{ $customer->email }}</span>@endif</div></div></div>
+    <div class="customer-actions">
       <a class="btn btn-p" href="{{ route('public.reservations.create') }}">درخواست رزرو جدید +</a>
       <form method="POST" action="{{ route('customer.logout') }}">@csrf<button class="btn btn-g" type="submit">خروج</button></form>
     </div>
-    <section class="sec" style="padding-top:12px">
+    <div class="customer-shortcuts"><a href="#customer-reservations"><span>🗓️</span>رزروهای من</a><a href="#customer-feedback"><span>💬</span>ثبت بازخورد</a><a href="#customer-responses"><span>📨</span>پاسخ‌ها</a></div>
+    <section class="sec customer-section" id="customer-reservations">
       <div class="sh"><div><span class="kicker">🗓️ پیگیری درخواست‌ها</span><h2>رزروهای من</h2></div></div>
       @forelse($reservations as $reservation)
         <article class="card" style="padding:20px;margin-bottom:14px">
@@ -24,7 +25,7 @@
       @endforelse
       {{ $reservations->links() }}
     </section>
-    <section class="sec" style="padding-top:12px">
+    <section class="sec customer-section" id="customer-feedback">
       <div class="sh"><div><span class="kicker">💬 ارتباط با مجموعه</span><h2>ثبت بازخورد</h2></div></div>
       @if(session('status'))<p class="note" role="status">{{ session('status') }}</p>@endif
       <p class="muted">از اینکه تجربه‌ات را با ما در میان گذاشتی ممنونیم.</p>
@@ -40,7 +41,7 @@
         </form>
       </div>
     </section>
-    <section class="sec" style="padding-top:12px">
+    <section class="sec customer-section" id="customer-responses">
       <div class="sh"><div><span class="kicker">📨 پیگیری پاسخ</span><h2>بازخوردهای من</h2></div></div>
       @forelse($feedback as $entry)
         <article class="card" style="padding:20px;margin-bottom:14px">@php $feedbackStatus = $entry->status instanceof \BackedEnum ? $entry->status->value : (string) $entry->status; $feedbackStatusLabel = match ($feedbackStatus) { 'new' => 'ثبت‌شده؛ در انتظار بررسی', 'in_progress' => 'در حال بررسی', 'resolved' => 'رسیدگی‌شده', 'closed' => 'بسته‌شده', default => 'در انتظار بررسی' }; @endphp<b>{{ $entry->kind }} · {{ number_format($entry->rating) }} از ۵</b><small>{{ $feedbackStatusLabel }}</small><p>{{ $entry->message }}</p>@if($entry->admin_response)<p><b>پاسخ مجموعه:</b> {{ $entry->admin_response }}</p>@else<p class="muted">در انتظار بررسی مجموعه</p>@endif</article>
