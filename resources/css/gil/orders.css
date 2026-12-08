@@ -25,3 +25,20 @@
 :root[data-theme=dark] .gil-order-card.is-late .gil-order-age{color:#ff9aa9;background:#48242f}
 :root[data-theme=dark] .gil-order-card footer .btn.pri{background:var(--action);border-color:var(--action);color:#fff}
 @media(max-width:600px){.gil-order-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.gil-order-summary>div:first-child{grid-column:1/-1}.gil-order-guide{gap:8px 12px}.gil-order-grid{grid-template-columns:1fr}}
+
+/* Solid semantic status palette, identical in light and dark themes. */
+:is(:root,:root[data-theme=dark]) .stage-all{--stage:#7028d8!important}
+:is(:root,:root[data-theme=dark]) .stage-0{--stage:#0075d9!important}
+:is(:root,:root[data-theme=dark]) .stage-1{--stage:#b65a00!important}
+:is(:root,:root[data-theme=dark]) .stage-2{--stage:#00834d!important}
+:is(:root,:root[data-theme=dark]) .stage-done{--stage:#525d70!important}
+:is(:root,:root[data-theme=dark]) .stage-late{--stage:#c71935!important}
+:is(:root,:root[data-theme=dark]) .stage-cancelled{--stage:#a51b2c!important}
+.gil-order-summary>div,.gil-order-card .gil-order-status,.gil-live-lane h4{background:var(--stage);color:#fff;border-color:var(--stage)}
+.gil-order-guide span{color:var(--ink)}
+.gil-order-card .gil-order-meta span{background:transparent;color:var(--ink)}
+:root .gil-order-card.is-late .gil-order-age,:root[data-theme=dark] .gil-order-card.is-late .gil-order-age{background:#c71935;color:#fff}
+.gil-order-card.stage-0{--action:#0075d9}
+.gil-order-card.stage-1{--action:#00834d}
+.gil-order-card.stage-2{--action:#525d70}
+.gil-order-card footer .btn.pri,:root[data-theme=dark] .gil-order-card footer .btn.pri{background:var(--action);border-color:var(--action);color:#fff}
