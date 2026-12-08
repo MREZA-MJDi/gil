@@ -34,8 +34,8 @@ const validPhone=v=>v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).r
 /* ================= REVEAL + TILT ================= */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 const observe=()=>$$('.page.on .rv:not(.in), footer .rv:not(.in)').forEach(el=>io.observe(el));
-if(matchMedia('(pointer:fine)').matches){
-  document.addEventListener('pointermove',e=>{const c=e.target.closest('.tilt');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transition='transform .1s,box-shadow .3s';c.style.transform=`perspective(800px) rotateX(${-y*8}deg) rotateY(${x*10}deg) translateY(-4px)`});
+if(matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+  document.addEventListener('pointermove',e=>{const c=e.target.closest('.tilt');if(!c||e.pointerType==='touch'||e.target.closest('button,input,select,a'))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transition='transform .1s,box-shadow .3s';c.style.transform=`perspective(800px) rotateX(${-y*8}deg) rotateY(${x*10}deg) translateY(-4px)`});
   document.addEventListener('pointerout',e=>{const c=e.target.closest('.tilt');if(c&&!c.contains(e.relatedTarget)){c.style.transition='';c.style.transform=''}});
 }
 addEventListener('scroll',()=>$('#hdr').classList.toggle('sc',scrollY>10),{passive:true});
@@ -76,7 +76,7 @@ $('#pTimes').innerHTML=['12:00','12:30','13:00','13:30'].map(t=>`<button type="b
 
 /* ================= MENU CARDS ================= */
 const favs=new Set();
-function card(m){return `<article class="mcard rv" style="--bg:${hueOf(m)}"><div class="img">${foodImage(m)}${m.tags.length?`<div class="tags">${m.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}<button type="button" class="fav ${favs.has(m.id)?'on':''}" data-fav="${m.id}" aria-label="علاقه‌مندی">${favs.has(m.id)?'♥':'♡'}</button></div><div class="body"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p>${m.options?.length ? `<label class="product-options"><span>افزودنی‌ها (چند انتخاب)</span><select multiple data-product-options>${m.options.map(option=>`<option value="${Number(option.id)}">${esc(option.name)} (+${T(option.price)})</option>`).join('')}</select></label>` : ''}<div class="row"><b>${T(m.price)}</b><small>${esc((CATS.find(c=>c[0]===m.cat)||[null,"منو"])[1])}</small></div><div data-cart-control="${m.id}">${qtyHTML(m.id)}</div></div></article>`}
+function card(m){return `<article class="mcard rv tilt" style="--bg:${hueOf(m)}"><div class="img">${foodImage(m)}${m.tags.length?`<div class="tags">${m.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}<button type="button" class="fav ${favs.has(m.id)?'on':''}" data-fav="${m.id}" aria-label="علاقه‌مندی">${favs.has(m.id)?'♥':'♡'}</button></div><div class="body"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p>${m.options?.length ? `<label class="product-options"><span>افزودنی‌ها (چند انتخاب)</span><select multiple data-product-options>${m.options.map(option=>`<option value="${Number(option.id)}">${esc(option.name)} (+${T(option.price)})</option>`).join('')}</select></label>` : ''}<div class="row"><b>${T(m.price)}</b><small>${esc((CATS.find(c=>c[0]===m.cat)||[null,"منو"])[1])}</small></div><div data-cart-control="${m.id}">${qtyHTML(m.id)}</div></div></article>`}
 function renderFeat(){$('#featGrid').innerHTML=MENU.slice(0,8).map(card).join('')}
 let mCat='all',mQ='';
 $('#mChips').innerHTML=CATS.map(([k,v])=>`<button class="chip ${k==='all'?'on':''}" data-mcat="${k}">${v}</button>`).join('');
