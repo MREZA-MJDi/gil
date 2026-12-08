@@ -1,4 +1,5 @@
 import { escapeText } from '../data.js';
+import { ratioFor } from '../media-cropper.js';
 export function renderPage(context) {
     const { bar, settings = {} } = context;
     const percent = value => (Number(value || 0) / 100).toFixed(2).replace(/\.00$/, '');
@@ -30,17 +31,12 @@ export function renderPage(context) {
         ['table_special', 'تصویر کارت پیشنهاد ویژه منوی میز']
     ];
     const assets = settings.media_assets || {};
+    const groups = [['صفحه خانه', /^(hero|home_)/], ['منو و سفارش میز', /^(menu_|table_)/], ['معرفی و گالری', /^(story_|gallery_|about_)/], ['رزرو و پیشنهادها', /^(reservation_|specials_)/]];
     const dayNames = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
     const businessHours = Array.isArray(settings.homepage_content?.business_hours) ? settings.homepage_content.business_hours : [];
-    const weeklyDefaults = [
-        ['عدس‌پلو با کشمش', '🍛', 165000, false], ['ماکارونی خونگی', '🍝', 150000, false],
-        ['کتلت مامان‌پز', '🥙', 155000, false], ['قیمه با سیب‌زمینی', '🍛', 175000, false],
-        ['لوبیاپلو', '🍲', 160000, false], ['کوکوسبزی و شیرازی', '🥗', 145000, false],
-        ['تعطیل؛ فقط برانچ خونوادگی', '🧺', 0, true]
-    ];
     const weeklyMenu = Array.isArray(settings.homepage_content?.weekly_menu) && settings.homepage_content.weekly_menu.length === 7
         ? settings.homepage_content.weekly_menu
-        : weeklyDefaults.map(([dish, e, price, closed]) => ({ dish, e, price, closed }));
+        : dayNames.map(() => ({ dish: '', e: '', price: 0, closed: false }));
     const hoursRows = dayNames.map((day, index) => {
         const hours = businessHours[index] || { open: '08:00', close: '22:00', closed: false };
         return `<div class=\"wide settings-hours-row\"><b>${day}</b><label>شروع<input class=\"in\" type=\"time\" value=\"${hours.open || '08:00'}\" data-hours-open=\"${index}\"></label><label>پایان<input class=\"in\" type=\"time\" value=\"${hours.close || '22:00'}\" data-hours-close=\"${index}\"></label><label class=\"settings-switch\"><span>تعطیل</span><input type=\"checkbox\" data-hours-closed=\"${index}\" ${hours.closed ? 'checked' : ''}></label></div>`;
@@ -114,17 +110,17 @@ export function renderPage(context) {
 
             <section class="sec settings-section settings-media-library">
                 <h2 class="h">مدیریت تصاویر صفحات اصلی<small>برای هر بخش تصویر جداگانه انتخاب یا فایل را روی کادر رها کن</small></h2>
-                <div class="media-slot-grid">${mediaSlots.map(([slot, label]) => {
+                <p class="settings-hint">ابتدا بخش سایت را باز کنید؛ تصویر را انتخاب و در کادر تنظیم کنید، سپس دکمه ذخیره تصویر را بزنید.</p>${groups.map(([group, pattern], index) => `<details class="media-group" ${index === 0 ? "open" : ""}><summary>${group} <small>${mediaSlots.filter(([slot]) => pattern.test(slot)).filter(([slot]) => assets[slot]?.url).length} تصویر ثبت شده</small></summary><div class="media-slot-grid">${mediaSlots.filter(([slot]) => pattern.test(slot)).map(([slot, label]) => {
                     const asset = assets[slot] || {};
                     return `<article class="media-slot-card"><b>${label}</b>
-                        <div class="media-slot-preview" data-media-preview="${slot}">${asset.url ? `<img src="${esc(asset.url)}" alt="${esc(asset.alt_text || label)}">` : '<span>بدون تصویر</span>'}</div>
+                        <small class="settings-hint">${asset.url ? "تصویر فعلی سایت" : "هنوز تصویری ثبت نشده"} · نسبت پیشنهادی ${ratioFor(slot) === 0.8 ? "۴:۵" : "۱۶:۹"}</small><div class="media-slot-preview" style="--media-ratio:${ratioFor(slot)}" data-media-preview="${slot}">${asset.url ? `<img src="${esc(asset.url)}" alt="${esc(asset.alt_text || label)}">` : '<span>بدون تصویر</span>'}</div>
                         <label class="media-dropzone" data-media-dropzone="${slot}">انتخاب تصویر یا کشیدن و رها کردن
                             <input type="file" accept="image/jpeg,image/png,image/webp" data-media-file="${slot}">
                         </label>
                         <input class="in" type="text" maxlength="180" placeholder="متن جایگزین تصویر" value="${esc(asset.alt_text || '')}" data-media-alt="${slot}">
-                        <div class="row" style="gap:8px"><button class="btn sm" type="button" data-settings-media="${slot}">بارگذاری تصویر</button>${asset.id ? `<button class="btn sm" type="button" data-settings-media-delete="${slot}" data-settings-media-id="${asset.id}">حذف تصویر</button>` : ''} </div>
+                        <div class="row" style="gap:8px"><button class="btn sm" type="button" data-settings-media="${slot}">ذخیره تصویر</button>${asset.id ? `<button class="btn sm" type="button" data-settings-media-delete="${slot}" data-settings-media-id="${asset.id}">حذف تصویر</button>` : ''} </div>
                     </article>`;
-                }).join('')}</div>
+                }).join('')}</div></details>`).join('')}
             </section>
 
             <div class="settings-save-row">
