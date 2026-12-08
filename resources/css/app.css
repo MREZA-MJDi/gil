@@ -493,3 +493,17 @@ footer .brand small{color:#b7a49e}
 @media(max-width:350px){.grid{grid-template-columns:1fr}.bnav a{font-size:10px}.bnav a .customer-nav-label{font-size:10px}}
 /* Keep reduced-motion behavior without priority overrides. */
 @media(prefers-reduced-motion:reduce){.ticker-track,.page.on,.plate::before,.plate span,.fcard,.cherry-fly,.blob,.dot,.lcard::before,.cartbar .cnt i.bump{animation:none}.rv,.cartbar,.modal,.sheet{transition:none}}
+
+/* Full-bleed food photography and QR ordering cards. */
+.mcard>.img{display:block;width:100%;aspect-ratio:4/3;height:auto;padding:0;overflow:hidden;flex:none}
+.mcard>.img>img,.ti-e>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;border-radius:0;margin:0;padding:0}
+.is-table .t-head{border-radius:24px;padding:24px;background:linear-gradient(135deg,#4a0f22,#8b2343);color:#fff;box-shadow:0 12px 30px #4a0f2220}
+.is-table .t-head h1,.is-table .t-head p,.is-table .t-head h1 b{color:#fff}
+.is-table .tgroup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-bottom:24px}
+.is-table .tgroup>h3{grid-column:1/-1}
+.is-table .titem{display:flex;flex-direction:column;align-items:stretch;padding:0;gap:0;overflow:hidden;margin:0;border-radius:20px;box-shadow:0 5px 18px #241a1d0d}
+.is-table .ti-e{position:relative;width:100%;height:auto;aspect-ratio:4/3;border-radius:0;overflow:hidden}
+.is-table .ti-b{padding:14px 14px 8px;flex:1}
+.is-table .titem>:last-child{margin:0 14px 14px;min-height:44px}
+.is-table .t-actions button{min-height:44px;border-radius:12px}
+@media(max-width:600px){.is-table .tgroup{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.is-table .t-head{padding:18px}.is-table .ti-b{padding:10px}.is-table .titem>:last-child{margin:0 10px 10px}}
