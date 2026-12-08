@@ -1,4 +1,4 @@
-const ratioFor = slot => slot === 'brand_logo' ? 1 : /gallery|story/.test(slot) ? 4 / 5 : /tile/.test(slot) ? 4 / 5 : 16 / 9;
+export const ratioFor = slot => slot === 'brand_logo' ? 1 : /product|food|menu_item/.test(slot) ? 4 / 3 : /gallery|story|tile/.test(slot) ? 4 / 5 : 16 / 9;
 
 function loadImage(file) {
     return new Promise((resolve, reject) => {
@@ -49,9 +49,13 @@ export async function openImageCropper(file, slot) {
         output.value = zoom.toFixed(2).replace(/\.?0+$/, '') + '×';
     };
     const ratio = dialog.querySelector('.gil-crop-ratio');
+    const targetRatio = ratioFor(String(slot || 'product'));
+    const targetOption = [...ratio.options].find(option => Math.abs(Number(option.value) - targetRatio) < 0.00001);
+    if (targetOption) ratio.value = targetOption.value;
+    const defaultRatio = ratio.value;
     const reset = () => { aspect = ratio.value === 'original' ? image.naturalWidth / image.naturalHeight : Number(ratio.value); baseW = Math.min(image.naturalWidth, image.naturalHeight * aspect); baseH = baseW / aspect; canvas.width = Math.max(1, Math.round(Math.min(900, 600 * aspect))); canvas.height = Math.max(1, Math.round(canvas.width / aspect)); zoom = 1; slider.value = '1'; centerX = image.naturalWidth / 2; centerY = image.naturalHeight / 2; draw(); };
     ratio.addEventListener('change', reset);
-    dialog.querySelector('.gil-crop-reset').onclick = () => { ratio.value = 'original'; reset(); };
+    dialog.querySelector('.gil-crop-reset').onclick = () => { ratio.value = defaultRatio; reset(); };
     stage.addEventListener('wheel', event => { event.preventDefault(); zoom = Math.max(1, Math.min(3, zoom * Math.exp(-event.deltaY * .002))); slider.value = String(zoom); draw(); }, {passive:false});
     let pointer = null;
     stage.addEventListener('pointerdown', event => {
