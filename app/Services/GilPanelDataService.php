@@ -75,7 +75,7 @@ class GilPanelDataService
             ->whereNotIn('status', [OrderStatus::Delivered->value, OrderStatus::Cancelled->value])
             ->latest('created_at')->latest('id')->limit(100)->get();
 
-        $activeOrders = $recentOrders->take(8);
+        $activeOrders = $recentOrders;
         $onlineSources = ['website', 'partner', 'colleague', 'qr'];
         $onlineToday = (clone $todayOrders)->whereIn('source', $onlineSources);
         $onlineOrders = Order::query()->with(['items:id,order_id,name,quantity', 'table:id,name'])
@@ -319,6 +319,7 @@ class GilPanelDataService
         $status = $order->status->value;
         return [
             'id' => (int) $order->id,
+            'daily_number' => (int) $order->daily_number,
             'status' => $status,
             'created_at' => $order->created_at->timestamp,
             'amt' => (int) $order->total,
@@ -335,6 +336,7 @@ class GilPanelDataService
     {
         return [
             'id' => (int) $order->id,
+            'daily_number' => (int) $order->daily_number,
             'ch' => match ($order->source) {
                 'website' => 'سایت', 'partner', 'colleague' => 'همکار', 'qr' => 'QR میز', default => 'سفارش آنلاین',
             },
