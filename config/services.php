@@ -14,6 +14,7 @@ return [
     |
     */
 
+    'snappfood' => ['order_url' => env('SNAPPFOOD_ORDER_URL')],
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
