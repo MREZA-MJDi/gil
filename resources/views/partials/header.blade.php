@@ -13,5 +13,11 @@
     @include('partials.customer-icon')
     <span>{{ auth()->check() ? 'حساب کاربری' : 'ورود / ثبت‌نام' }}</span>
   </a>
+  @auth
+  <form method="POST" action="{{ auth()->user()->is_admin ? route('admin.logout') : route('customer.logout') }}" style="margin:0;flex-shrink:0">
+    @csrf
+    <button type="submit" class="profile-link" aria-label="خروج از حساب"><span aria-hidden="true">↪</span><span>خروج</span></button>
+  </form>
+  @endauth
   <a href="{{ route('home') }}#reserve" class="btn btn-p">🗓️ رزرو میز</a>
 </div></header>
