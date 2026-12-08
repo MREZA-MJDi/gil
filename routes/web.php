@@ -80,6 +80,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
 
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/notifications', PanelNotificationController::class)->name('notifications.index');
+        Route::prefix('notification-inbox')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\NotificationInboxController::class, 'index']);
+            Route::get('/count', [\App\Http\Controllers\Admin\NotificationInboxController::class, 'count']);
+            Route::post('/read-all', [\App\Http\Controllers\Admin\NotificationInboxController::class, 'readAll']);
+            Route::post('/{id}/read', [\App\Http\Controllers\Admin\NotificationInboxController::class, 'read'])->whereUuid('id');
+        });
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}/status', [OrderController::class, 'transition'])->name('orders.transition');
