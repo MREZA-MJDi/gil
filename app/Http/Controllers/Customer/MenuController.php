@@ -127,7 +127,7 @@ class MenuController extends Controller
 
         return response()->json([
             'data' => tap($orders->create($data, null), fn ($order) => $order->load('items'))
-                ->only(['number', 'status', 'total', 'created_at']),
+                ->only(['number', 'daily_number', 'business_date', 'status', 'total', 'created_at']),
         ], 201);
     }
 

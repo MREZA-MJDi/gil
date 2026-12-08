@@ -135,7 +135,7 @@ class OrderService
                 throw ValidationException::withMessages(['items' => 'مبلغ نهایی معتبر نیست.']);
             }
 
-            $date = now()->toDateString();
+            $date = now('Asia/Tehran')->toDateString();
             DB::table('daily_order_sequences')->insertOrIgnore(['business_date' => $date, 'last_number' => 0]);
             DB::table('daily_order_sequences')->where('business_date', $date)->increment('last_number');
             $dailyNumber = DB::table('daily_order_sequences')->where('business_date', $date)->value('last_number');

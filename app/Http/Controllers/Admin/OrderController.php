@@ -49,7 +49,10 @@ class OrderController extends Controller
             $query->orderByDesc('created_at')->orderByDesc('id');
         }
 
-        return response()->json($query->paginate(min(100, max(10, (int) $request->input('per_page', 25)))));
+        $page = $query->paginate(min(100, max(10, (int) $request->input('per_page', 25))));
+        $date = $request->input('date');
+        $summary = $date ? Order::query()->where('business_date', $date)->selectRaw("COUNT(*) as issued_count, COALESCE(MAX(daily_number), 0) as last_number, COALESCE(SUM(CASE WHEN status != 'cancelled' THEN total ELSE 0 END), 0) as order_total")->first() : null;
+        return response()->json($page->toArray() + ['daily_summary' => $summary]);
     }
 
     public function show(Order $order): JsonResponse

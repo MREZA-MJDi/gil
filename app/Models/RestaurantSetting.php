@@ -9,7 +9,7 @@ class RestaurantSetting extends Model
     protected $fillable = [
         'singleton_key', 'name', 'phone', 'address', 'logo_path',
         'currency_label', 'tax_basis_points', 'service_basis_points',
-        'receipt_footer', 'paper_width', 'customer_menu_enabled', 'online_orders_enabled', 'homepage_content',
+        'receipt_footer', 'paper_width', 'customer_menu_enabled', 'online_orders_enabled', 'homepage_content', 'floor_fixtures',
     ];
 
     protected function casts(): array
@@ -20,7 +20,7 @@ class RestaurantSetting extends Model
             'paper_width' => 'integer',
             'customer_menu_enabled' => 'boolean',
             'online_orders_enabled' => 'boolean',
-            'homepage_content' => 'array',
+            'homepage_content' => 'array', 'floor_fixtures' => 'array',
         ];
     }
 

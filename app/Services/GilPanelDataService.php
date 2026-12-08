@@ -51,6 +51,8 @@ class GilPanelDataService
             ->withCount(['orders as open_orders_count' => fn ($query) => $query->whereNotIn('status', [
                 OrderStatus::Delivered->value, OrderStatus::Cancelled->value,
             ])])
+            ->withCount(['orders as today_count' => fn ($q) => $q->whereBetween('created_at', [$start,$end])])
+            ->withSum(['orders as today_total' => fn ($q) => $q->whereBetween('created_at', [$start,$end])->where('status','!=','cancelled')], 'total')
             ->orderBy('id')->get();
 
         $activeReservations = Reservation::query()
@@ -222,7 +224,9 @@ class GilPanelDataService
                 return [$status, (int) $table->open_orders_count];
             })->values()->all(),
             'tableIds' => $tables->pluck('id')->map(fn ($id) => (int) $id)->all(),
+            'fixtures' => $settings->floor_fixtures,
             'layout' => $tables->map(fn ($table) => [
+                'name'=>$table->name, 'image'=>$table->image_path ? asset('storage/'.$table->image_path) : null, 'count'=>(int)$table->today_count, 'total'=>(int)$table->today_total,
                 'x' => (int) ($table->pos_x ?? 10), 'y' => (int) ($table->pos_y ?? 15),
                 's' => ['round' => 0, 'square' => 1, 'long' => 2][$table->shape] ?? 1,
                 'k' => (int) $table->seats,
@@ -259,7 +263,8 @@ class GilPanelDataService
             'orders' => $activeOrders->map(fn ($order) => $this->orderCard($order))->values()->all(),
             'metrics' => [
                 'sales' => (int) $todaySummary->sales,
-                'nextNumber' => (int) (Order::query()->max('id') ?? 0) + 1,
+                'nextNumber' => (int) (DB::table('daily_order_sequences')->where('business_date', now('Asia/Tehran')->toDateString())->value('last_number') ?? 0) + 1,
+                'notificationCursor' => (int) (Order::query()->max('id') ?? 0),
                 'average' => (int) $todaySummary->average,
                 'rating' => round($feedbackAverage, 1),
                 'onlineSales' => (int) (clone $onlineToday)->where('status', '!=', 'cancelled')->sum('total'),
@@ -326,6 +331,7 @@ class GilPanelDataService
             'status' => $status,
             'created_at' => $order->created_at->timestamp,
             'amt' => (int) $order->total,
+            'table_id' => (int)$order->restaurant_table_id,
             't' => $order->table?->name ?? ($order->channel === 'takeaway' ? 'بیرون‌بر' : 'سفارش'),
             'm' => max(0, (int) $order->created_at->diffInMinutes(now())),
             's' => match ($status) {

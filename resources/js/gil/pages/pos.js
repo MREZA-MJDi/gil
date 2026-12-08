@@ -1,6 +1,6 @@
 export function renderPage(context) {
     const {
-        fa, bar, orders, TB, calc, M, CATS, cat, cart, table, disc, pay,
+        fa, bar, orders, TB, FL, calc, M, CATS, cat, cart, table, disc, pay,
         metrics, cashShift, AV, settings, preview
     } = context;
 
@@ -52,7 +52,7 @@ export function renderPage(context) {
         const inactive = state[0] === 'inactive';
         return `<button class="pos-table-chip" type="button" data-tb="${index + 1}"
             aria-pressed="${table === index + 1}" ${inactive ? 'disabled' : ''}>
-            میز ${fa(index + 1)} ${state[0] === 'busy' ? '· مشغول' : state[0] === 'res' ? '· رزرو' : ''}
+            ${FL?.[index]?.name||fa(index + 1)} ${state[0] === 'busy' ? '· مشغول' : state[0] === 'res' ? '· رزرو' : ''}
         </button>`;
     }).join('');
 
@@ -195,7 +195,7 @@ export function renderPage(context) {
                 <button class="pos-submit" type="button" data-go="1" ${selected.length && (pay !== 'cash' || cashShift) ? '' : 'disabled'}>
                     <span>ثبت و صدور فیش</span><b>${money(grandTotal)}</b>
                 </button>
-                <button class="btn pos-receipt-history" type="button" data-receipt-history>فیش‌های این دستگاه</button>
+                <button class="btn pos-receipt-history" type="button" data-receipt-history>بایگانی فیش‌ها</button>
             </aside>
         </section>`;
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PrintType;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\RestaurantSetting;
 use App\Models\PrintLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,14 +16,14 @@ class PrintController extends Controller
     public function invoice(Order $order): JsonResponse
     {
         $order->load(['table:id,name', 'items', 'payments.refunds', 'refunds']);
-        return response()->json(['type' => PrintType::Invoice->value, 'data' => $order]);
+        return response()->json(['type' => PrintType::Invoice->value, 'data' => $order, 'settings' => RestaurantSetting::current()->only(['name', 'receipt_footer', 'paper_width'])]);
     }
 
     public function receipt(Order $order): JsonResponse
     {
         // A customer order copy can be printed before payment; payment rows are shown when present.
         $order->load(['table:id,name', 'items', 'payments.refunds', 'refunds']);
-        return response()->json(['type' => PrintType::Receipt->value, 'data' => $order]);
+        return response()->json(['type' => PrintType::Receipt->value, 'data' => $order, 'settings' => RestaurantSetting::current()->only(['name', 'receipt_footer', 'paper_width'])]);
     }
 
     public function kitchen(Order $order): JsonResponse

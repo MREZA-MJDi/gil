@@ -1,0 +1,1 @@
+Includes prior daily queue update. Backup database, extract into project root, php artisan migrate, php artisan storage:link (if absent), npm run build, php artisan optimize:clear. Floor statistics are today only. QR token remains unchanged. Runtime tests not executed.

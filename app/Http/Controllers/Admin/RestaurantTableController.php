@@ -41,6 +41,8 @@ class RestaurantTableController extends Controller
     public function store(RestaurantTableRequest $request, RestaurantTableService $tables): JsonResponse
     {
         $data = $request->validated();
+        unset($data['image']);
+        if ($request->hasFile('image')) $data['image_path'] = $request->file('image')->store('tables', 'public');
         $table = $tables->create($data, $request->user()->id);
 
         return response()->json(['data' => [
@@ -52,6 +54,8 @@ class RestaurantTableController extends Controller
     public function update(RestaurantTableRequest $request, RestaurantTable $table, RestaurantTableService $tables): JsonResponse
     {
         $data = $request->validated();
+        unset($data['image']);
+        if ($request->hasFile('image')) $data['image_path'] = $request->file('image')->store('tables', 'public');
         abort_if($data === [], 422, 'هیچ تغییری ارسال نشده است.');
 
         return response()->json(['data' => $tables->update($table->id, $data, $request->user()->id)]);
@@ -66,6 +70,9 @@ class RestaurantTableController extends Controller
     public function saveLayout(Request $request, RestaurantTableService $tables): JsonResponse
     {
         $data = $request->validate([
+            'fixtures' => ['sometimes','array:counter,entrance'],
+            'fixtures.*.x' => ['required','numeric','between:0,100'],
+            'fixtures.*.y' => ['required','numeric','between:0,100'],
             'tables' => ['required', 'array', 'min:1', 'max:100'],
             'tables.*.id' => ['required', 'integer', 'distinct', 'exists:restaurant_tables,id'],
             'tables.*.pos_x' => ['required', 'integer', 'between:0,100'],
@@ -74,7 +81,11 @@ class RestaurantTableController extends Controller
             'tables.*.shape' => ['required', 'in:round,square,long'],
         ]);
 
-        $saved = $tables->saveLayout($data['tables'], (int) $request->user()->id);
+        $saved = \Illuminate\Support\Facades\DB::transaction(function () use ($data,$tables,$request) {
+            $saved = $tables->saveLayout($data['tables'], (int) $request->user()->id);
+            if (isset($data['fixtures'])) \App\Models\RestaurantSetting::current()->update(['floor_fixtures'=>$data['fixtures']]);
+            return $saved;
+        });
 
         return response()->json(['data' => [
             'saved' => count($saved),

@@ -5,7 +5,7 @@ export const schemas={
  category:{title:'دسته‌بندی',fields:[field('name','نام دسته','text',required)]},
  ingredient:{title:'ماده اولیه',fields:[field('name','نام ماده','text',required),field('unit','واحد','select',{options:['کیلو','گرم','لیتر','میلی‌لیتر','عدد','بسته'],required:true}),field('use_unit','واحد مصرف (مثلاً قاشق)','text'),n('use_ratio','تعداد واحد مصرف در یک واحد انبار',0.001,'any'),n('quantity','موجودی',0,'any'),n('minimum','حداقل هشدار',0,'any'),n('cost','قیمت واحد (تومان)')]},
  movement:{title:'گردش انبار',fields:[field('ingredient','ماده اولیه','select',{source:'ingredients',required:true}),field('direction','نوع گردش','select',{options:['ورود','خروج'],required:true}),n('quantity','مقدار',0.000001,'any'),field('note','علت / توضیحات','textarea',required)]},
- table:{title:'میز',fields:[n('number','شماره میز',1),n('capacity','ظرفیت',1),field('shape','شکل','select',{options:['گرد','مربع','بلند'],required:true}),field('zone','بخش سالن')]},
+ table:{title:'میز',fields:[field('name','نام میز','text',required),field('image','تصویر میز','file'),n('capacity','ظرفیت',1),field('shape','شکل','select',{options:['گرد','مربع','بلند'],required:true}),field('zone','بخش سالن')]},
  reservation:{title:'رزرو',fields:[field('customer','نام مشتری','text',required),field('phone','شماره تماس','tel',required),field('table','میز','select',{source:'tables',required:true}),field('date','تاریخ','date',required),field('time','ساعت','time',required),n('guests','تعداد نفرات',1),n('duration','مدت (دقیقه)',30),field('note','توضیحات','textarea')]},
  recipe:{title:'رسپی',fields:[field('product','محصول','select',{source:'products',required:true}),field('lines','مواد مصرفی','recipe')]},
 };

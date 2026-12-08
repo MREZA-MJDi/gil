@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RestaurantTable extends Model
 {
-    protected $fillable = ['seed_key', 'name', 'token', 'is_active', 'description', 'shape', 'seats', 'pos_x', 'pos_y'];
+    protected $fillable = ['seed_key', 'name', 'token', 'is_active', 'description', 'shape', 'seats', 'pos_x', 'pos_y', 'image_path'];
 
     protected function casts(): array
     {

@@ -97,14 +97,12 @@ async function persistCrud(data, payload) {
     if (entity === 'table') {
         if (mode === 'delete') return api(`/tables/${tableId}`, 'DELETE');
         const body = {
-            name: `میز ${num(fields.number)}`,
+            name: String(fields.name || "").trim(),
             seats: num(fields.capacity),
             shape: tableShape(fields.shape),
             description: fields.zone || null,
         };
-        return mode === 'edit'
-            ? api(`/tables/${tableId}`, 'PATCH', body)
-            : api('/tables', 'POST', body);
+        const form = new FormData(); for (const [k,v] of Object.entries(body)) form.append(k,v??''); if(fields.image) form.append('image',fields.image); if(mode==='edit') form.append('_method','PATCH'); return api(mode==='edit'?`/tables/${tableId}`:'/tables','POST',form);
     }
 
     if (entity === 'reservation') {
@@ -258,7 +256,7 @@ export function bindGilActions(root, data) {
                         shape: ['round', 'square', 'long'][Number(table.s)] || 'square',
                     })).filter(table => table.id > 0);
                     if (!tables.length) throw new Error('میزی برای ذخیره چیدمان وجود ندارد.');
-                    const result = await api('/tables/layout', 'PUT', { tables });
+                    const result = await api('/tables/layout', 'PUT', { tables, fixtures:payload.fixtures });
                     toast(`چیدمان ${num(result.saved)} میز به‌صورت یکپارچه ذخیره شد.`);
                     window.location.reload();
                     return;
@@ -280,6 +278,7 @@ export function bindGilActions(root, data) {
                         : [card ? Number(card[1]) : selected];
                     const items = tableNumbers.map(number => ({
                         number,
+                        name: data.layout?.[number-1]?.name,
                         image: data.qrImages?.[String(number)],
                         url: data.qrUrls?.[number - 1],
                     })).filter(item => item.image && item.url);
@@ -294,7 +293,7 @@ export function bindGilActions(root, data) {
                     if (!popup) throw new Error('مرورگر اجازه باز کردن پنجره چاپ را نداد.');
                     const cards = items.map(item => `
                         <article>
-                            <h2>خانه گیلاسی · ${item.number === 0 ? 'میز' : 'میز ' + item.number}</h2>
+                            <h2>خانه گیلاسی · ${item.name || ('میز ' + item.number)}</h2>
                             <img src="${item.image}" alt="QR منوی میز ${item.number}">
                             <p>برای مشاهده منو، کد را اسکن کنید.</p>
                             <small dir="ltr">${item.url}</small>

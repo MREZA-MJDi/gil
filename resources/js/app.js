@@ -213,7 +213,7 @@ async function submitOrder(){
     const result=await response.json().catch(()=>({}));
     if(!response.ok){const validation=result?.errors?Object.values(result.errors).flat().find(Boolean):null;throw new Error(validation||result?.message||'ثبت سفارش انجام نشد.');}
     const order=result?.data||{};Object.keys(cart).forEach(key=>{delete cart[key];delete cartOptions[key];});pendingOrderKey=null;for(const key of Object.keys(cartDraft))delete cartDraft[key];renderTList();renderFeat();renderMenu();updateBar();
-    $('#cartBody').innerHTML='<div class="empty"><div>✓</div><b>سفارش با موفقیت ثبت شد.</b><p>شماره سفارش: '+esc(order.number||'ثبت‌شده')+'</p></div><button class="btn btn-g" style="width:100%" data-close>بازگشت</button>';
+    $('#cartBody').innerHTML='<div class="empty"><div>✓</div><b>سفارش با موفقیت ثبت شد.</b><p>شماره سفارش: '+esc(order.daily_number||order.number||'ثبت‌شده')+'</p></div><button class="btn btn-g" style="width:100%" data-close>بازگشت</button>';
   }catch(error){if(button){button.disabled=false;button.textContent='ارسال دوباره با همان سفارش';}toast(error.message||'خطا در ثبت سفارش');}finally{submitting=false;}
 }
 /* ================= GLOBAL CLICKS ================= */

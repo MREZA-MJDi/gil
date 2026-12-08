@@ -22,6 +22,7 @@ class RestaurantTableRequest extends FormRequest
 
         return [
             'name' => [...($table ? ['sometimes'] : []), 'required', 'string', 'max:80', $unique],
+            'image' => ['sometimes', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
             'description' => ['sometimes', 'nullable', 'string', 'max:255'],
             'shape' => ['sometimes', Rule::in(['round', 'square', 'long'])],
             'seats' => ['sometimes', 'integer', 'between:1,30'],
