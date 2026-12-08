@@ -76,9 +76,12 @@ class GilPanelDataService
             ->latest('created_at')->latest('id')->limit(100)->get();
 
         $activeOrders = $recentOrders->take(8);
-        $onlineOrders = Order::query()->with('items:id,order_id,name,quantity')
-            ->whereIn('source', ['website', 'partner', 'qr'])
-            ->whereNotIn('status', [OrderStatus::Delivered->value, OrderStatus::Cancelled->value])
+        $onlineSources = ['website', 'partner', 'colleague', 'qr'];
+        $onlineToday = (clone $todayOrders)->whereIn('source', $onlineSources);
+        $onlineOrders = Order::query()->with(['items:id,order_id,name,quantity', 'table:id,name'])
+            ->whereIn('source', $onlineSources)
+            ->where(fn ($query) => $query->whereNotIn('status', ['delivered', 'cancelled'])->orWhereBetween('created_at', [$start, $end]))
+            ->orderByRaw("CASE WHEN status IN ('delivered', 'cancelled') THEN 1 ELSE 0 END")
             ->latest('created_at')->latest('id')->limit(100)->get();
 
         $lowIngredients = $ingredients->filter(fn ($ingredient) =>
@@ -169,7 +172,7 @@ class GilPanelDataService
             'pgsql' => 'AVG(EXTRACT(EPOCH FROM (status_changed_at - created_at)) / 60)',
             default => 'AVG(TIMESTAMPDIFF(MINUTE, created_at, status_changed_at))',
         };
-        $deliveryAverage = (int) Order::query()->where('status', OrderStatus::Delivered->value)
+        $deliveryAverage = (int) Order::query()->where('status', OrderStatus::Delivered->value)->whereIn('source', $onlineSources)
             ->whereBetween('created_at', [$start, $end])
             ->whereNotNull('status_changed_at')
             ->selectRaw("$durationExpression as minutes")
@@ -258,12 +261,12 @@ class GilPanelDataService
                 'nextNumber' => (int) (Order::query()->max('id') ?? 0) + 1,
                 'average' => (int) $todaySummary->average,
                 'rating' => round($feedbackAverage, 1),
-                'onlineSales' => (int) Order::query()->where('channel', 'online')->whereBetween('created_at', [$start, $end])->sum('total'),
-                'onlineCount' => (int) Order::query()->where('channel', 'online')->whereBetween('created_at', [$start, $end])->count(),
+                'onlineSales' => (int) (clone $onlineToday)->where('status', '!=', 'cancelled')->sum('total'),
+                'onlineCount' => (int) (clone $onlineToday)->count(),
                 'deliveryTime' => max(0, $deliveryAverage),
                 'channels' => [
                     (int) ($sourceCounts['website'] ?? 0),
-                    (int) ($sourceCounts['partner'] ?? 0),
+                    (int) ($sourceCounts['partner'] ?? 0) + (int) ($sourceCounts['colleague'] ?? 0),
                     (int) ($sourceCounts['qr'] ?? 0),
                 ],
                 'weekly' => collect(range(6, 0))->map(fn ($days) => (int) ($weeklyRows[$now->copy()->subDays($days)->toDateString()]->amount ?? 0))->all(),
@@ -333,15 +336,17 @@ class GilPanelDataService
         return [
             'id' => (int) $order->id,
             'ch' => match ($order->source) {
-                'website' => 'سایت', 'partner' => 'همکار', 'qr' => 'QR میز', default => 'سفارش آنلاین',
+                'website' => 'سایت', 'partner', 'colleague' => 'همکار', 'qr' => 'QR میز', default => 'سفارش آنلاین',
             },
-            'tp' => $order->channel === 'takeaway' ? 'بیرون‌بر' : 'پیک',
+            'tp' => match ($order->channel) { 'takeaway' => 'بیرون‌بر', 'dine_in' => 'داخل سالن', default => 'سفارش' },
+            'status' => $order->status->value,
+            'number' => (string) $order->number,
             'a' => $order->customer_name ?: ($order->table?->name ?? 'بدون نشانی'),
             'd' => 0,
             'i' => $order->items->map(fn ($item) => $item->quantity.'× '.$item->name)->implode('، '),
             'amt' => (int) $order->total,
             'st' => match ($order->status->value) {
-                'new' => 0, 'confirmed', 'preparing' => 1, 'ready' => 2, default => 3,
+                'new' => 0, 'confirmed', 'preparing' => 1, 'ready' => 2, 'delivered' => 3, default => 4,
             },
             't' => max(0, (int) $order->created_at->diffInMinutes(now())),
         ];
