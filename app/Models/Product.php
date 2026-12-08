@@ -77,11 +77,8 @@ class Product extends Model
         $path = $this->image_path;
         if (! $path) return null;
 
-        // Demo catalog photos may be served by a trusted image CDN; local uploads remain storage paths.
-        if (filter_var($path, FILTER_VALIDATE_URL)) {
-            $host = parse_url($path, PHP_URL_HOST);
-            return in_array($host, ['images.unsplash.com', 'images.pexels.com'], true) ? $path : null;
-        }
+        // Only locally uploaded product images are displayed in production.
+        if (filter_var($path, FILTER_VALIDATE_URL) || str_starts_with($path, '//')) return null;
 
         return asset('storage/'.$path);
     }
